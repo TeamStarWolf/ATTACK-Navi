@@ -49,23 +49,39 @@ describe('platform-nav model', () => {
     expect(items[1].entries).toEqual([]);
   });
 
-  it('nests two levels inside bookmarks and one level elsewhere', () => {
+  it('nests to the depth each item is meant to: bookmarks 3, Library and Hub 2, flat menus ≤1', () => {
     const items = visiblePlatformItems(NAV);
     const depth = (nodes: ViewNode[]): number =>
       nodes.length === 0 ? 0 : 1 + Math.max(...nodes.map((n) => depth(n.children)));
-    for (const item of items) {
-      const d = depth(item.entries);
-      if (item.id === 'bookmarks') expect(d).toBe(3); // category > subsection > leaf (and category > leaf)
-      else expect(d).toBeLessThanOrEqual(2); // entry > leaf at most
-    }
+    const byId = new Map(items.map((i) => [i.id, depth(i.entries)]));
+    // Bookmarks is the only three-level tree (category > subsection > leaf).
+    expect(byId.get('bookmarks')).toBe(3);
+    // Library and Hub are two-level trees (folder > leaf). Fails if either loses its nesting.
+    expect(byId.get('library')).toBe(2);
+    expect(byId.get('hub')).toBe(2);
+    // The flat items carry a single level of links; Home (the brand mark) has no menu.
+    expect(byId.get('navi')).toBe(1);
+    expect(byId.get('github')).toBe(1);
+    expect(byId.get('home')).toBe(0);
   });
 
-  it('carries 492 external leaves, all inside bookmarks', () => {
+  it('keeps every external leaf inside bookmarks; Library and Hub are internal two-level trees', () => {
     const items = visiblePlatformItems(NAV);
+    // Every external leaf (all 492) is inside bookmarks — "external" is a bookmarks-only shape.
     const all = items.flatMap((i) => externalLeaves(i.entries));
     expect(all.length).toBe(492);
-    const bookmarks = items.find((i) => i.id === 'bookmarks');
-    expect(externalLeaves(bookmarks!.entries).length).toBe(492);
+    const bookmarks = items.find((i) => i.id === 'bookmarks')!;
+    expect(externalLeaves(bookmarks.entries).length).toBe(492);
+    // Library and Hub nest (two-level trees), but every one of their leaves is an INTERNAL link
+    // to a sister site, so they contribute no external leaves.
+    const anyInternalLeaf = (nodes: ViewNode[]): boolean =>
+      nodes.some((n) => (n.children.length === 0 ? !n.external : anyInternalLeaf(n.children)));
+    for (const id of ['library', 'hub']) {
+      const item = items.find((i) => i.id === id)!;
+      expect(item.entries.some((e) => e.children.length > 0)).toBe(true); // it genuinely nests
+      expect(externalLeaves(item.entries).length).toBe(0); // no external leaves
+      expect(anyInternalLeaf(item.entries)).toBe(true); // its leaves are internal links
+    }
   });
 
   it('keeps the ATT&CK-Navi block as the nine workspaces in rail order', () => {
@@ -91,6 +107,34 @@ describe('PlatformBarComponent', () => {
     const nav = fixture.nativeElement.querySelector('nav.tsw-bar');
     expect(nav).toBeTruthy();
     expect(nav.getAttribute('aria-label')).toBe('TeamStarWolf platform');
+  });
+
+  it('renders Home as the brand wolf mark (labelled svg), not a text label', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const mark = host.querySelector('a.tsw-bar__home-mark') as HTMLAnchorElement;
+    expect(mark).toBeTruthy();
+    expect(mark.getAttribute('href')).toBe('https://teamstarwolf.com/');
+    expect(mark.getAttribute('aria-label')).toBe('TeamStarWolf home');
+    // The mark itself: a labelled SVG image with a matching <title> and the wolf symbol.
+    const svg = mark.querySelector('svg[role="img"]') as SVGElement;
+    expect(svg).toBeTruthy();
+    expect(svg.getAttribute('aria-label')).toBe('TeamStarWolf wolf insignia');
+    expect(svg.getAttribute('viewBox')).toBe('0 0 1181 633');
+    expect(svg.querySelector('title')?.textContent).toBe('TeamStarWolf wolf insignia');
+    expect(svg.querySelector('use')?.getAttribute('href')).toBe('#tsw-wolf');
+    // The symbol it points at — and its gradient — are defined, so the mark can actually paint.
+    expect(host.querySelector('symbol#tsw-wolf')?.getAttribute('viewBox')).toBe('0 0 1181 633');
+    expect(host.querySelector('#tsw-wolf-grad')).toBeTruthy();
+    // It must NOT fall back to a text label: no link anywhere renders the visible text "Home".
+    const anyHomeTextLink = Array.from(host.querySelectorAll('a')).some(
+      (a) => (a.textContent ?? '').trim() === 'Home',
+    );
+    expect(anyHomeTextLink).toBe(false);
+    // And Home is skipped in the row (it is the mark, rendered above the collapsing row).
+    const rowLabels = Array.from(host.querySelectorAll('.tsw-bar__row .tsw-bar__link')).map((a) =>
+      (a.textContent ?? '').trim(),
+    );
+    expect(rowLabels).not.toContain('Home');
   });
 
   it('never renders a pending entry', () => {
