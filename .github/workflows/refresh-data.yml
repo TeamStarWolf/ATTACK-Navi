@@ -186,6 +186,16 @@ jobs:
       - name: Install dependencies
         if: steps.diff.outputs.changed == 'true'
         run: npm ci
+      # Re-run the Live Defense gate now that TypeScript is installed, so the full
+      # accuracy gate — truth-vocab over the regenerated briefs, which loadLint() skips
+      # before npm ci — runs, and --check confirms the committed artifacts match the
+      # refreshed-bundle regeneration (the regen step above wrote them; this fails the
+      # run, before open-pr, if a bundle change left the lens empty or the briefs drifted).
+      - name: Live Defense accuracy gate (full, with the briefs' truth-vocab lint)
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          node --test scripts/build-live-defense.test.mjs
+          node scripts/build-live-defense.mjs --check
       - name: Unit tests against the refreshed bundles
         if: steps.diff.outputs.changed == 'true'
         run: npx ng test --no-watch --browsers=ChromeHeadless

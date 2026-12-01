@@ -17,6 +17,10 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { SourceRegistryService } from './source-registry.service';
+
+/** The source-inventory id for the two bundled Live Defense artifacts (Status page + source banner). */
+const SOURCE_ID = 'live-defense';
 
 const LAYER_URL = 'assets/data/live-defense/live-defense.layer.json';
 const EVIDENCE_URL = 'assets/data/live-defense/live-defense.evidence.json';
@@ -44,6 +48,8 @@ export interface LiveDefenseEvidence {
   heat: number;
   confidence: 'high' | 'medium';
   itemCount: number;
+  byWeakness: number;
+  byKeyword: number;
   ransomwareCount: number;
   breakdown: { halfLifeDays: number; ransomwareBonus: number; asOf: string; itemsShown: number };
   brief: string;
@@ -62,6 +68,7 @@ interface EvidenceDoc {
 @Injectable({ providedIn: 'root' })
 export class LiveDefenseService {
   private readonly http = inject(HttpClient);
+  private readonly sources = inject(SourceRegistryService);
 
   private readonly scoresSubject = new BehaviorSubject<Map<string, number>>(new Map());
   /** techniqueID -> 0-100 heat score; empty until (and unless) the layer loads. */
@@ -86,12 +93,17 @@ export class LiveDefenseService {
   load(): void {
     if (this.loading || this.loadedSubject.value) return;
     this.loading = true;
+    this.sources.begin(SOURCE_ID);
     forkJoin({
       layer: this.http.get<LayerDoc>(LAYER_URL).pipe(catchError(() => of(null))),
       evidence: this.http.get<EvidenceDoc>(EVIDENCE_URL).pipe(catchError(() => of(null))),
     }).subscribe(({ layer, evidence }) => {
       this.loading = false;
-      if (!layer?.techniques?.length || !evidence?.techniques) return; // fail quiet; a later call may retry
+      if (!layer?.techniques?.length || !evidence?.techniques) {
+        // fail quiet for the lens; the Status page and source banner show the failure, and a later call may retry
+        this.sources.fail(SOURCE_ID, 'the Live Defense artifacts did not load');
+        return;
+      }
       const scores = new Map<string, number>();
       for (const t of layer.techniques) {
         const score = t.score ?? 0;
@@ -106,6 +118,7 @@ export class LiveDefenseService {
       this.asOfSubject.next(evidence.__meta?.snapshotDate ?? layer.__meta?.snapshotDate ?? null);
       this.scoresSubject.next(scores);
       this.loadedSubject.next(true);
+      this.sources.succeed(SOURCE_ID, scores.size, { version: this.asOfSubject.value ? `snapshot of ${this.asOfSubject.value}` : undefined });
     });
   }
 

@@ -118,7 +118,32 @@ test('an invalid snapshotDate is refused, not silently turned into NaN heat', ()
     __meta: { snapshotDate: 'not-a-date', catalogVersion: 'x' },
     vulnerabilities: [{ cveID: 'CVE-2026-0001', cwes: ['CWE-78'], dateAdded: '2026-10-16', vulnerabilityName: 'x', knownRansomwareCampaignUse: 'Unknown' }],
   };
-  assert.throws(() => buildModel(kevDoc, anchor, bundleById), /snapshotDate is not a valid/);
+  assert.throws(() => buildModel(kevDoc, anchor, bundleById), /snapshotDate is not a real/);
+});
+
+test('an impossible calendar snapshotDate (2026-02-30) is refused, not rolled into March', () => {
+  const kevDoc = {
+    __meta: { snapshotDate: '2026-02-30', catalogVersion: 'x' },
+    vulnerabilities: [{ cveID: 'CVE-2026-0001', cwes: ['CWE-78'], dateAdded: '2026-01-01', vulnerabilityName: 'x', knownRansomwareCampaignUse: 'Unknown' }],
+  };
+  assert.throws(() => buildModel(kevDoc, anchor, bundleById), /not a real/);
+});
+
+test('a mixed technique brief names weakness and keyword counts separately', () => {
+  const kevDoc = {
+    __meta: { snapshotDate: '2026-10-16', catalogVersion: 'x' },
+    vulnerabilities: [
+      { cveID: 'CVE-2026-0001', cwes: ['CWE-78'], dateAdded: '2026-10-16', vulnerabilityName: 'injection', knownRansomwareCampaignUse: 'Unknown' },
+      // No CWE anchor for T1059, but the RCE keyword hits -> T1059 reached only by keyword (medium).
+      { cveID: 'CVE-2026-0002', cwes: ['CWE-287'], dateAdded: '2026-10-16', vulnerabilityName: 'remote code execution', knownRansomwareCampaignUse: 'Unknown' },
+    ],
+  };
+  const model = buildModel(kevDoc, anchor, bundleById);
+  const { evidenceDoc } = buildArtifacts(model, bundleById, '19');
+  const t1059 = evidenceDoc.techniques.T1059;
+  assert.equal(t1059.byWeakness, 1); // CWE-78 injection-rce
+  assert.equal(t1059.byKeyword, 1);  // CVE-0002 reached T1059 only via the rce keyword
+  assert.match(t1059.brief, /1 by their CWE exploitation weakness, 1 by a KEV keyword hint/);
 });
 
 test('a malformed dateAdded heats nothing (fail quiet), it does not poison the technique', () => {

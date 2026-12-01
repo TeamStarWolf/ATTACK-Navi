@@ -25,6 +25,8 @@
       "heat": 168.56,
       "confidence": "high",
       "itemCount": 1215,
+      "byWeakness": 1215,
+      "byKeyword": 0,
       "ransomwareCount": 249,
       "breakdown": {
         "halfLifeDays": 180,
@@ -32,7 +34,7 @@
         "asOf": "2026-10-16",
         "itemsShown": 25
       },
-      "brief": "1215 KEV CVEs in the CISA KEV snapshot map to this technique by the exploitation weakness (CWE) of each. That is the highest KEV exploitation pressure of any technique. 249 are KEV-linked to known ransomware campaign use. The most recent was added 2026-10-16. Heat is recency-weighted with a 180-day half-life, as of the 2026-10-16 KEV snapshot; it reflects KEV exploitation pressure, not your defensive posture.",
+      "brief": "1215 KEV CVEs in the CISA KEV snapshot map to this technique by the CWE exploitation weakness of each. That is the highest KEV exploitation pressure of any technique. 249 are KEV-linked to known ransomware campaign use. The most recent was added 2026-10-16. Heat is recency-weighted with a 180-day half-life, as of the 2026-10-16 KEV snapshot; it reflects KEV exploitation pressure, not your defensive posture.",
       "items": [
         {
           "cve": "CVE-2026-59310",
@@ -397,6 +399,8 @@
       "heat": 61.06,
       "confidence": "high",
       "itemCount": 463,
+      "byWeakness": 374,
+      "byKeyword": 89,
       "ransomwareCount": 110,
       "breakdown": {
         "halfLifeDays": 180,
@@ -404,7 +408,7 @@
         "asOf": "2026-10-16",
         "itemsShown": 25
       },
-      "brief": "463 KEV CVEs in the CISA KEV snapshot map to this technique by the exploitation weakness (CWE) of each. 110 are KEV-linked to known ransomware campaign use. The most recent was added 2026-10-14. Heat is recency-weighted with a 180-day half-life, as of the 2026-10-16 KEV snapshot; it reflects KEV exploitation pressure, not your defensive posture.",
+      "brief": "463 KEV CVEs in the CISA KEV snapshot map to this technique: 374 by their CWE exploitation weakness, 89 by a KEV keyword hint (medium confidence). 110 are KEV-linked to known ransomware campaign use. The most recent was added 2026-10-14. Heat is recency-weighted with a 180-day half-life, as of the 2026-10-16 KEV snapshot; it reflects KEV exploitation pressure, not your defensive posture.",
       "items": [
         {
           "cve": "CVE-2026-63077",
@@ -772,6 +776,8 @@
       "heat": 34.34,
       "confidence": "high",
       "itemCount": 134,
+      "byWeakness": 134,
+      "byKeyword": 0,
       "ransomwareCount": 44,
       "breakdown": {
         "halfLifeDays": 180,
@@ -779,7 +785,7 @@
         "asOf": "2026-10-16",
         "itemsShown": 25
       },
-      "brief": "134 KEV CVEs in the CISA KEV snapshot map to this technique by the exploitation weakness (CWE) of each. 44 are KEV-linked to known ransomware campaign use. The most recent was added 2026-10-16. Heat is recency-weighted with a 180-day half-life, as of the 2026-10-16 KEV snapshot; it reflects KEV exploitation pressure, not your defensive posture.",
+      "brief": "134 KEV CVEs in the CISA KEV snapshot map to this technique by the CWE exploitation weakness of each. 44 are KEV-linked to known ransomware campaign use. The most recent was added 2026-10-16. Heat is recency-weighted with a 180-day half-life, as of the 2026-10-16 KEV snapshot; it reflects KEV exploitation pressure, not your defensive posture.",
       "items": [
         {
           "cve": "CVE-2026-20316",
@@ -1147,6 +1153,8 @@
       "heat": 15.1,
       "confidence": "medium",
       "itemCount": 81,
+      "byWeakness": 0,
+      "byKeyword": 81,
       "ransomwareCount": 41,
       "breakdown": {
         "halfLifeDays": 180,
@@ -1154,7 +1162,7 @@
         "asOf": "2026-10-16",
         "itemsShown": 25
       },
-      "brief": "81 KEV CVEs in the CISA KEV snapshot map to this technique through the remote-access product or vector named in each entry (keyword-matched, medium confidence). 41 are KEV-linked to known ransomware campaign use. The most recent was added 2026-10-14. Heat is recency-weighted with a 180-day half-life, as of the 2026-10-16 KEV snapshot; it reflects KEV exploitation pressure, not your defensive posture.",
+      "brief": "81 KEV CVEs in the CISA KEV snapshot map to this technique by a KEV keyword hint for the exploited product or vector (medium confidence). 41 are KEV-linked to known ransomware campaign use. The most recent was added 2026-10-14. Heat is recency-weighted with a 180-day half-life, as of the 2026-10-16 KEV snapshot; it reflects KEV exploitation pressure, not your defensive posture.",
       "items": [
         {
           "cve": "CVE-2026-15410",
@@ -1518,6 +1526,8 @@
       "heat": 4.88,
       "confidence": "high",
       "itemCount": 26,
+      "byWeakness": 26,
+      "byKeyword": 0,
       "ransomwareCount": 5,
       "breakdown": {
         "halfLifeDays": 180,
@@ -1525,7 +1535,7 @@
         "asOf": "2026-10-16",
         "itemsShown": 25
       },
-      "brief": "26 KEV CVEs in the CISA KEV snapshot map to this technique by the exploitation weakness (CWE) of each. 5 are KEV-linked to known ransomware campaign use. The most recent was added 2026-10-02. Heat is recency-weighted with a 180-day half-life, as of the 2026-10-16 KEV snapshot; it reflects KEV exploitation pressure, not your defensive posture.",
+      "brief": "26 KEV CVEs in the CISA KEV snapshot map to this technique by the CWE exploitation weakness of each. 5 are KEV-linked to known ransomware campaign use. The most recent was added 2026-10-02. Heat is recency-weighted with a 180-day half-life, as of the 2026-10-16 KEV snapshot; it reflects KEV exploitation pressure, not your defensive posture.",
       "items": [
         {
           "cve": "CVE-2026-102490",

@@ -9,7 +9,7 @@
 // Live Defense lens (it does not change the drawer for other lenses) and shows nothing
 // for a technique the lens does not heat (fail quiet). It reports KEV exploitation
 // pressure as of the pinned snapshot, never a posture.
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { Technique } from '../../models/technique';
 import { DEFAULT_HEATMAP_MODE, FilterService } from '../../services/filter.service';
@@ -58,9 +58,15 @@ import { LiveDefenseService, type LiveDefenseEvidence } from '../../services/liv
         </ul>
 
         <footer class="ld-foot">
-          Sourced from the CISA Known Exploited Vulnerabilities catalogue (CC0), as of the pinned snapshot; mapped by
-          exploitation weakness (CWE). KEV exploitation pressure, not a statement about your defensive posture.
-          Links open on NVD in a new tab.
+          Sourced from the CISA Known Exploited Vulnerabilities catalogue (CC0), as of the pinned snapshot.
+          @if (ev.byWeakness && ev.byKeyword) {
+            Mapped {{ ev.byWeakness }} by CWE exploitation weakness, {{ ev.byKeyword }} by a KEV keyword hint (medium confidence).
+          } @else if (ev.byKeyword) {
+            Mapped by a KEV keyword hint for the exploited product or vector (medium confidence).
+          } @else {
+            Mapped by CWE exploitation weakness.
+          }
+          KEV exploitation pressure, not a statement about your defensive posture. Links open on NVD in a new tab.
         </footer>
       </section>
     }
@@ -103,6 +109,16 @@ export class LiveDefenseEvidenceComponent {
   /** Only render under the Live Defense lens, so the drawer is unchanged for other lenses. */
   private readonly mode = toSignal(this.filter.heatmapMode$, { initialValue: DEFAULT_HEATMAP_MODE });
   readonly technique = input<Technique | null>(null);
+
+  constructor() {
+    // The drawer is global (every route), but only MatrixComponent triggers the lazy
+    // load. Load here too whenever the Live Defense lens is active, so a technique opened
+    // from another workspace (default lens or a heat=live-defense link) still has data.
+    // load() is idempotent, so this never double-fetches.
+    effect(() => {
+      if (this.mode() === 'live-defense') this.liveDefense.load();
+    });
+  }
 
   readonly evidence = computed<LiveDefenseEvidence | null>(() => {
     if (this.mode() !== 'live-defense') return null;

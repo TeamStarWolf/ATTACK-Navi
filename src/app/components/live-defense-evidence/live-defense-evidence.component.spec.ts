@@ -9,7 +9,7 @@ import type { Technique } from '../../models/technique';
 
 const EV: LiveDefenseEvidence = {
   techniqueID: 'T1190', name: 'Exploit Public-Facing Application', rank: 1, score: 100, heat: 168.5,
-  confidence: 'high', itemCount: 1215, ransomwareCount: 249,
+  confidence: 'high', itemCount: 1215, byWeakness: 1215, byKeyword: 0, ransomwareCount: 249,
   breakdown: { halfLifeDays: 180, ransomwareBonus: 0.5, asOf: '2026-10-16', itemsShown: 1 },
   brief: 'Sourced KEV brief for the panel.',
   items: [{
@@ -25,9 +25,11 @@ describe('LiveDefenseEvidenceComponent', () => {
   let fixture: ComponentFixture<LiveDefenseEvidenceComponent>;
   const evidence = new Map<string, LiveDefenseEvidence>([['T1190', EV]]);
   let mode$: BehaviorSubject<HeatmapMode>;
+  let loadSpy: jasmine.Spy;
 
   beforeEach(() => {
     mode$ = new BehaviorSubject<HeatmapMode>('live-defense');
+    loadSpy = jasmine.createSpy('load');
     TestBed.configureTestingModule({
       imports: [LiveDefenseEvidenceComponent],
       providers: [
@@ -35,6 +37,7 @@ describe('LiveDefenseEvidenceComponent', () => {
           provide: LiveDefenseService,
           useValue: {
             loaded$: new BehaviorSubject(true),
+            load: loadSpy,
             getEvidence: (id: string) => evidence.get(id) ?? null,
           },
         },
@@ -75,5 +78,25 @@ describe('LiveDefenseEvidenceComponent', () => {
     fixture.componentRef.setInput('technique', tech('T1190'));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.ld')).toBeNull();
+  });
+
+  it('triggers the lazy load itself when the lens is active (works off the matrix page)', () => {
+    fixture.detectChanges(); // runs the effect; mode is live-defense
+    expect(loadSpy).toHaveBeenCalled();
+  });
+
+  it('does not load when another lens is active', () => {
+    mode$.next('kev');
+    fixture.detectChanges();
+    expect(loadSpy).not.toHaveBeenCalled();
+  });
+
+  it('splits the footer provenance by weakness vs keyword for a mixed technique', () => {
+    evidence.set('T1059', { ...EV, techniqueID: 'T1059', byWeakness: 374, byKeyword: 89 });
+    fixture.componentRef.setInput('technique', tech('T1059'));
+    fixture.detectChanges();
+    const foot = (fixture.nativeElement as HTMLElement).querySelector('.ld-foot')!.textContent!;
+    expect(foot).toContain('374 by CWE exploitation weakness');
+    expect(foot).toContain('89 by a KEV keyword hint');
   });
 });

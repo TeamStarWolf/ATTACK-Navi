@@ -76,6 +76,12 @@ const DAY_MS = 86_400_000;
 const CVE_RE = /^CVE-\d{4}-\d{4,}$/;
 const TID_RE = /^T\d{4}(\.\d{3})?$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** A real calendar date in YYYY-MM-DD (rejects 2026-02-30, which Date would roll into March). */
+function isRealDate(s) {
+  if (!DATE_RE.test(s ?? '')) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
 
 const cweNum = (c) => String(c).replace(/^CWE-/i, '').trim();
 
@@ -177,17 +183,18 @@ export function buildModel(kevDoc, anchor, bundleById) {
   const snapshotDate = kevDoc.__meta?.snapshotDate ?? '';
   // A bad snapshot date would make every age (and so every heat) NaN, which the
   // gate's `score in 0..100` check would pass as a number. Refuse it up front.
-  const asOf = new Date(`${snapshotDate}T00:00:00Z`).getTime();
-  if (!DATE_RE.test(snapshotDate) || !Number.isFinite(asOf)) {
-    throw new Error(`kev-snapshot.json __meta.snapshotDate is not a valid YYYY-MM-DD date: ${JSON.stringify(snapshotDate)}`);
+  if (!isRealDate(snapshotDate)) {
+    throw new Error(`kev-snapshot.json __meta.snapshotDate is not a real YYYY-MM-DD date: ${JSON.stringify(snapshotDate)}`);
   }
+  const asOf = new Date(`${snapshotDate}T00:00:00Z`).getTime();
   const tech = new Map(); // id -> { items[], heat, ransomware, seen:Set<cve> }
+  let droppedBadDate = 0; // entries that would have heated but carry a malformed/impossible dateAdded
 
   for (const entry of kevDoc.vulnerabilities ?? []) {
     const mapped = techniquesForKev(entry, anchor);
     if (mapped.size === 0) continue;
+    if (!isRealDate(entry.dateAdded)) { droppedBadDate += 1; continue; } // never heats; counted, not silent
     const addedMs = new Date(`${entry.dateAdded}T00:00:00Z`).getTime();
-    if (!Number.isFinite(addedMs)) continue; // a malformed dateAdded never heats (fail quiet)
     const ageDays = (asOf - addedMs) / DAY_MS;
     const recency = recencyWeight(ageDays);
     const severity = severityWeight(entry);
@@ -219,20 +226,27 @@ export function buildModel(kevDoc, anchor, bundleById) {
   const list = [...tech.entries()].map(([id, { seen, ...slot }]) => ({ id, ...slot }));
   // `< / >` not localeCompare: fully deterministic across Node/ICU builds for ASCII T-ids.
   list.sort((a, b) => b.heat - a.heat || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return { snapshotDate, catalogVersion: String(kevDoc.__meta?.catalogVersion ?? ''), list };
+  return { snapshotDate, catalogVersion: String(kevDoc.__meta?.catalogVersion ?? ''), list, droppedBadDate };
 }
 
 // ── Brief (plain-language, cite-or-abstain, Known/Covered/Proven vocabulary) ──
 function briefFor(t, name, maxHeatId) {
   const n = t.items.length;
-  const hasHigh = t.items.some((i) => i.confidence === 'high');
+  const high = t.items.filter((i) => i.confidence === 'high').length;
+  const med = n - high;
   const cves = n === 1 ? '1 KEV CVE' : `${n} KEV CVEs`;
   const verb = n === 1 ? 'maps' : 'map';
-  // "the most of any technique" is a claim about count; this list is ranked by HEAT, so
-  // the rank-1 superlative is about pressure, and the mapping phrase matches the confidence.
-  const how = hasHigh
-    ? `${cves} in the CISA KEV snapshot ${verb} to this technique by the exploitation weakness (CWE) of each.`
-    : `${cves} in the CISA KEV snapshot ${verb} to this technique through the remote-access product or vector named in each entry (keyword-matched, medium confidence).`;
+  // Say per technique how many map by CWE weakness (high) and how many by a KEV keyword
+  // hint (medium), so a mixed technique is not claimed to be all-weakness. This list is
+  // ranked by HEAT, so the rank-1 superlative is about pressure, not count.
+  let how;
+  if (med === 0) {
+    how = `${cves} in the CISA KEV snapshot ${verb} to this technique by the CWE exploitation weakness of each.`;
+  } else if (high === 0) {
+    how = `${cves} in the CISA KEV snapshot ${verb} to this technique by a KEV keyword hint for the exploited product or vector (medium confidence).`;
+  } else {
+    how = `${cves} in the CISA KEV snapshot ${verb} to this technique: ${high} by their CWE exploitation weakness, ${med} by a KEV keyword hint (medium confidence).`;
+  }
   const lead = t.id === maxHeatId ? `${how} That is the highest KEV exploitation pressure of any technique.` : how;
   const newest = t.items.reduce((a, b) => (b.dateAdded > a ? b.dateAdded : a), t.items[0].dateAdded);
   const ransom =
@@ -285,7 +299,9 @@ export function buildArtifacts(model, bundleById, attackVersion) {
     const name = bundleById.get(t.id)?.name ?? t.id;
     const score = maxHeat > 0 ? Math.round((100 * t.heat) / maxHeat) : 0;
     const color = colorFor(score);
-    const confidence = t.items.some((it) => it.confidence === 'high') ? 'high' : 'medium';
+    const byWeakness = t.items.filter((it) => it.confidence === 'high').length;
+    const byKeyword = t.items.length - byWeakness;
+    const confidence = byWeakness > 0 ? 'high' : 'medium';
     const nItems = t.items.length;
     const comment = `Live Defense: ${nItems} KEV CVE${nItems === 1 ? '' : 's'} ${nItems === 1 ? 'maps' : 'map'} here (${t.ransomware} ransomware-linked). Heat ${score}/100 as of ${model.snapshotDate}.`;
 
@@ -316,6 +332,8 @@ export function buildArtifacts(model, bundleById, attackVersion) {
       heat: round2(t.heat),
       confidence,
       itemCount: t.items.length,
+      byWeakness, // mapped by a CWE exploitation-class anchor (high confidence)
+      byKeyword,  // mapped only by a KEV free-text keyword hint (medium confidence)
       ransomwareCount: t.ransomware,
       breakdown: {
         halfLifeDays: HALF_LIFE_DAYS,
@@ -386,6 +404,10 @@ export function gate(layer, evidenceDoc, kevDoc, bundleById, lintText = null) {
   const ev = evidenceDoc.techniques ?? {};
   const evIds = new Set(Object.keys(ev));
 
+  // An empty lens is a failure, not a quiet pass: it means the KEV source did not load
+  // or a dateAdded format change dropped every entry (N5), which must not ship green.
+  if (layer.techniques.length === 0) problems.push('no technique heated — empty lens (check the KEV source and the dateAdded format)');
+
   // Layer <-> evidence agree on the technique set.
   const layerIds = new Set(layer.techniques.map((t) => t.techniqueID));
   for (const id of layerIds) if (!evIds.has(id)) problems.push(`layer heats ${id} but it has no evidence entry`);
@@ -406,6 +428,8 @@ export function gate(layer, evidenceDoc, kevDoc, bundleById, lintText = null) {
     if (!(e.itemCount > 0)) problems.push(`evidence: ${id} itemCount must be > 0`);
     if (!Number.isFinite(e.heat) || e.heat <= 0) problems.push(`evidence: ${id} heat is not a finite positive number (${e.heat})`);
     if (!['high', 'medium'].includes(e.confidence)) problems.push(`evidence: ${id} confidence not high/medium (below the bar)`);
+    if (e.byWeakness + e.byKeyword !== e.itemCount) problems.push(`evidence: ${id} byWeakness+byKeyword (${e.byWeakness}+${e.byKeyword}) != itemCount ${e.itemCount}`);
+    if (e.confidence === 'high' && !(e.byWeakness > 0)) problems.push(`evidence: ${id} marked high confidence but byWeakness is 0`);
     const dupCve = new Set();
     for (const it of e.items ?? []) {
       if (dupCve.has(it.cve)) problems.push(`evidence: ${id} lists ${it.cve} more than once (duplicate row)`);
@@ -423,7 +447,7 @@ export function gate(layer, evidenceDoc, kevDoc, bundleById, lintText = null) {
       else if (!kevIds.has(it.cve)) problems.push(`evidence: ${id} item ${it.cve} is not in the KEV snapshot`);
       if (!it.source) problems.push(`evidence: ${id} item ${it.cve} has no source`);
       if (!it.url) problems.push(`evidence: ${id} item ${it.cve} has no url`);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(it.dateAdded ?? '')) problems.push(`evidence: ${id} item ${it.cve} bad dateAdded`);
+      if (!isRealDate(it.dateAdded)) problems.push(`evidence: ${id} item ${it.cve} bad/impossible dateAdded ${it.dateAdded}`);
       if (!it.quote || !it.quote.trim()) problems.push(`evidence: ${id} item ${it.cve} has no quote (cite-or-abstain)`);
     }
   }
@@ -444,6 +468,9 @@ async function main(argv) {
 
   const model = buildModel(kevDoc, anchor, bundleById);
   const { layer, evidenceDoc } = buildArtifacts(model, bundleById, attackVersion);
+  if (model.droppedBadDate > 0) {
+    console.warn(`build-live-defense: ${model.droppedBadDate} KEV entr${model.droppedBadDate === 1 ? 'y' : 'ies'} dropped for a malformed/impossible dateAdded (would otherwise have heated).`);
+  }
 
   const lintText = await loadLint();
   if (!lintText) console.warn('build-live-defense: truth-vocab lint skipped (TypeScript not installed); ci.yml runs the full gate.');
