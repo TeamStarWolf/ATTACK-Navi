@@ -236,14 +236,26 @@ test('collectMenuErrors rejects a duplicate item id', () => {
   assert.ok(collectMenuErrors(nav).some((e) => /duplicate item id/.test(e)));
 });
 
-test('collectMenuErrors enforces the per-list caps (16 bookmarks, 14 others)', () => {
+test('collectMenuErrors caps a list by shape: 16 for a nesting tree, 14 for a flat menu', () => {
+  // A nesting tree (an item with sub-folders) may hold up to 16 in any of its lists; 17 fails.
+  // bookmarks is a tree by shape (its categories have children).
   const leaf = (i) => ({ label: 'L' + i, href: 'https://nvd.nist.gov/' + i, external: true });
-  const bm17 = { items: [{ id: 'bookmarks', label: 'Bookmarks', href: 'https://github.com/TeamStarWolf', menu: Array.from({ length: 17 }, (_, i) => leaf(i)) }] };
-  assert.ok(collectMenuErrors(bm17).some((e) => /cap 16/.test(e)));
+  const bmTree17 = { items: [{ id: 'bookmarks', label: 'Bookmarks', href: 'https://github.com/TeamStarWolf', menu: [
+    { label: 'Cat', href: 'https://github.com/TeamStarWolf', menu: Array.from({ length: 17 }, (_, i) => leaf(i)) },
+  ] }] };
+  assert.ok(collectMenuErrors(bmTree17).some((e) => /cap 16/.test(e)), collectMenuErrors(bmTree17).join('\n'));
 
+  // A NON-bookmarks internal tree (library) gets the same 16 purely by its shape, not its id.
+  const ilink = (i) => ({ label: 'I' + i, href: 'https://library.teamstarwolf.com/' + i });
+  const libTree17 = { items: [{ id: 'library', label: 'Library', href: 'https://library.teamstarwolf.com/', menu: [
+    { label: 'Folder', href: 'https://library.teamstarwolf.com/f', menu: Array.from({ length: 17 }, (_, i) => ilink(i)) },
+  ] }] };
+  assert.ok(collectMenuErrors(libTree17).some((e) => /cap 16/.test(e)), collectMenuErrors(libTree17).join('\n'));
+
+  // A flat menu (no sub-folders) stays at 14; a 15th entry fails.
   const sub = (i) => ({ label: 'S' + i, href: 'https://teamstarwolf.github.io/' + i });
-  const menu15 = { items: [{ id: 'hub', label: 'Hub', href: 'https://teamstarwolf.github.io/', menu: Array.from({ length: 15 }, (_, i) => sub(i)) }] };
-  assert.ok(collectMenuErrors(menu15).some((e) => /cap 14/.test(e)));
+  const flat15 = { items: [{ id: 'github', label: 'GitHub', href: 'https://github.com/TeamStarWolf', menu: Array.from({ length: 15 }, (_, i) => sub(i)) }] };
+  assert.ok(collectMenuErrors(flat15).some((e) => /cap 14/.test(e)), collectMenuErrors(flat15).join('\n'));
 });
 
 // ---- The real vendored menu ----
