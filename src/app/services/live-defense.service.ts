@@ -94,14 +94,17 @@ export class LiveDefenseService {
     if (this.loading || this.loadedSubject.value) return;
     this.loading = true;
     this.sources.begin(SOURCE_ID);
+    // Keep the first HTTP error so the Status page and the matrix source banner show the
+    // real reason (status/url), not a generic line; the lens itself still fails quiet.
+    let loadError: unknown = null;
     forkJoin({
-      layer: this.http.get<LayerDoc>(LAYER_URL).pipe(catchError(() => of(null))),
-      evidence: this.http.get<EvidenceDoc>(EVIDENCE_URL).pipe(catchError(() => of(null))),
+      layer: this.http.get<LayerDoc>(LAYER_URL).pipe(catchError((err) => { loadError ??= err; return of(null); })),
+      evidence: this.http.get<EvidenceDoc>(EVIDENCE_URL).pipe(catchError((err) => { loadError ??= err; return of(null); })),
     }).subscribe(({ layer, evidence }) => {
       this.loading = false;
       if (!layer?.techniques?.length || !evidence?.techniques) {
         // fail quiet for the lens; the Status page and source banner show the failure, and a later call may retry
-        this.sources.fail(SOURCE_ID, 'the Live Defense artifacts did not load');
+        this.sources.fail(SOURCE_ID, loadError ?? 'the Live Defense artifacts loaded but were empty or malformed');
         return;
       }
       const scores = new Map<string, number>();

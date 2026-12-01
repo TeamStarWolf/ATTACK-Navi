@@ -164,6 +164,6 @@
       "CWE->ATT&CK exploitation anchor (cwe-exploitation-anchor.json; project-authored, MIT)",
       "ATT&CK Enterprise 19.2 (enterprise-attack.json)"
     ],
-    "method": "Each KEV CVE is mapped to ATT&CK technique(s) by the exploitation nature of its CWE (high-confidence anchor only; the low-confidence CWE->CAPEC->ATT&CK fan-out is not used). Heat = sum of recency(0.5^(age/half-life)) x severity (known ransomware use adds 50%), measured from the snapshot date. A KEV CVE whose weakness anchors no technique does not heat."
+    "method": "Each KEV CVE is mapped to ATT&CK technique(s) by the exploitation nature of its CWE (high-confidence anchor only; the low-confidence CWE->CAPEC->ATT&CK fan-out is not used). Heat = sum of recency(0.5^(age/half-life)) x severity (known ransomware use adds 50%), measured from the snapshot date (an entry dated after it is weighted as same-day, full recency). A KEV CVE whose weakness anchors no technique does not heat."
   }
 }

@@ -189,11 +189,13 @@ export function buildModel(kevDoc, anchor, bundleById) {
   const asOf = new Date(`${snapshotDate}T00:00:00Z`).getTime();
   const tech = new Map(); // id -> { items[], heat, ransomware, seen:Set<cve> }
   let droppedBadDate = 0; // entries that would have heated but carry a malformed/impossible dateAdded
+  let futureDated = 0;    // entries dated AFTER the snapshot (weighted as same-day: full recency)
 
   for (const entry of kevDoc.vulnerabilities ?? []) {
     const mapped = techniquesForKev(entry, anchor);
     if (mapped.size === 0) continue;
     if (!isRealDate(entry.dateAdded)) { droppedBadDate += 1; continue; } // never heats; counted, not silent
+    if (entry.dateAdded > snapshotDate) futureDated += 1; // recencyWeight clamps age to 0 below (full recency)
     const addedMs = new Date(`${entry.dateAdded}T00:00:00Z`).getTime();
     const ageDays = (asOf - addedMs) / DAY_MS;
     const recency = recencyWeight(ageDays);
@@ -226,7 +228,7 @@ export function buildModel(kevDoc, anchor, bundleById) {
   const list = [...tech.entries()].map(([id, { seen, ...slot }]) => ({ id, ...slot }));
   // `< / >` not localeCompare: fully deterministic across Node/ICU builds for ASCII T-ids.
   list.sort((a, b) => b.heat - a.heat || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return { snapshotDate, catalogVersion: String(kevDoc.__meta?.catalogVersion ?? ''), list, droppedBadDate };
+  return { snapshotDate, catalogVersion: String(kevDoc.__meta?.catalogVersion ?? ''), list, droppedBadDate, futureDated };
 }
 
 // ── Brief (plain-language, cite-or-abstain, Known/Covered/Proven vocabulary) ──
@@ -288,7 +290,7 @@ export function buildArtifacts(model, bundleById, attackVersion) {
     method:
       'Each KEV CVE is mapped to ATT&CK technique(s) by the exploitation nature of its CWE (high-confidence anchor only; ' +
       'the low-confidence CWE->CAPEC->ATT&CK fan-out is not used). Heat = sum of recency(0.5^(age/half-life)) x severity ' +
-      '(known ransomware use adds 50%), measured from the snapshot date. A KEV CVE whose weakness anchors no technique does not heat.',
+      '(known ransomware use adds 50%), measured from the snapshot date (an entry dated after it is weighted as same-day, full recency). A KEV CVE whose weakness anchors no technique does not heat.',
   };
 
   const techniques = [];
@@ -470,6 +472,9 @@ async function main(argv) {
   const { layer, evidenceDoc } = buildArtifacts(model, bundleById, attackVersion);
   if (model.droppedBadDate > 0) {
     console.warn(`build-live-defense: ${model.droppedBadDate} KEV entr${model.droppedBadDate === 1 ? 'y' : 'ies'} dropped for a malformed/impossible dateAdded (would otherwise have heated).`);
+  }
+  if (model.futureDated > 0) {
+    console.warn(`build-live-defense: ${model.futureDated} KEV entr${model.futureDated === 1 ? 'y' : 'ies'} dated after the ${model.snapshotDate} snapshot; weighted as same-day (full recency). The committed KEV snapshot should carry none.`);
   }
 
   const lintText = await loadLint();
