@@ -47,7 +47,7 @@ When a user selects a heatmap mode, the following seven-step pipeline executes:
 
 **File:** `src/app/pages/matrix/matrix-controls.component.ts`
 
-The matrix controls read the `HEATMAP_MODES` table from `src/app/models/heatmap-modes.ts` (36 lenses, grouped by `HEATMAP_GROUPS`) and render the lens menu. When the user picks a lens it calls `FilterService.setHeatmapMode(mode)`.
+The matrix controls read the `HEATMAP_MODES` table from `src/app/models/heatmap-modes.ts` (37 lenses, grouped by `HEATMAP_GROUPS`) and render the lens menu. When the user picks a lens it calls `FilterService.setHeatmapMode(mode)`.
 
 ### Step 2: State Broadcast (FilterService)
 
@@ -92,7 +92,7 @@ A **What is this lens?** button in the legend, a **?** next to every lens in the
 
 ### Step 6b: Lenses without data for the loaded domain
 
-A lens is available in a domain exactly when that domain is in its `domains` list (`lensAvailability()` in `heatmap-modes.ts`). In any other domain the lens menu disables it (`aria-disabled`, with a stated reason such as 'Sigma Rules is n/a for ICS ATT&CK: its sources (SigmaHQ coverage) have data for Enterprise ATT&CK only.' linked by `aria-describedby`), and if it is the active lens the matrix paints every cell in the neutral, hatched n/a colour (`LENS_NA_COLOR`, in no ramp) instead of the lens's zero colour, the minimap does the same, and a status banner on the matrix page states the reason. On ICS that is 23 of the 36 lenses today. The lens snapshots (`MatrixComponent.getCellColor`) are unaffected: they characterize each lens's own scoring.
+A lens is available in a domain exactly when that domain is in its `domains` list (`lensAvailability()` in `heatmap-modes.ts`). In any other domain the lens menu disables it (`aria-disabled`, with a stated reason such as 'Sigma Rules is n/a for ICS ATT&CK: its sources (SigmaHQ coverage) have data for Enterprise ATT&CK only.' linked by `aria-describedby`), and if it is the active lens the matrix paints every cell in the neutral, hatched n/a colour (`LENS_NA_COLOR`, in no ramp) instead of the lens's zero colour, the minimap does the same, and a status banner on the matrix page states the reason. On ICS that is 24 of the 37 lenses today. The lens snapshots (`MatrixComponent.getCellColor`) are unaffected: they characterize each lens's own scoring.
 
 ### Step 7: Cell Color Fallback (MatrixComponent.getCellColor)
 
@@ -249,6 +249,20 @@ To add a heatmap mode (36 exist today), modify these files in order:
 | **Score Computation** | Count of CISA Known Exploited Vulnerabilities (KEV) catalog entries mapped to this technique via the ATT&CK-to-CVE dataset. |
 | **Color Scale** | `#eceff1` (0) -> `#ffd54f` (1--2) -> `#ff9800` (3--5) -> `#d32f2f` (6+) |
 | **Use Case** | Identify techniques with actively exploited vulnerabilities per CISA's KEV catalog. Techniques with high KEV counts represent immediate operational risk and should be prioritized for patching and detection. 4-stop scale for sparser data. |
+
+---
+
+### Live Defense (`live-defense`)
+
+| Property | Value |
+|---|---|
+| **Group** | Vulnerabilities |
+| **Rung** | Threat (active exploitation pressure; not a posture rung) |
+| **Score Source** | `LiveDefenseService` reading the bundled, gated `src/assets/data/live-defense/live-defense.layer.json` (loaded on first use); the sourced CVEs and briefs are in `live-defense.evidence.json` |
+| **Score Computation** | Recency-weighted KEV exploitation pressure, built offline by `scripts/build-live-defense.mjs` from the pinned CISA KEV snapshot (CC0) and the project-authored CWE exploitation anchor (`cwe-exploitation-anchor.json`, MIT). Each KEV CVE is mapped to technique(s) by the exploitation class of its CWE; heat = sum over its CVEs of recency (0.5^(age/180d)) x severity (known ransomware +50%), measured from the snapshot date, scaled 0--100 against the highest technique. |
+| **Color Scale** | `#12122a` (0) -> `#5a1a1a` -> `#9a2a1a` -> `#d4551b` -> `#ff7a18` (highest); same ramp in the cell, minimap and legend |
+| **Limitation** | The mapping is by **CWE exploitation class**, not by the attack vector of the individual CVE. As a result only **five techniques can ever heat** — **T1190** (Exploit Public-Facing Application), **T1059** (Command and Scripting Interpreter), **T1078** (Valid Accounts), **T1133** (External Remote Services) and **T1068** (Exploitation for Privilege Escalation) — and a weakness class can place a **locally-exploited** CVE under a **network** technique: about 50 KEV entries named as privilege escalation / elevation of privilege carry memory-corruption or auth CWEs and therefore count toward T1190 rather than T1068. The lens shows exploitation *pressure* by weakness class, not a per-CVE attack-vector classification. The shared anchor (`cwe-exploitation-anchor.json`) is also used by `cve.service`, so refining it is a separate, owner-reviewed change. |
+| **Use Case** | See, at a glance and sourced, which ATT&CK techniques the KEV catalog is pushing hardest as of the pinned snapshot date, with the CVEs and a cite-or-abstain brief behind each cell in the technique drawer. A technique below the bar does not heat (fail quiet). |
 
 ---
 
@@ -522,7 +536,7 @@ To add a heatmap mode (36 exist today), modify these files in order:
 
 ## Color Scale Design Principles
 
-The 36 heatmap modes follow these design conventions:
+The 37 heatmap modes follow these design conventions:
 
 1. **Dark backgrounds for zero**: All gradient scales use a very dark color (#0a--#1a range) for zero-score cells, maintaining matrix readability.
 

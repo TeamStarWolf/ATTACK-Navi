@@ -212,6 +212,13 @@ export const SOURCE_DEFINITIONS: readonly SourceDefinition[] = [
     note: 'Read only when the live KEV feed fails; built by scripts/build-kev-snapshot.mjs. A CVE added to KEV after the snapshot date is not in it.',
   },
   {
+    id: 'live-defense', name: 'Live Defense (KEV exploitation pressure, bundled)', kind: 'bundled',
+    version: 'generated from the bundled KEV snapshot by scripts/build-live-defense.mjs; the lens panel shows the snapshot date',
+    upstream: 'https://github.com/cisagov/kev-data', licence: 'kev-cc0',
+    inventoryRow: R.kev, owner: 'services/live-defense.service.ts', onDemand: true,
+    note: 'Per-technique KEV exploitation-pressure heat and its sourced CVEs, mapped by CWE exploitation anchor (project-authored, MIT). Loaded the first time the Live Defense lens is picked.',
+  },
+  {
     id: 'epss', name: 'FIRST EPSS API', kind: 'live', version: 'API v1 (current scores)',
     upstream: 'https://api.first.org/data/v1/epss', licence: 'epss',
     inventoryRow: R.epssNvd, owner: 'services/epss.service.ts', onDemand: true,

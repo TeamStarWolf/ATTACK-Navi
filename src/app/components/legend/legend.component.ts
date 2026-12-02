@@ -34,6 +34,7 @@ type RegistryLegendStop = PostureLegendStop | LensLegendStop;
 export const ON_DEMAND_LENS_LOADING: Partial<Record<HeatmapMode, { source: string; line: string }>> = {
   'kill-chain': { source: 'cve2capec-runtime', line: 'Loading chains: the CVE2CAPEC data is fetched the first time this lens is used.' },
   'poc-exploits': { source: 'trickest-poc-tree', line: 'Loading the PoC index: it is fetched the first time this lens is used.' },
+  'live-defense': { source: 'live-defense', line: 'Loading Live Defense: the KEV exploitation-pressure artifacts are fetched the first time this lens is used.' },
 };
 
 /** Scale note shown after the stops, by ramp scale (none for categorical and threshold bands). */

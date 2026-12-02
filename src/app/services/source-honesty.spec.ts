@@ -50,6 +50,7 @@ import { NucleiService } from './nuclei.service';
 import { NvdBulkService } from './nvd-bulk.service';
 import { PayloadsService } from './payloads.service';
 import { PocExploitService } from './poc-exploit.service';
+import { LiveDefenseService } from './live-defense.service';
 import { SiemQueryService } from './siem-query.service';
 import { SigmaService } from './sigma.service';
 import { SplunkContentService } from './splunk-content.service';
@@ -135,6 +136,7 @@ const CASES: HonestyCase[] = [
   { id: 'engage', service: EngageService, loaded: s => current(s.loaded$) },
   { id: 'elastic-tree', service: ElasticService, loaded: s => current(s.loaded$) },
   { id: 'splunk-tree', service: SplunkContentService, loaded: s => current(s.loaded$) },
+  { id: 'live-defense', service: LiveDefenseService, start: s => s.load(), loaded: s => current(s.loaded$) },
   { id: 'm365-hunting-queries', service: M365DefenderService, start: s => s.loadOnDemand(), loaded: s => current(s.loaded$) },
   { id: 'trickest-poc-tree', service: PocExploitService, start: s => s.loadOnDemand(), loaded: s => current(s.loaded$) },
   { id: 'nuclei-tree', service: NucleiService, start: s => s.loadOnDemand(), loaded: s => current(s.loaded$) },
