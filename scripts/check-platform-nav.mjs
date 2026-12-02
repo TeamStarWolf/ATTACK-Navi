@@ -6,9 +6,10 @@
 // front site publishes). It runs beside gen-facts/check-facts in CI and asserts:
 //   1. the file is valid JSON, ASCII-only, LF line endings (so it stays byte-identical
 //      to the canonical LF/ASCII file);
-//   2. nesting: the `bookmarks` item may nest two levels of sub-entries (category, then
-//      either links or a subsection, then links); every other item stays one level deep.
-//      Each bookmarks list is capped at 16 entries, every other menu at 14;
+//   2. nesting: the `bookmarks` item may reach a leaf at three levels (category, subsection,
+//      leaf); every other item at most two (folder, leaf) — so `library` and `hub` nest one
+//      level, and the flat items (navi, github, home) none. Caps go by SHAPE: a nesting tree
+//      (any item with sub-folders) holds up to 16 per list, a flat menu up to 14;
 //   3. addresses: every href that is NOT an external bookmarks leaf obeys the four-host
 //      rule (https on teamstarwolf.com / library.teamstarwolf.com / teamstarwolf.github.io
 //      / github.com, github.com only under /TeamStarWolf); an external bookmarks leaf
@@ -39,10 +40,11 @@ const MODEL = 'src/app/models/platform-nav.ts';
 // github.com link must be under the TeamStarWolf org.
 const ALLOWED_HOSTS = new Set(['teamstarwolf.com', 'library.teamstarwolf.com', 'teamstarwolf.github.io', 'github.com']);
 
-// Panel caps: a bookmarks list may hold up to 16 entries (the generator fails above it);
-// every other menu stays at 14 (panels do not scroll above the fold).
-const BOOKMARKS_CAP = 16;
-const MENU_CAP = 14;
+// Panel caps, by SHAPE not by id: a NESTING TREE (an item with sub-folders — bookmarks, and
+// now library and hub) has scrolling fly-outs and may hold up to 16 entries in any of its
+// lists; a FLAT menu (no sub-folders) stays at 14 (its panel does not scroll above the fold).
+const TREE_CAP = 16;
+const FLAT_CAP = 14;
 
 /**
  * True if the RAW href's path (before ? or #) has a "." or ".." segment, plain or
@@ -229,7 +231,7 @@ export function collectPending(nav) {
  * Walk every item's menu and return structural + address errors:
  *   - the external flag only on a bookmarks leaf (not elsewhere, not on a parent);
  *   - nesting depth (bookmarks up to a leaf at level 3; every other item up to level 2);
- *   - the per-list cap (16 inside bookmarks, 14 elsewhere);
+ *   - the per-list cap by shape (16 for a nesting tree — bookmarks, library, hub; 14 for a flat menu);
  *   - each href by the rule that applies to it (internal, or the external-leaf rule for a
  *     flagged bookmarks leaf).
  * Pure: takes the parsed nav, so the tests can feed hostile fixtures without touching disk.
@@ -243,7 +245,12 @@ export function collectMenuErrors(nav) {
     if (seenIds.has(item.id)) errors.push(`duplicate item id "${item.id}"`);
     seenIds.add(item.id);
     const isBookmarks = item.id === 'bookmarks';
-    const cap = isBookmarks ? BOOKMARKS_CAP : MENU_CAP;
+    // Cap by SHAPE, not id: an item that nests sub-folders (a tree — bookmarks, library, hub)
+    // may hold up to 16 in any of its lists; a flat menu stays at 14.
+    const nests = (item.menu ?? []).some((e) => Array.isArray(e.menu) && e.menu.length > 0);
+    const cap = nests ? TREE_CAP : FLAT_CAP;
+    // Depth stays the stricter bookmarks-only allowance: bookmarks may reach a leaf at level 3
+    // (category > subsection > leaf); every other item at most level 2 (folder > leaf).
     const maxDepth = isBookmarks ? 3 : 2; // the deepest level that may still hold entries
 
     if (typeof item.href === 'string') {
@@ -366,7 +373,7 @@ if (isMain) {
     console.log(`check-platform-nav: ${pending.length} pending entr${pending.length === 1 ? 'y is' : 'ies are'} held back (not shipped): ${pending.join('; ')}`);
   }
   if (ok) {
-    console.log('check-platform-nav: src/assets/platform-nav.json is ASCII/LF, nests within the rule (bookmarks two levels, others one), every address passes its rule, and its ATT&CK-Navi block matches the rail catalog.');
+    console.log('check-platform-nav: src/assets/platform-nav.json is ASCII/LF, nests within the rule (bookmarks three levels; library and hub two; flat menus one), every address passes its rule, and its ATT&CK-Navi block matches the rail catalog.');
     process.exit(0);
   }
   console.error('check-platform-nav: FAILED');

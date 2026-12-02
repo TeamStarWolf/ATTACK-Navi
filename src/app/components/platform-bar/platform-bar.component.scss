@@ -65,17 +65,35 @@
   .tsw-bar :is(a, button) { transition: none; }
 }
 
-.tsw-bar__home {
+// The wolf-insignia symbol holder: defined once, drawn nowhere itself (the Home mark <use>s it).
+.tsw-bar__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+// Home as the brand mark: the wolf insignia, top-left at every width. The link is a full 44px
+// touch target (the band height); the mark scales to the band, keeping its 1181x633 ratio.
+.tsw-bar__home-mark {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 10px 0 2px;
-  margin-right: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--tsw-link-hover);
+  justify-content: center;
+  flex-shrink: 0;
+  height: var(--tsw-band-h);
+  min-width: 44px;
+  padding: 0 10px;
+  margin-right: 4px;
   text-decoration: none;
-  white-space: nowrap;
+
+  &:hover .tsw-bar__mark { opacity: 0.85; }
+}
+
+.tsw-bar__mark {
+  display: block;
+  height: 24px;
+  width: auto;
+  // The fill is the symbol's own purple gradient (fixed in both themes), so no colour here.
 }
 
 // --- Desktop row ---
