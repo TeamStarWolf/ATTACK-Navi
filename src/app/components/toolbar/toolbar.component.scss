@@ -60,7 +60,7 @@
   }
 
   .brand-name {
-    font-size: 14px;
+    font-size: var(--t-14); /* R1: bar identity → --t-14 */
     font-weight: 700;
     letter-spacing: 0.02em;
     text-transform: none;

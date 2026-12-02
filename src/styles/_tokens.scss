@@ -29,6 +29,23 @@
   --text-lg: 16px;
   --text-xl: 20px;
 
+  /* Shared cross-site type scale (unification R1), vendored from the
+     reference build's tokens.css. Chrome font-sizes map to these steps BY
+     ROLE: page title --t-36/700, section --t-28/700, subsection --t-22/600,
+     card title --t-18/600, reading prose --t-16 (lh 1.5), controls/tables
+     --t-14, bar links --t-13/500, caption/status --t-12. Dense data cells
+     (matrix cells, badges, chips) keep smaller sizes via named allow-list
+     vars. Navi's own --text-* scale above is reconciled onto this one
+     incrementally (the remaining raw font-size count is in the PR). */
+  --t-12: 0.75rem;    /* 12px */
+  --t-13: 0.8125rem;  /* 13px */
+  --t-14: 0.875rem;   /* 14px */
+  --t-16: 1rem;       /* 16px */
+  --t-18: 1.125rem;   /* 18px */
+  --t-22: 1.375rem;   /* 22px */
+  --t-28: 1.75rem;    /* 28px */
+  --t-36: 2.25rem;    /* 36px */
+
   /* ── Radius scale ──────────────────────────────────────────────── */
   --radius-sm: 4px;
   --radius-md: 8px;

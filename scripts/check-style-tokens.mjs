@@ -1,0 +1,123 @@
+// ATTACK-Navi - Copyright (c) 2026 TeamStarWolf
+// https://github.com/TeamStarWolf/ATTACK-Navi - MIT License
+//
+// Unification rule R5 (theme/bar unification, release 1): a CI gate that keeps
+// the stylesheets from drifting further off the shared theme tokens. It is a
+// RATCHET, not a one-shot purge: Navi carries a large pre-unification debt of
+// raw literals (the exact counts are the BASELINEs below and are reported in
+// the PR), so the gate fails when a stylesheet ADDS a raw font-size or a raw
+// colour literal beyond the recorded baseline. As literals are tokenised in
+// later PRs the baselines are lowered; they may never be raised casually.
+//
+// What counts, and the allow-list (R1/R2):
+//   * FONT SIZE — any `font-size:` whose value is a raw number+unit rather than
+//     a scale token `var(--t-*)` / `var(--text-*)`. The scale tokens are the
+//     allowed forms (R1). Dense data cells keep smaller raw sizes for now and
+//     are part of the baseline debt, not a separate exemption.
+//   * COLOUR — any hex literal (`#rgb[a]` / `#rrggbb[aa]`) used as a VALUE.
+//     A hex on a custom-property declaration line (`--token: #hex`) is a token
+//     DEFINITION — the one legitimate place a literal lives (R2) — and is NOT
+//     counted. Everything else (a hex in `color:`, `background:`, `box-shadow:`
+//     …) is a usage and counts toward the baseline. Translucent `rgb()/rgba()`
+//     overlays are effects, not palette colours, and are out of scope (matches
+//     the spec's hex-only inventory method).
+//
+// Prove it with a planted fault: add one `font-size: 13px;` or `color:#abc123;`
+// in any component stylesheet and this gate fails (count > baseline); remove it
+// and it passes. The unit test check-style-tokens.test.mjs does exactly that.
+//
+// Usage: node scripts/check-style-tokens.mjs [--root DIR] [--report]
+
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Baselines: the raw-literal debt at the time this gate was added (release 1).
+// Lower these as literals are tokenised; do not raise them without saying why.
+export const BASELINE_FONT_SIZE_LITERALS = 1689;
+export const BASELINE_COLOUR_LITERALS = 747;
+
+const HEX = /#[0-9a-fA-F]{3,8}\b/g;
+// A custom-property DECLARATION, e.g. "--accent: #b794ff;" (up to ; or }) —
+// wherever it sits on a line. Any hex inside is a token definition, not a
+// usage, so these are removed before colour usages are counted.
+const CUSTOM_PROP_DECL = /--[\w-]+\s*:[^;{}]*(?:;|(?=}))/g;
+// A raw font-size value: a number+unit, not a var() reference.
+const RAW_FONT_SIZE = /font-size:\s*(?!var\()[0-9.]/g;
+
+/** All .scss files under dir, recursively. */
+export function scssFiles(dir) {
+  const out = [];
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    const st = statSync(p);
+    if (st.isDirectory()) out.push(...scssFiles(p));
+    else if (name.endsWith('.scss')) out.push(p);
+  }
+  return out;
+}
+
+/** Strip /* *\/ block comments so hex/sizes quoted in prose are not counted. */
+function stripComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+/** Count raw font-size literals and hex colour usages in one stylesheet. */
+export function scanCss(css) {
+  const src = stripComments(css);
+  const fontSizes = (src.match(RAW_FONT_SIZE) || []).length;
+  // Drop custom-property definitions (the legitimate home of a literal), then
+  // count hex colour USAGES in what remains.
+  const usages = src.replace(CUSTOM_PROP_DECL, '');
+  const colours = (usages.match(HEX) || []).length;
+  return { fontSizes, colours };
+}
+
+/** Totals across every stylesheet under root/src. */
+export function scanRoot(root) {
+  let fontSizes = 0;
+  let colours = 0;
+  for (const file of scssFiles(join(root, 'src'))) {
+    const r = scanCss(readFileSync(file, 'utf8'));
+    fontSizes += r.fontSizes;
+    colours += r.colours;
+  }
+  return { fontSizes, colours };
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  const rootFlag = args.indexOf('--root');
+  const root = rootFlag >= 0 ? args[rootFlag + 1] : join(fileURLToPath(new URL('.', import.meta.url)), '..');
+  const report = args.includes('--report');
+
+  const { fontSizes, colours } = scanRoot(root);
+  const errors = [];
+  if (fontSizes > BASELINE_FONT_SIZE_LITERALS) {
+    errors.push(
+      `raw font-size literals rose to ${fontSizes} (baseline ${BASELINE_FONT_SIZE_LITERALS}): ` +
+        `use a scale token var(--t-*) / var(--text-*), or lower the baseline intentionally.`,
+    );
+  }
+  if (colours > BASELINE_COLOUR_LITERALS) {
+    errors.push(
+      `raw colour literals rose to ${colours} (baseline ${BASELINE_COLOUR_LITERALS}): ` +
+        `use a theme token var(--…), or lower the baseline intentionally.`,
+    );
+  }
+
+  console.log(
+    `check-style-tokens: font-size literals ${fontSizes}/${BASELINE_FONT_SIZE_LITERALS}, ` +
+      `colour literals ${colours}/${BASELINE_COLOUR_LITERALS}`,
+  );
+  if (report) return;
+  if (errors.length) {
+    for (const e of errors) console.error(`  ✗ ${e}`);
+    process.exit(1);
+  }
+  console.log('check-style-tokens: no new raw style literals beyond the baseline.');
+}
+
+// CLI
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) main();

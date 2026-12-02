@@ -89,6 +89,13 @@ jobs:
       # own tests run first.
       - run: node --test scripts/check-platform-nav.test.mjs
       - run: node scripts/check-platform-nav.mjs
+      # Style-token drift gate (theme/bar unification rule R5): stylesheets may
+      # not ADD a raw font-size or raw colour literal beyond the recorded
+      # baseline — chrome sizes use the scale tokens (var(--t-*)/var(--text-*))
+      # and colours use theme tokens; literals only shrink from here. Its own
+      # tests run first; they plant a raw literal and assert it is detected.
+      - run: node --test scripts/check-style-tokens.test.mjs
+      - run: node scripts/check-style-tokens.mjs
       # Seam check (Phase 2 design P2-08, §4.2): no file outside PostureService
       # may join a mitigation-to-technique map with the implementation store
       # unless it is on the generated allow-list with a reason and the PR or

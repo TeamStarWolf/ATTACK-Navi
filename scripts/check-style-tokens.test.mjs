@@ -1,0 +1,52 @@
+// ATTACK-Navi - Copyright (c) 2026 TeamStarWolf
+// https://github.com/TeamStarWolf/ATTACK-Navi - MIT License
+//
+// Tests for the R5 style-token drift gate, including the planted-fault proof:
+// a raw font-size or a raw colour literal is detected, while scale tokens and
+// custom-property token DEFINITIONS are not.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import {
+  scanCss,
+  scanRoot,
+  BASELINE_FONT_SIZE_LITERALS,
+  BASELINE_COLOUR_LITERALS,
+} from './check-style-tokens.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+test('a raw font-size literal and a raw hex usage are both counted (the planted fault)', () => {
+  const { fontSizes, colours } = scanCss('.x { font-size: 13px; color: #abc123; }');
+  assert.equal(fontSizes, 1);
+  assert.equal(colours, 1);
+});
+
+test('scale tokens and token var() references are NOT counted', () => {
+  const { fontSizes, colours } = scanCss('.x { font-size: var(--t-14); color: var(--accent); }');
+  assert.equal(fontSizes, 0);
+  assert.equal(colours, 0);
+});
+
+test('a hex on a custom-property declaration is a token DEFINITION, not a usage', () => {
+  const { colours } = scanCss(':root { --accent: #b794ff; --bg: #0a0a12; }');
+  assert.equal(colours, 0);
+});
+
+test('hex / sizes inside block comments are ignored', () => {
+  const { fontSizes, colours } = scanCss('/* font-size: 9px; brand #ecebf5 */ .x { color: var(--fg); }');
+  assert.equal(fontSizes, 0);
+  assert.equal(colours, 0);
+});
+
+test('the live stylesheets sit at or below the recorded baseline (no drift)', () => {
+  const { fontSizes, colours } = scanRoot(ROOT);
+  assert.ok(
+    fontSizes <= BASELINE_FONT_SIZE_LITERALS,
+    `raw font-size literals ${fontSizes} exceed baseline ${BASELINE_FONT_SIZE_LITERALS}`,
+  );
+  assert.ok(
+    colours <= BASELINE_COLOUR_LITERALS,
+    `raw colour literals ${colours} exceed baseline ${BASELINE_COLOUR_LITERALS}`,
+  );
+});
