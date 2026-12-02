@@ -105,6 +105,8 @@ export class ToolbarComponent implements OnInit, AfterViewInit, OnDestroy {
    * (CSS mask on the side that has more), so a mouse user can tell it scrolls.
    */
   @ViewChild('barScroll') private barScrollRef?: ElementRef<HTMLElement>;
+  @ViewChild('updateOffer') private updateOfferRef?: ElementRef<HTMLElement>;
+  @ViewChild('updateCheckBtn') private updateCheckBtnRef?: ElementRef<HTMLElement>;
   barEdge: 'none' | 'left' | 'right' | 'both' = 'none';
   private barResizeObs?: ResizeObserver;
 
@@ -127,7 +129,13 @@ export class ToolbarComponent implements OnInit, AfterViewInit, OnDestroy {
       this.pinnedVersion = this.dataService.pinnedVersion();
       this.cdr.markForCheck();
     }));
-    this.subs.add(this.dataService.update$.subscribe((u) => { this.update = u; this.cdr.markForCheck(); }));
+    this.subs.add(this.dataService.update$.subscribe((u) => {
+      this.update = u;
+      this.cdr.markForCheck();
+      // Re-place the (fixed) offer below the toolbar, aligned to its button,
+      // once Angular has rendered the open panel.
+      if (u.status !== 'idle') setTimeout(() => this.positionUpdateOffer());
+    }));
     this.subs.add(this.savedViewsService.views$.subscribe(views => { this.views = views; this.cdr.markForCheck(); }));
   }
 
@@ -160,6 +168,32 @@ export class ToolbarComponent implements OnInit, AfterViewInit, OnDestroy {
       this.barEdge = edge;
       this.cdr.markForCheck();
     }
+    // The offer is fixed and its button lives in this scroller, so a scroll or a
+    // resize moves the button — keep the open offer aligned to it.
+    this.positionUpdateOffer();
+  }
+
+  /**
+   * Place the (position: fixed) "Check for ATT&CK update" offer just below the
+   * toolbar's MEASURED bottom edge, left-aligned to the button that opened it,
+   * and clamped inside the viewport. Fixed is required because the button sits
+   * in the overflow scroller, which would clip an absolutely-positioned panel;
+   * measuring avoids assuming the toolbar starts at the top of the window (a
+   * 44px platform bar sits above it).
+   */
+  private positionUpdateOffer(): void {
+    const offer = this.updateOfferRef?.nativeElement;
+    const btn = this.updateCheckBtnRef?.nativeElement;
+    const bar = this.barScrollRef?.nativeElement?.parentElement; // the <header>
+    if (!offer || !btn || !bar || this.update.status === 'idle') return;
+    const barBottom = bar.getBoundingClientRect().bottom;
+    const btnLeft = btn.getBoundingClientRect().left;
+    const width = offer.offsetWidth || 320;
+    const margin = 8;
+    const left = Math.max(margin, Math.min(btnLeft, window.innerWidth - width - margin));
+    offer.style.top = `${Math.round(barBottom + 6)}px`;
+    offer.style.left = `${Math.round(left)}px`;
+    offer.style.right = 'auto';
   }
 
   openPalette(): void {

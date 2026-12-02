@@ -52,6 +52,9 @@
   gap: 6px;
   flex: 0 0 auto;
   padding-left: 6px;
+  /* Full bar height so a dropdown wrapper (align-self: stretch) anchored at
+     `top: 100%` opens below the toolbar's bottom edge, not the button's. */
+  align-self: stretch;
 }
 
 .group-label {
@@ -191,11 +194,14 @@
   }
 
   /* Fixed, not absolute: the middle zone is an overflow scroller (which would
-     clip an absolutely-positioned panel), so the offer is anchored to the
-     viewport just below the 52px bar instead. */
+     clip an absolutely-positioned panel). The exact top/left are set from the
+     component (positionUpdateOffer): the offer opens just below the toolbar's
+     measured bottom edge, aligned to the button that opened it, and clamped
+     inside the viewport. These values are only a pre-measure fallback that is
+     already below the bar (44px platform bar + 52px toolbar). */
   &.open {
     position: fixed;
-    top: 56px;
+    top: 96px;
     left: 10px;
     right: auto;
     z-index: 210;
@@ -350,14 +356,20 @@
   overflow-y: auto;
 }
 
+/* Stretch the wrapper to the full bar height so a panel anchored at
+   `top: 100%` opens below the toolbar's bottom edge, not below the button
+   (which is only 34px tall and centred). The button stays centred inside. */
 .views-dropdown {
   position: relative;
   flex-shrink: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
 }
 
 .views-menu {
-  position: fixed;
-  top: 50px;
+  position: absolute;
+  top: calc(100% + 6px);
   right: 0;
   z-index: 1000;
   background: var(--bg-panel-strong);

@@ -1547,4 +1547,40 @@ test.describe('R4: the site bar at every width', () => {
       expect(zoneScrolls, `the middle zone does not scroll at ${width}px`).toBe(false);
     });
   }
+
+  // Review-4: a bar popover must open BELOW the toolbar's bottom edge, never
+  // over the bar. The "Check for ATT&CK update" offer is position:fixed (its
+  // button is in the overflow scroller), so the component places it from the
+  // measured toolbar bottom; this guards that it never sits on the bar.
+  for (const width of [1280, 820, 375]) {
+    test(`the ATT&CK-update offer opens below the toolbar, not over it (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 820 });
+      await page.goto(BASE);
+      await page.locator('.cell').first().waitFor({ state: 'visible', timeout: ROUTE_TIMEOUT });
+
+      await page.getByRole('button', { name: 'Check for ATT&CK update' }).click();
+      const status = page.locator('[data-testid="attack-update"]');
+      await expect(status).not.toHaveAttribute('data-status', 'idle', { timeout: ROUTE_TIMEOUT });
+
+      // The open offer's top is at or below the toolbar's measured bottom.
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const o = document.querySelector('.update-offer')!.getBoundingClientRect();
+              const b = document.querySelector('header.toolbar.top-bar')!.getBoundingClientRect();
+              return Math.round(o.top - b.bottom);
+            }),
+          { timeout: 5000 },
+        )
+        .toBeGreaterThanOrEqual(0);
+
+      // ...and the whole offer is inside the viewport.
+      const inViewport = await page.evaluate(() => {
+        const o = document.querySelector('.update-offer')!.getBoundingClientRect();
+        return o.left >= -0.5 && o.right <= window.innerWidth + 0.5 && o.bottom <= window.innerHeight + 0.5;
+      });
+      expect(inViewport, `the offer is inside the viewport at ${width}px`).toBe(true);
+    });
+  }
 });
