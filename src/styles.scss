@@ -87,7 +87,13 @@ html, body {
   scrollbar-color: #3f3f46 #101012;
 }
 
-body.light-mode {
+/* The light structural chrome (white surfaces, light borders, dark-on-light
+   text) is shared by Navi's classic Light and the TeamStarWolf Light theme.
+   The palette TOKENS are re-pointed per theme below (classic zinc here, brand
+   violet in body.teamstarwolf-light-mode), so both get the right surfaces and
+   only the accent hue differs. */
+body.light-mode,
+body.teamstarwolf-light-mode {
   /* ── CSS variable overrides (zinc, the flagship Clean Professional look) ── */
   --bg-base: #fafafa;
   --bg-surface: #fff;
@@ -896,6 +902,95 @@ body.teamstarwolf-mode {
   .search-input:focus {
     border-color: rgb(183 148 255 / 40%) !important;
   }
+}
+
+/* ── TeamStarWolf "Radar" brand theme — LIGHT variant ───────────────────────
+   The light companion to body.teamstarwolf-mode, so the shared cross-site
+   token palette is what a first-time visitor sees in a light OS too
+   (unification release 1). It inherits the light structural chrome above and
+   only re-points the palette to the brand's LIGHT token values (vendored from
+   the shared TeamStarWolf tokens, light column: --bg #f4f3fa, --bg-2 #ffffff,
+   --bg-3 #e9e7f3, --fg #15131f, --fg-2 #302c3f, --muted #5c5872,
+   --accent #5b21b6, --line #d8d5e6, --line-2 #bfbbd3). Data/heatmap colours
+   stay on the light data treatment (checked for contrast on #f4f3fa). The few
+   accent-coloured chrome selectors that hardcode classic blue are re-skinned
+   to the brand violet here; the long tail of hardcoded light-chrome literals
+   is the remaining R2 debt (counted in the PR). */
+body.teamstarwolf-light-mode {
+  --bg-base: #f4f3fa;              /* --bg */
+  --bg-surface: #ffffff;           /* --bg-2 */
+  --bg-elevated: #ffffff;          /* --bg-2 */
+  --bg-panel: #ffffff;             /* --bg-2 */
+  --bg-panel-strong: #e9e7f3;      /* --bg-3 */
+  --bg-soft: rgb(21 19 31 / 3%);
+  --bg-hover: rgb(21 19 31 / 5%);
+  --bg-active: rgb(21 19 31 / 8%);
+  --line-soft: #d8d5e6;            /* --line */
+  --line-strong: #bfbbd3;          /* --line-2 */
+  --border-subtle: #d8d5e6;
+  --border-default: #bfbbd3;
+  --text-main: #15131f;            /* --fg */
+  --text-secondary: #302c3f;       /* --fg-2 */
+  --text-muted: #302c3f;           /* --fg-2 */
+  --text-faint: #5c5872;           /* --muted (>=4.5:1 on #f4f3fa / #ffffff) */
+  --accent: #5b21b6;               /* --accent (brand violet, light) */
+  --accent-strong: #4c1d95;        /* deeper violet for hover/strong */
+  --accent-warm: #9a3412;          /* light amber kept for contrast */
+  --accent-blue: #5b21b6;          /* brand has no blue -> accent violet */
+  /* green-800, not green-700: green-700 (#15803d) measured 4.11:1 on the
+     purple-tinted raised surface #e9e7f3 (token-contrast spec, just under AA). */
+  --accent-green: #166534;
+  --accent-red: #b91c1c;
+  --accent-orange: #9a3412;
+  --accent-purple: #6d28d9;
+  --success: #166534;
+  --danger: #b91c1c;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 4%);
+  --shadow-md: 0 2px 8px rgb(0 0 0 / 6%);
+  --shadow-lg: 0 8px 24px rgb(0 0 0 / 9%);
+  --shell-gradient: #f4f3fa;
+
+  background: #f4f3fa !important;
+  color: #15131f;
+
+  /* Carry the brand violet through the most prominent accent chrome (mirrors
+     how body.teamstarwolf-mode re-skins the dark theme's cyan). */
+  .brand-icon {
+    background: linear-gradient(135deg, rgb(91 33 182 / 12%), rgb(124 58 237 / 8%)) !important;
+    border-color: rgb(91 33 182 / 16%) !important;
+  }
+  .brand-name { color: #15131f !important; }
+
+  .icon-btn.active,
+  .domain-btn.active {
+    background: rgb(91 33 182 / 10%) !important;
+    border-color: rgb(91 33 182 / 34%) !important;
+    color: var(--accent) !important;
+  }
+
+  .save-view-btn,
+  .views-menu-btn {
+    background: rgb(91 33 182 / 8%) !important;
+    border-color: rgb(91 33 182 / 24%) !important;
+    color: #5b21b6 !important;
+    &:hover { background: rgb(91 33 182 / 14%) !important; color: #4c1d95 !important; }
+  }
+
+  .tab-btn.active { color: var(--accent) !important; border-bottom-color: var(--accent) !important; }
+
+  .tab-badge {
+    background: rgb(91 33 182 / 12%) !important;
+    color: var(--accent) !important;
+    border-color: rgb(91 33 182 / 22%) !important;
+  }
+
+  .search-field:focus-within,
+  .search-field.active {
+    border-color: #5b21b6 !important;
+    box-shadow: 0 0 0 2px rgb(91 33 182 / 15%) !important;
+  }
+
+  .cell.highlighted { box-shadow: 0 0 0 2px #5b21b6 !important; }
 }
 
 @media print {

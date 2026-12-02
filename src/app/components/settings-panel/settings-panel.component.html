@@ -45,6 +45,26 @@
         @if (activeTab === 'display') {
           <div class="section">
             <div class="form-group">
+              <div class="form-label">Theme</div>
+              <div class="theme-swatches">
+                @for (p of appPalettes; track p.id) {
+                  <button class="theme-swatch"
+                          [class.selected]="appPalette === p.id"
+                          (click)="setAppPalette(p.id)"
+                          [title]="p.label + ' theme'">
+                    <div class="swatch-colors">
+                      @for (color of p.colors; track $index) {
+                        <div class="swatch-dot" [style.background]="color"></div>
+                      }
+                    </div>
+                    <span class="swatch-label">{{ p.label }}</span>
+                  </button>
+                }
+              </div>
+              <p class="form-hint">The TeamStarWolf palette matches the other TeamStarWolf sites and is the default; Navi's classic palette stays available here. Light or dark is set by the toggle at the top-right of the toolbar.</p>
+            </div>
+
+            <div class="form-group">
               <div class="form-label">Matrix Cell Size</div>
               <div class="cell-size-options">
                 <label class="cell-size-option" [class.selected]="settings.matrixCellSize === 'compact'">

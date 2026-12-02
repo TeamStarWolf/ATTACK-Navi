@@ -1,7 +1,13 @@
 // ATTACK-Navi - Copyright (c) 2026 TeamStarWolf
 // https://github.com/TeamStarWolf/ATTACK-Navi - MIT License
 import { TestBed } from '@angular/core/testing';
-import { THEME_EXPLICIT_KEY, THEME_ORDER, THEME_STORAGE_KEY, ThemeService, nextTheme } from './theme.service';
+import {
+  THEME_EXPLICIT_KEY,
+  THEME_STORAGE_KEY,
+  ThemeService,
+  paletteOf,
+  schemeOf,
+} from './theme.service';
 
 /** A controllable stand-in for matchMedia('(prefers-color-scheme: dark)'). */
 class FakeDarkQuery {
@@ -24,8 +30,10 @@ class FakeDarkQuery {
   }
 }
 
-// Plan E1.5, decision D13: the theme follows the OS, and an explicit user choice wins.
-describe('ThemeService (E1.5, D13: theme follows the OS)', () => {
+// Release-1 unification: a first-time visitor sees the TeamStarWolf brand
+// palette in the OS light/dark scheme; the toolbar flips the scheme; Navi's
+// classic palette is an explicit choice from Settings; a stored choice wins.
+describe('ThemeService (unification: brand default, two-axis palette × scheme)', () => {
   let service: ThemeService;
   let os: FakeDarkQuery;
 
@@ -33,8 +41,7 @@ describe('ThemeService (E1.5, D13: theme follows the OS)', () => {
     localStorage.removeItem(THEME_STORAGE_KEY);
     localStorage.removeItem(THEME_EXPLICIT_KEY);
   };
-  const bodyIsLight = () => document.body.classList.contains('light-mode');
-  const bodyIsTeamStarWolf = () => document.body.classList.contains('teamstarwolf-mode');
+  const classes = () => document.body.classList;
 
   function start(osDark: boolean): void {
     os = new FakeDarkQuery(osDark);
@@ -47,30 +54,52 @@ describe('ThemeService (E1.5, D13: theme follows the OS)', () => {
   }
 
   let hadLight: boolean;
+  let hadTsw: boolean;
+  let hadTswLight: boolean;
   beforeEach(() => {
-    hadLight = bodyIsLight();
+    hadLight = classes().contains('light-mode');
+    hadTsw = classes().contains('teamstarwolf-mode');
+    hadTswLight = classes().contains('teamstarwolf-light-mode');
     clearStorage();
     TestBed.configureTestingModule({});
   });
 
   afterEach(() => {
     clearStorage();
-    document.body.classList.remove('teamstarwolf-mode');
-    document.body.classList.toggle('light-mode', hadLight);
+    classes().toggle('light-mode', hadLight);
+    classes().toggle('teamstarwolf-mode', hadTsw);
+    classes().toggle('teamstarwolf-light-mode', hadTswLight);
   });
 
-  describe('with no stored choice (a fresh profile)', () => {
-    it('is dark when the OS prefers dark', () => {
+  describe('scheme/palette helpers', () => {
+    it('maps each theme to its scheme and palette', () => {
+      expect(schemeOf('dark')).toBe('dark');
+      expect(schemeOf('light')).toBe('light');
+      expect(schemeOf('teamstarwolf')).toBe('dark');
+      expect(schemeOf('teamstarwolf-light')).toBe('light');
+      expect(paletteOf('dark')).toBe('navi');
+      expect(paletteOf('light')).toBe('navi');
+      expect(paletteOf('teamstarwolf')).toBe('teamstarwolf');
+      expect(paletteOf('teamstarwolf-light')).toBe('teamstarwolf');
+    });
+  });
+
+  describe('with no stored choice (a fresh profile) — the brand palette, OS scheme', () => {
+    it('is TeamStarWolf dark when the OS prefers dark', () => {
       start(true);
+      expect(service.theme).toBe('teamstarwolf');
       expect(service.isLight).toBeFalse();
-      expect(bodyIsLight()).toBeFalse();
+      expect(classes().contains('teamstarwolf-mode')).toBeTrue();
       expect(service.followsOs).toBeTrue();
     });
 
-    it('is light when the OS prefers light', () => {
+    it('is TeamStarWolf light when the OS prefers light', () => {
       start(false);
+      expect(service.theme).toBe('teamstarwolf-light');
       expect(service.isLight).toBeTrue();
-      expect(bodyIsLight()).toBeTrue();
+      expect(classes().contains('teamstarwolf-light-mode')).toBeTrue();
+      expect(classes().contains('light-mode')).toBeFalse();
+      expect(service.followsOs).toBeTrue();
     });
 
     it('writes nothing to storage, so the default is never mistaken for a choice', () => {
@@ -79,135 +108,147 @@ describe('ThemeService (E1.5, D13: theme follows the OS)', () => {
       expect(localStorage.getItem(THEME_EXPLICIT_KEY)).toBeNull();
     });
 
-    it('follows a later OS change', () => {
+    it('follows a later OS change, flipping the brand scheme', () => {
       start(false);
       os.set(true);
+      expect(service.theme).toBe('teamstarwolf');
       expect(service.isLight).toBeFalse();
-      expect(bodyIsLight()).toBeFalse();
       os.set(false);
+      expect(service.theme).toBe('teamstarwolf-light');
       expect(service.isLight).toBeTrue();
     });
 
     it("treats a stored 'light' without the marker as the old automatic default, not a choice", () => {
-      // Before D13 every first visit stored 'light' on its own.
       localStorage.setItem(THEME_STORAGE_KEY, 'light');
       start(true);
-      expect(service.isLight).toBeFalse();
+      expect(service.theme).toBe('teamstarwolf');
       expect(service.followsOs).toBeTrue();
     });
   });
 
-  describe('an explicit user choice wins', () => {
-    it('setTheme stores the choice with the marker and stops following the OS', () => {
-      start(true);
-      service.setTheme('light');
-      expect(service.isLight).toBeTrue();
-      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
-      expect(localStorage.getItem(THEME_EXPLICIT_KEY)).toBe('1');
-      expect(service.followsOs).toBeFalse();
-      expect(os.listenerCount).toBe(0);
-      os.set(true);
-      expect(service.isLight).toBeTrue();
-    });
-
-    it("a stored explicit 'light' wins over a dark OS", () => {
+  describe('an explicit choice wins and is preserved (migration)', () => {
+    it("a stored explicit 'light' keeps Navi's classic light over a dark OS", () => {
       localStorage.setItem(THEME_STORAGE_KEY, 'light');
       localStorage.setItem(THEME_EXPLICIT_KEY, '1');
       start(true);
+      expect(service.theme).toBe('light');
+      expect(service.palette).toBe('navi');
       expect(service.isLight).toBeTrue();
+      expect(classes().contains('light-mode')).toBeTrue();
       expect(service.followsOs).toBeFalse();
     });
 
-    it("a stored 'dark' wins over a light OS (since v0.10 only the toggle could store it)", () => {
+    it("a legacy stored 'dark' keeps Navi's classic dark over a light OS", () => {
       localStorage.setItem(THEME_STORAGE_KEY, 'dark');
       start(false);
+      expect(service.theme).toBe('dark');
+      expect(service.palette).toBe('navi');
       expect(service.isLight).toBeFalse();
-      expect(bodyIsLight()).toBeFalse();
+      expect(classes().contains('light-mode')).toBeFalse();
+      expect(classes().contains('teamstarwolf-mode')).toBeFalse();
       expect(service.followsOs).toBeFalse();
-    });
-
-    it('re-picking the same theme keeps it as a stored choice', () => {
-      start(false);
-      service.setTheme('light');
-      service.setTheme('light');
-      expect(service.isLight).toBeTrue();
-      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
-      expect(localStorage.getItem(THEME_EXPLICIT_KEY)).toBe('1');
-    });
-  });
-
-  // The TeamStarWolf brand theme: a third, dark-family, OS-independent option.
-  describe('the TeamStarWolf theme (a named third option)', () => {
-    it('setTheme stores it with the marker, carries its own body class and reports dark-family', () => {
-      start(true);
-      service.setTheme('teamstarwolf');
-      expect(service.theme).toBe('teamstarwolf');
-      expect(bodyIsTeamStarWolf()).toBeTrue();
-      expect(bodyIsLight()).toBeFalse();
-      // Dark-family: the cell/legend colourers paint the dark palette for it.
-      expect(service.isLight).toBeFalse();
-      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('teamstarwolf');
-      expect(localStorage.getItem(THEME_EXPLICIT_KEY)).toBe('1');
-      expect(service.followsOs).toBeFalse();
-    });
-
-    it('is only ever an explicit choice — the OS never selects it, and an OS change is ignored once chosen', () => {
-      start(false);
-      service.setTheme('teamstarwolf');
-      os.set(true);
-      expect(service.theme).toBe('teamstarwolf');
-      os.set(false);
-      expect(service.theme).toBe('teamstarwolf');
     });
 
     it('a stored explicit teamstarwolf wins over the OS', () => {
       localStorage.setItem(THEME_STORAGE_KEY, 'teamstarwolf');
       localStorage.setItem(THEME_EXPLICIT_KEY, '1');
-      start(true);
+      start(false);
       expect(service.theme).toBe('teamstarwolf');
-      expect(bodyIsTeamStarWolf()).toBeTrue();
+      expect(classes().contains('teamstarwolf-mode')).toBeTrue();
       expect(service.followsOs).toBeFalse();
     });
 
-    it('a stored teamstarwolf without the marker is not honoured (defensive) and the OS decides', () => {
+    it('a stored explicit teamstarwolf-light wins over the OS', () => {
+      localStorage.setItem(THEME_STORAGE_KEY, 'teamstarwolf-light');
+      localStorage.setItem(THEME_EXPLICIT_KEY, '1');
+      start(true);
+      expect(service.theme).toBe('teamstarwolf-light');
+      expect(service.isLight).toBeTrue();
+      expect(classes().contains('teamstarwolf-light-mode')).toBeTrue();
+      expect(service.followsOs).toBeFalse();
+    });
+
+    it('a stored brand value without the marker is not honoured (defensive) and the OS decides', () => {
       localStorage.setItem(THEME_STORAGE_KEY, 'teamstarwolf');
       start(true);
-      expect(service.theme).toBe('dark');
+      expect(service.theme).toBe('teamstarwolf'); // the OS-dark default happens to match
       expect(service.followsOs).toBeTrue();
     });
 
-    it('switching themes removes the previous theme class', () => {
-      start(false);
+    it('setTheme stores the choice with the marker and stops following the OS', () => {
+      start(true);
       service.setTheme('light');
-      expect(bodyIsLight()).toBeTrue();
-      service.setTheme('teamstarwolf');
-      expect(bodyIsLight()).toBeFalse();
-      expect(bodyIsTeamStarWolf()).toBeTrue();
-      service.setTheme('dark');
-      expect(bodyIsLight()).toBeFalse();
-      expect(bodyIsTeamStarWolf()).toBeFalse();
+      expect(service.theme).toBe('light');
+      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+      expect(localStorage.getItem(THEME_EXPLICIT_KEY)).toBe('1');
+      expect(service.followsOs).toBeFalse();
+      expect(os.listenerCount).toBe(0);
+      os.set(true);
+      expect(service.theme).toBe('light');
     });
   });
 
-  describe('cycling through all three themes', () => {
-    it('nextTheme follows the fixed order and wraps around', () => {
-      expect(THEME_ORDER).toEqual(['dark', 'light', 'teamstarwolf']);
-      expect(nextTheme('dark')).toBe('light');
-      expect(nextTheme('light')).toBe('teamstarwolf');
-      expect(nextTheme('teamstarwolf')).toBe('dark');
-    });
-
-    it('cycle advances Dark -> Light -> TeamStarWolf -> Dark, so one click flips the OS pair', () => {
-      start(true); // OS dark, no stored choice
-      expect(service.theme).toBe('dark');
-      service.cycle();
-      expect(service.theme).toBe('light');
-      service.cycle();
+  describe('the toolbar two-state control (toggleScheme)', () => {
+    it('flips the brand palette between dark and light', () => {
+      start(true); // TeamStarWolf dark
       expect(service.theme).toBe('teamstarwolf');
-      service.cycle();
-      expect(service.theme).toBe('dark');
+      service.toggleScheme();
+      expect(service.theme).toBe('teamstarwolf-light');
+      expect(service.isLight).toBeTrue();
+      service.toggleScheme();
+      expect(service.theme).toBe('teamstarwolf');
+      expect(service.isLight).toBeFalse();
       expect(service.followsOs).toBeFalse();
       expect(localStorage.getItem(THEME_EXPLICIT_KEY)).toBe('1');
+    });
+
+    it('flips the classic palette between dark and light', () => {
+      localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+      start(true);
+      expect(service.theme).toBe('dark');
+      service.toggleScheme();
+      expect(service.theme).toBe('light');
+      service.toggleScheme();
+      expect(service.theme).toBe('dark');
+    });
+  });
+
+  describe('the Settings palette picker (setPalette) keeps the scheme', () => {
+    it('switches brand ↔ classic at the current light/dark scheme', () => {
+      start(false); // TeamStarWolf light
+      expect(service.theme).toBe('teamstarwolf-light');
+      service.setPalette('navi');
+      expect(service.theme).toBe('light'); // still light
+      service.setPalette('teamstarwolf');
+      expect(service.theme).toBe('teamstarwolf-light');
+
+      service.toggleScheme(); // to brand dark
+      expect(service.theme).toBe('teamstarwolf');
+      service.setPalette('navi');
+      expect(service.theme).toBe('dark'); // still dark
+    });
+  });
+
+  describe('body classes', () => {
+    it('carries exactly one theme class (or none for classic dark) and clears the rest', () => {
+      start(false);
+      service.setTheme('light');
+      expect(classes().contains('light-mode')).toBeTrue();
+      expect(classes().contains('teamstarwolf-mode')).toBeFalse();
+      expect(classes().contains('teamstarwolf-light-mode')).toBeFalse();
+
+      service.setTheme('teamstarwolf-light');
+      expect(classes().contains('light-mode')).toBeFalse();
+      expect(classes().contains('teamstarwolf-light-mode')).toBeTrue();
+
+      service.setTheme('teamstarwolf');
+      expect(classes().contains('teamstarwolf-light-mode')).toBeFalse();
+      expect(classes().contains('teamstarwolf-mode')).toBeTrue();
+
+      service.setTheme('dark');
+      expect(classes().contains('light-mode')).toBeFalse();
+      expect(classes().contains('teamstarwolf-mode')).toBeFalse();
+      expect(classes().contains('teamstarwolf-light-mode')).toBeFalse();
     });
   });
 });

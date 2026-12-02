@@ -5,7 +5,10 @@
   align-items: center;
   flex-wrap: nowrap;
   gap: 0;
-  height: 54px;
+  /* Unification R4: Navi's one site bar is 52px, on the shared bar surface.
+     --bg-elevated resolves to the reference --bg-2 (#11111c dark / #ffffff
+     light) in the TeamStarWolf themes. */
+  height: 52px;
   flex-shrink: 0;
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--border-subtle);

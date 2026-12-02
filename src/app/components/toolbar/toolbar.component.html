@@ -164,14 +164,14 @@
       </button>
     }
 
-    <button class="icon-btn theme-btn" (click)="cycleTheme()"
-            [title]="'Theme: ' + themeLabel + ' — switch to ' + nextThemeName"
-            [attr.aria-label]="'Theme: ' + themeLabel + '. Switch to ' + nextThemeName">
+    <button class="icon-btn theme-btn" (click)="toggleTheme()"
+            [title]="themeToggleLabel"
+            [attr.aria-label]="themeToggleLabel">
       <app-icon [name]="themeIcon" [size]="15" aria-hidden="true" />
     </button>
-    <!-- Announces the theme change to assistive tech (the button's name only
-         speaks when focus returns to it). -->
-    <span class="theme-status" role="status" aria-live="polite">{{ themeLabel }} theme</span>
+    <!-- Visually hidden: announces the new scheme to assistive tech after a
+         press (the button's own name describes the NEXT action, not the state). -->
+    <span class="theme-status" role="status" aria-live="polite">{{ scheme === 'light' ? 'Light' : 'Dark' }} theme</span>
   </div>
 
 </header>

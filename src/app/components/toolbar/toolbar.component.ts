@@ -18,7 +18,7 @@ import { Technique } from '../../models/technique';
 import { FilterService } from '../../services/filter.service';
 import { DataService, AttackDomain, AttackUpdateState } from '../../services/data.service';
 import { CommandPaletteService } from '../../services/command-palette.service';
-import { ThemeService, Theme, nextTheme } from '../../services/theme.service';
+import { ThemeService, Theme, Scheme, schemeOf } from '../../services/theme.service';
 import { SavedViewsService, SavedView } from '../../services/saved-views.service';
 import { IconComponent } from '../../shared/icons/icon.component';
 import { VintageChipComponent } from '../vintage-chip/vintage-chip.component';
@@ -64,16 +64,22 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   @Output() domainChange = new EventEmitter<AttackDomain>();
   @Output() copyShareLink = new EventEmitter<void>();
 
-  /** The active theme, driving the 3-way theme button's icon, label and aria. */
-  theme: Theme = 'dark';
+  /** The active theme, driving the two-state light/dark control. */
+  theme: Theme = 'teamstarwolf';
 
-  /** Per-theme icon (icon-registry key) and human label for the theme button. */
-  private readonly themeIcons: Record<Theme, string> = { light: 'sun', dark: 'moon', teamstarwolf: 'sparkles' };
-  private readonly themeNames: Record<Theme, string> = { light: 'Light', dark: 'Dark', teamstarwolf: 'TeamStarWolf' };
+  /** The active light/dark scheme (the axis the toolbar control flips). */
+  get scheme(): Scheme { return schemeOf(this.theme); }
 
-  get themeIcon(): string { return this.themeIcons[this.theme]; }
-  get themeLabel(): string { return this.themeNames[this.theme]; }
-  get nextThemeName(): string { return this.themeNames[nextTheme(this.theme)]; }
+  /** Icon for the state the button switches TO: dark now → sun, light now → moon. */
+  get themeIcon(): string { return this.scheme === 'dark' ? 'sun' : 'moon'; }
+
+  /**
+   * The control's accessible name and title, worded exactly as the other
+   * TeamStarWolf sites (unification rule R4): it names the action, not a status.
+   */
+  get themeToggleLabel(): string {
+    return this.scheme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme';
+  }
 
   attackDomain: AttackDomain = 'enterprise';
   /** "Check for ATT&CK update" state for the domain on screen (decision D2). */
@@ -118,9 +124,9 @@ export class ToolbarComponent implements OnInit, OnDestroy {
     this.palette.open();
   }
 
-  /** Advance the theme: Dark -> Light -> TeamStarWolf -> Dark. */
-  cycleTheme(): void {
-    this.themeService.cycle();
+  /** Flip the active palette's scheme (the two-state light/dark control). */
+  toggleTheme(): void {
+    this.themeService.toggleScheme();
   }
 
   onDomainChange(): void {

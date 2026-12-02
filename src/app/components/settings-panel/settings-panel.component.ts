@@ -26,6 +26,7 @@ import { csvRow } from '../../utils/csv';
 import { HEATMAP_MODES } from '../../models/heatmap-modes';
 import { isPostureCellLens, lensNameVisible } from '../../models/lens-registry';
 import { PostureService } from '../../services/posture.service';
+import { ThemeService, Palette, paletteOf } from '../../services/theme.service';
 
 @Component({
   selector: 'app-settings-panel',
@@ -52,6 +53,16 @@ export class SettingsPanelComponent implements OnInit, OnDestroy {
   ];
 
   private readonly postureService = inject(PostureService);
+
+  // App theme palette (the toolbar owns the light/dark scheme; this picks the
+  // palette). The TeamStarWolf brand palette is the default and matches the
+  // other TeamStarWolf sites; Navi's classic palette stays selectable here
+  // (unification release 1). Swatch dots: page bg, accent, text — per palette.
+  readonly appPalettes: ReadonlyArray<{ id: Palette; label: string; colors: string[] }> = [
+    { id: 'teamstarwolf', label: 'TeamStarWolf', colors: ['#0a0a12', '#b794ff', '#ecebf5'] },
+    { id: 'navi', label: 'Navi classic', colors: ['#101012', '#7cb8ff', '#f4f4f5'] },
+  ];
+  appPalette: Palette = 'teamstarwolf';
 
   // The lenses the Colorblind-safe toggle leaves alone: the registry-hosted
   // lenses with a posture cell, whose ramps are CVD-safe by design (P2-14).
@@ -142,6 +153,7 @@ export class SettingsPanelComponent implements OnInit, OnDestroy {
     private mispService: MispService,
     private taxiiService: TaxiiService,
     private cdr: ChangeDetectorRef,
+    private themeService: ThemeService,
   ) {}
 
   ngOnInit(): void {
@@ -221,6 +233,18 @@ export class SettingsPanelComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       }),
     );
+
+    this.subs.add(
+      this.themeService.theme$.subscribe(theme => {
+        this.appPalette = paletteOf(theme);
+        this.cdr.markForCheck();
+      }),
+    );
+  }
+
+  /** Switch the app theme palette, keeping the current light/dark scheme. */
+  setAppPalette(palette: Palette): void {
+    this.themeService.setPalette(palette);
   }
 
   ngOnDestroy(): void {
