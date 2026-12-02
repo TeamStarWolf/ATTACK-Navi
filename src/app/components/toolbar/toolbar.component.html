@@ -169,6 +169,9 @@
             [attr.aria-label]="'Theme: ' + themeLabel + '. Switch to ' + nextThemeName">
       <app-icon [name]="themeIcon" [size]="15" aria-hidden="true" />
     </button>
+    <!-- Announces the theme change to assistive tech (the button's name only
+         speaks when focus returns to it). -->
+    <span class="theme-status" role="status" aria-live="polite">{{ themeLabel }} theme</span>
   </div>
 
 </header>

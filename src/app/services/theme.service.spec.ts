@@ -98,9 +98,9 @@ describe('ThemeService (E1.5, D13: theme follows the OS)', () => {
   });
 
   describe('an explicit user choice wins', () => {
-    it('toggle stores the choice with the marker and stops following the OS', () => {
+    it('setTheme stores the choice with the marker and stops following the OS', () => {
       start(true);
-      service.toggle();
+      service.setTheme('light');
       expect(service.isLight).toBeTrue();
       expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
       expect(localStorage.getItem(THEME_EXPLICIT_KEY)).toBe('1');
@@ -126,10 +126,10 @@ describe('ThemeService (E1.5, D13: theme follows the OS)', () => {
       expect(service.followsOs).toBeFalse();
     });
 
-    it('toggling twice returns to the first theme and keeps it as a choice', () => {
+    it('re-picking the same theme keeps it as a stored choice', () => {
       start(false);
-      service.toggle();
-      service.toggle();
+      service.setTheme('light');
+      service.setTheme('light');
       expect(service.isLight).toBeTrue();
       expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
       expect(localStorage.getItem(THEME_EXPLICIT_KEY)).toBe('1');
@@ -191,21 +191,21 @@ describe('ThemeService (E1.5, D13: theme follows the OS)', () => {
 
   describe('cycling through all three themes', () => {
     it('nextTheme follows the fixed order and wraps around', () => {
-      expect(THEME_ORDER).toEqual(['light', 'dark', 'teamstarwolf']);
-      expect(nextTheme('light')).toBe('dark');
-      expect(nextTheme('dark')).toBe('teamstarwolf');
-      expect(nextTheme('teamstarwolf')).toBe('light');
+      expect(THEME_ORDER).toEqual(['dark', 'light', 'teamstarwolf']);
+      expect(nextTheme('dark')).toBe('light');
+      expect(nextTheme('light')).toBe('teamstarwolf');
+      expect(nextTheme('teamstarwolf')).toBe('dark');
     });
 
-    it('cycle advances Light -> Dark -> TeamStarWolf -> Light as explicit choices', () => {
-      start(false); // OS light, no stored choice
-      expect(service.theme).toBe('light');
-      service.cycle();
+    it('cycle advances Dark -> Light -> TeamStarWolf -> Dark, so one click flips the OS pair', () => {
+      start(true); // OS dark, no stored choice
       expect(service.theme).toBe('dark');
+      service.cycle();
+      expect(service.theme).toBe('light');
       service.cycle();
       expect(service.theme).toBe('teamstarwolf');
       service.cycle();
-      expect(service.theme).toBe('light');
+      expect(service.theme).toBe('dark');
       expect(service.followsOs).toBeFalse();
       expect(localStorage.getItem(THEME_EXPLICIT_KEY)).toBe('1');
     });

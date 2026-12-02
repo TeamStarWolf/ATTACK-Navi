@@ -2,7 +2,7 @@
 // https://github.com/TeamStarWolf/ATTACK-Navi - MIT License
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 
 /**
  * The stored theme. 'light' and 'dark' are the two OS-matchable schemes;
@@ -11,8 +11,12 @@ import { map } from 'rxjs/operators';
  */
 export type Theme = 'light' | 'dark' | 'teamstarwolf';
 
-/** The order the toolbar button and the palette command cycle through. */
-export const THEME_ORDER: readonly Theme[] = ['light', 'dark', 'teamstarwolf'];
+/**
+ * The order the toolbar button and the palette command cycle through:
+ * Dark -> Light -> TeamStarWolf -> Dark. Dark and light are adjacent so one
+ * click still flips between the two OS schemes; the brand theme follows.
+ */
+export const THEME_ORDER: readonly Theme[] = ['dark', 'light', 'teamstarwolf'];
 
 /** The next theme in the cycle after `theme` (wraps around). */
 export function nextTheme(theme: Theme): Theme {
@@ -34,6 +38,13 @@ const THEME_CLASS: Record<Theme, string | null> = {
   light: 'light-mode',
   dark: null,
   teamstarwolf: 'teamstarwolf-mode',
+};
+
+/** The browser-chrome colour (<meta name="theme-color">) each theme's --bg-base. */
+const THEME_META_COLOR: Record<Theme, string> = {
+  light: '#fafafa',
+  dark: '#101012',
+  teamstarwolf: '#0a0a12',
 };
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
@@ -58,7 +69,10 @@ export class ThemeService {
    * paint a binary light/dark palette: the TeamStarWolf theme is dark-family,
    * so it reports false here and paints with the dark palette.
    */
-  isLight$: Observable<boolean> = this.theme$.pipe(map((t) => t === 'light'));
+  isLight$: Observable<boolean> = this.theme$.pipe(
+    map((t) => t === 'light'),
+    distinctUntilChanged(),
+  );
 
   private media: MediaQueryList | null = null;
   private readonly onOsChange = (e: MediaQueryListEvent): void => this.apply(e.matches ? 'dark' : 'light');
@@ -100,15 +114,6 @@ export class ThemeService {
   /** Advances to the next theme in the cycle as an explicit choice. */
   cycle(): void {
     this.setTheme(nextTheme(this.themeSubject.value));
-  }
-
-  /**
-   * Explicit light/dark toggle (the pre-TeamStarWolf control). Kept for
-   * callers that only ever flip the two OS schemes; anything not already
-   * light becomes light, and light becomes dark.
-   */
-  toggle(): void {
-    this.setTheme(this.themeSubject.value === 'light' ? 'dark' : 'light');
   }
 
   /**
@@ -168,6 +173,12 @@ export class ThemeService {
     for (const t of THEME_ORDER) {
       const cls = THEME_CLASS[t];
       if (cls) body.classList.toggle(cls, t === theme);
+    }
+    // Keep the mobile browser-chrome colour in step with the theme's page bg.
+    try {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_META_COLOR[theme]);
+    } catch {
+      /* no document head */
     }
   }
 }

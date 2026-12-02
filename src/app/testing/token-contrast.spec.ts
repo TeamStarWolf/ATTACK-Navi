@@ -92,11 +92,25 @@ describe('theme token contrast (plan E1.5)', () => {
     expect(light).not.toEqual(dark);
   });
 
+  it('the teamstarwolf theme really re-points the tokens (so a renamed class that never applies would fail the check above)', () => {
+    const darkText = token('--text-main');
+    const darkBg = token('--bg-base', 'backgroundColor');
+    applyTheme('teamstarwolf');
+    const brandText = token('--text-main');
+    const brandBg = token('--bg-base', 'backgroundColor');
+    // The brand palette is applied, not the dark tokens measured twice.
+    expect(brandText).not.toEqual(darkText);
+    expect(brandBg).not.toEqual(darkBg);
+    // And they are the vendored Radar dark values.
+    expect(brandText).toEqual([236, 235, 245, 1]); // --fg #ecebf5
+    expect(brandBg).toEqual([10, 10, 18, 1]); // --bg #0a0a12
+  });
+
   it('measures a real element: theme text on a theme panel', () => {
-    for (const light of [false, true]) {
-      document.body.classList.toggle('light-mode', light);
+    for (const theme of ['dark', 'light', 'teamstarwolf'] as const) {
+      applyTheme(theme);
       host.innerHTML = '<div style="background: var(--bg-panel-strong)"><span style="color: var(--text-faint)">x</span></div>';
-      expect(textContrast(host.querySelector('span')!)).toBeGreaterThanOrEqual(MIN);
+      expect(textContrast(host.querySelector('span')!)).withContext(theme).toBeGreaterThanOrEqual(MIN);
     }
   });
 });

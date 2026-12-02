@@ -824,10 +824,9 @@ body.light-mode {
 /* ── TeamStarWolf "Radar" brand theme ───────────────────────────────────────
    A third, dark-family token set beside light and dark, so Navi can match the
    other TeamStarWolf sites (front site, Library, Hub, Bookmarks). The palette
-   is vendored verbatim from the shared Radar design system — source of truth
-   teamstarwolf-site/public/tokens.css @ 406105d (Radar, 2026-11-13), the dark
-   values (see docs/DESIGN-SYSTEM.md). Navi keeps its dark component treatments
-   and only re-points the palette, so this is one more token set, not a fork.
+   is vendored verbatim from the shared TeamStarWolf Radar design system
+   (2026-11-13), its dark values. Navi keeps its dark component treatments and
+   only re-points the palette, so this is one more token set, not a fork.
    Light and dark are untouched. The alias re-declaration lives in
    styles/_tokens.scss (same body-level var-substitution reason as light). */
 body.teamstarwolf-mode {

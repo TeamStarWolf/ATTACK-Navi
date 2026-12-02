@@ -118,7 +118,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
     this.palette.open();
   }
 
-  /** Advance the theme: Light -> Dark -> TeamStarWolf -> Light. */
+  /** Advance the theme: Dark -> Light -> TeamStarWolf -> Dark. */
   cycleTheme(): void {
     this.themeService.cycle();
   }
