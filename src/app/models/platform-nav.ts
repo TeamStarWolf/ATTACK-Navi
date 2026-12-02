@@ -8,10 +8,13 @@
  * gates the copy (byte-identical, ASCII, the nesting rule, the address rules, the
  * ATT&CK-Navi block equal to the nav rail's catalog, and the pending entries enumerated).
  *
- * Menu version 6: the item whose id is `bookmarks` nests two levels of sub-entries
- * (category, then either links or a subsection, then links); every other item stays one
- * level deep. A leaf inside bookmarks may point at an outside resource when it carries
- * `"external": true`; no other entry is external. An entry with a `pending` note is agreed
+ * Menu version 9: nesting is a matter of shape. `bookmarks` reaches a leaf at three levels
+ * (category, subsection, leaf); `library` and `hub` nest one level (folder, then leaf); the
+ * flat items (navi, github, home) carry a single level of links. `toNode` builds every level
+ * alike, so a new sub-folder anywhere just works; `check-platform-nav` holds the data to the
+ * allowed depth and caps. A leaf inside bookmarks may point at an outside resource when it
+ * carries `"external": true`; no other entry — the library and hub leaves included, which are
+ * internal links to the sister sites — is external. An entry with a `pending` note is agreed
  * but not yet reachable and a site must not ship it until the note is removed.
  */
 

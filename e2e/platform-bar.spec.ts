@@ -155,19 +155,23 @@ test.describe('platform bar', () => {
     expect(reachable, 'first and last CTI Platforms links reachable (painted above the rows)').toBe(true);
   });
 
-  test('Home is a plain link: no caret, no panel, and it closes any open menu', async ({ page }) => {
-    // Version 7: the Home item has no menu, so it renders as a lone link to the front page — no
-    // caret, no panel, no aria wiring — and the pending filter is covered by the unit specs.
+  test('Home is the brand wolf mark linking home: labelled svg, no text label, no menu', async ({ page }) => {
+    // Version 9: the Home item renders as the wolf insignia (a labelled svg using #tsw-wolf),
+    // linking to the front page with the accessible name "TeamStarWolf home" — no caret, no panel.
     // Scope to the platform bar: "Library" etc. also name nav-rail workspace links.
     const bar = page.locator('nav.tsw-bar');
-    const home = bar.getByRole('link', { name: 'Home', exact: true });
+    const home = bar.getByRole('link', { name: 'TeamStarWolf home' });
     await expect(home).toBeVisible();
     await expect(home).toHaveAttribute('href', 'https://teamstarwolf.com/');
+    await expect(home.locator('svg[role="img"]')).toHaveAttribute('aria-label', 'TeamStarWolf wolf insignia');
+    await expect(home.locator('svg use')).toHaveAttribute('href', '#tsw-wolf');
     await expect(home).not.toHaveAttribute('aria-expanded');
     await expect(home).not.toHaveAttribute('aria-controls');
+    // It is not a text label, and it owns no menu.
+    await expect(bar.getByRole('link', { name: 'Home', exact: true })).toHaveCount(0);
     await expect(bar.getByRole('button', { name: 'Home menu' })).toHaveCount(0);
 
-    // Opening another menu, then moving onto Home, closes it (and Home itself opens nothing).
+    // Opening another menu, then moving onto the mark, closes it (and the mark opens nothing).
     await bar.getByRole('link', { name: 'Library', exact: true }).hover();
     await expect(page.locator('#tsw-panel-library')).toBeVisible();
     await home.hover();

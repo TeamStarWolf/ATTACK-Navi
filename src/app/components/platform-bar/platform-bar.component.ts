@@ -7,15 +7,17 @@ import navData from '../../../assets/platform-nav.json';
 import { PlatformNav, ViewItem, ViewNode, visiblePlatformItems } from '../../models/platform-nav';
 
 /**
- * The universal TeamStarWolf platform bar (menu version 6): one menu every site shows in
+ * The universal TeamStarWolf platform bar (menu version 9): one menu every site shows in
  * its own stack, rendered here above the app toolbar. Menu only (no search, theme toggle
  * or app controls); its own `tsw-bar__` class names keep the app toolbar's `.brand-link`
  * and `.theme-btn` unique.
  *
- * Nesting: every item is one level deep except `bookmarks`, which nests two levels of
- * sub-entries (category, then either links or a subsection, then links). The template is
- * recursive over `ViewNode`, so a category and a subsection are built alike; the
- * `check-platform-nav` gate is what holds the data to the allowed depth.
+ * Nesting is driven by SHAPE, never by an item id: a node that has children renders as a
+ * branch (a real link plus a chevron that opens its sub-list), a node with none as a leaf.
+ * So `bookmarks` (category > subsection > leaf), and now `library` and `hub` (folder > leaf),
+ * all nest through the same recursive template; `navi`, `github` and the rest stay flat. The
+ * `check-platform-nav` gate is what holds the data to the allowed depth (bookmarks three
+ * levels, every other tree two) and keeps the external flag to bookmarks leaves alone.
  *
  * Desktop (>= 761px): a top-level menu opens on hover (and its own caret button with
  * aria-expanded opens it for keyboard/click); a node with children shows a right chevron
@@ -31,9 +33,12 @@ import { PlatformNav, ViewItem, ViewNode, visiblePlatformItems } from '../../mod
  * rel="noopener noreferrer", a silent arrow marker and a visually hidden note, so its
  * accessible name ends "(opens in a new tab on an external site)".
  *
- * A top-level item with no menu (version 7's Home is a plain link to the front page) renders
- * as a lone link: no caret button, no panel, no aria-expanded/controls. Hovering or focusing
- * it closes any open menu, and in the compact accordion it is a plain row with no caret.
+ * Home is the brand mark: the wolf insignia (a labelled `svg` referencing the `#tsw-wolf`
+ * symbol defined once in this template), linking to the front page with the accessible name
+ * "TeamStarWolf home". It sits outside the collapsing desktop row so it stays top-left in the
+ * compact (burger) layout too, and it is the always-present way back. Being menu-less, it has
+ * no caret, panel or aria-expanded/controls, and hovering or focusing it closes any open menu.
+ * (A menu-less NON-home item would still render as a plain text link by the same rule.)
  *
  * Source of record: `src/assets/platform-nav.json`, a byte-identical copy of the canonical
  * file the front site publishes; every `pending` entry is filtered before render
@@ -52,11 +57,8 @@ const CLOSE_DELAY_MS = 220;
 // script, so they never disagree about which layout is live.
 const COMPACT_MEDIA = '(max-width: 760px), (max-height: 560px)';
 
-// The leading "TeamStarWolf" wordmark before the Home item. Off for now to match the
-// reference band (which starts at Home) and the owner's removal of the brand from the
-// front-page header; the owner has not settled it, so the flag stays. The Home menu item
-// is always present as the way back regardless.
-const SHOW_WORDMARK = false;
+// The item rendered as the leading brand mark (the wolf insignia) rather than a text link.
+const HOME_ID = 'home';
 
 /** How a fly-out is placed after measuring, keyed by its DOM id. */
 interface FlyPlacement {
@@ -78,12 +80,11 @@ export class PlatformBarComponent {
   private readonly injector = inject(Injector);
 
   private readonly nav = navData as PlatformNav;
-  /** The home brand target; the Home item in the menu is the always-present way back. */
-  readonly home = this.nav.home;
-  /** Whether the band shows the leading "TeamStarWolf" wordmark (open point; see flag). */
-  readonly showWordmark = SHOW_WORDMARK;
   /** The menu, with pending entries removed, as a tree of nodes. */
   readonly items: ViewItem[] = visiblePlatformItems(this.nav);
+  /** The Home item, rendered as the leading brand mark (the wolf insignia) instead of a text link.
+   *  A getter so it tracks `items` (the specs reassign `items` to exercise fixtures). */
+  get brand(): ViewItem | undefined { return this.items.find((i) => i.id === HOME_ID); }
 
   /** Which top-level panel is open on desktop (id), or null. */
   readonly openId = signal<string | null>(null);
@@ -416,4 +417,7 @@ export class PlatformBarComponent {
 
   /** Used by the template to decide whether a node is a branch or a leaf. */
   hasChildren(node: ViewNode): boolean { return node.children.length > 0; }
+
+  /** True for the Home item, which the template renders as the brand mark, not a text link. */
+  isHome(id: string): boolean { return id === HOME_ID; }
 }
