@@ -37,7 +37,7 @@ import { fileURLToPath } from 'node:url';
 // literals are tokenised (ratchet down); do not raise them without saying why.
 // Lowered in the bar/theme unification review-2 as the bar + nav-rail chrome
 // was fully tokenised (−29 font-size, −43 colour).
-export const BASELINE_FONT_SIZE_LITERALS = 1660;
+export const BASELINE_FONT_SIZE_LITERALS = 1655;
 export const BASELINE_COLOUR_LITERALS = 2082;
 
 // Strict files: the unified site-bar and nav-rail chrome. These two sheets must
@@ -48,6 +48,7 @@ export const BASELINE_COLOUR_LITERALS = 2082;
 export const STRICT_FILES = [
   'app/components/toolbar/toolbar.component.scss',
   'app/components/nav-rail/nav-rail.component.scss',
+  'app/components/viewpoint-selector/viewpoint-selector.component.scss',
 ];
 
 /** Scan one strict file (path relative to <root>/src). */

@@ -6,9 +6,12 @@ import {
   Output,
   EventEmitter,
   OnInit,
+  AfterViewInit,
   OnDestroy,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  ElementRef,
+  ViewChild,
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
@@ -56,7 +59,7 @@ export const PLATFORM_PILLS = [
   templateUrl: './toolbar.component.html',
   styleUrl: './toolbar.component.scss',
 })
-export class ToolbarComponent implements OnInit, OnDestroy {
+export class ToolbarComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() techniques: Technique[] = [];
   @Input() set currentDomain(value: AttackDomain) {
     this.attackDomain = value;
@@ -95,6 +98,16 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   newViewName = '';
   newViewDesc = '';
 
+  /**
+   * The middle (scrolling) zone, and which of its edges still has off-screen
+   * controls. The zone only scrolls on phones (≤768 px); from 769 px up every
+   * control fits, so there is nothing to fade. The fade is a directional cue
+   * (CSS mask on the side that has more), so a mouse user can tell it scrolls.
+   */
+  @ViewChild('barScroll') private barScrollRef?: ElementRef<HTMLElement>;
+  barEdge: 'none' | 'left' | 'right' | 'both' = 'none';
+  private barResizeObs?: ResizeObserver;
+
   private subs = new Subscription();
 
   constructor(
@@ -118,7 +131,36 @@ export class ToolbarComponent implements OnInit, OnDestroy {
     this.subs.add(this.savedViewsService.views$.subscribe(views => { this.views = views; this.cdr.markForCheck(); }));
   }
 
-  ngOnDestroy(): void { this.subs.unsubscribe(); }
+  ngAfterViewInit(): void {
+    // A ResizeObserver fires on observe and on every width change, after layout
+    // with correct dimensions — so the fade shows as soon as the zone overflows
+    // (phones), without depending on a window resize event firing.
+    const el = this.barScrollRef?.nativeElement;
+    if (el && typeof ResizeObserver !== 'undefined') {
+      this.barResizeObs = new ResizeObserver(() => this.updateBarEdge());
+      this.barResizeObs.observe(el);
+    }
+    this.updateBarEdge();
+  }
+
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
+    this.barResizeObs?.disconnect();
+  }
+
+  /** Recompute which edge of the middle zone has off-screen controls. */
+  updateBarEdge(): void {
+    const el = this.barScrollRef?.nativeElement;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const atStart = el.scrollLeft <= 1;
+    const atEnd = el.scrollLeft >= max - 1;
+    const edge = max <= 1 ? 'none' : atStart ? 'right' : atEnd ? 'left' : 'both';
+    if (edge !== this.barEdge) {
+      this.barEdge = edge;
+      this.cdr.markForCheck();
+    }
+  }
 
   openPalette(): void {
     this.palette.open();

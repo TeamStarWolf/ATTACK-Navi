@@ -558,18 +558,17 @@
 }
 
 /* ── Responsive: one 52px row at every width (unification R4) ──
-   Only .bar-scroll scrolls; .bar-end (search + theme) keeps its place, so the
-   theme control is the far-right, always-visible control from 320 px up, with
-   search just left of it. No `order` is used anywhere, so markup order is the
-   drawn order. */
-@media (width <= 1024px) {
-  .group-label { display: none; }   /* the "Domain" overline */
-  .end-divider { display: none; }
-}
+   .bar-end (search + theme) keeps its place, so the theme control is the
+   far-right, always-visible control from 320 px up with search just left of it.
+   From 769 px up EVERY control fits without scrolling: room is made — search
+   folds to its icon below 1200, Share drops its label at 1024, the brand name
+   hides at 900 and the chip date at 900 (in the chip's own styles) — before
+   anything would clip. Only ≤768 px scrolls the middle zone, cued by a fade.
+   No `order` anywhere, so markup order is the drawn order. */
 
-@media (width <= 900px) {
-  /* Search folds to its icon so the right zone stays narrow; the palette is
-     still reachable (click or Ctrl/Cmd K). */
+/* Search folds to its icon below 1200 so the middle zone keeps every control
+   visible at laptop widths; the palette stays reachable (click or Ctrl/Cmd K). */
+@media (width < 1200px) {
   .palette-trigger {
     min-width: 0;
     padding: 0 8px;
@@ -581,16 +580,27 @@
   }
 }
 
+@media (width <= 1024px) {
+  .group-label { display: none; }     /* the "Domain" overline */
+  .end-divider { display: none; }
+  .share-btn .btn-text { display: none; }   /* Share → icon only */
+}
+
+@media (width <= 900px) {
+  /* Reclaim the brand wordmark (the shield icon + the chip still identify the
+     app, and the platform bar above names it); the chip date hides in the
+     chip's own styles at the same width. */
+  .brand-name { display: none; }
+  .brand { padding-right: 8px; }
+}
+
 @media (width <= 768px) {
-  /* Save / views / technique-of-the-day fold away on phones; Share (icon only),
-     search and the theme control stay reachable without scrolling. */
+  /* Save / views / technique-of-the-day fold away on phones; Share (icon),
+     search (icon) and the theme control stay reachable. The middle zone scrolls
+     here (and only here). */
   .save-view-btn,
   .views-menu-btn,
   .totd-btn {
-    display: none;
-  }
-
-  .share-btn .btn-text {
     display: none;
   }
 
@@ -602,13 +612,28 @@
   .bar-divider {
     margin: 0 4px;
   }
+
+  /* Directional scroll cue: fade the side of the middle zone that still has
+     off-screen controls (data-edge is set by the component). `black` /
+     `transparent` are keywords, so the strict token gate counts no colour
+     literal, and a mask is colourless, so the cue works in every theme. */
+  .bar-scroll[data-edge="right"] {
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 22px), transparent);
+    mask-image: linear-gradient(to right, black calc(100% - 22px), transparent);
+  }
+
+  .bar-scroll[data-edge="left"] {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 22px);
+    mask-image: linear-gradient(to right, transparent, black 22px);
+  }
+
+  .bar-scroll[data-edge="both"] {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 22px, black calc(100% - 22px), transparent);
+    mask-image: linear-gradient(to right, transparent, black 22px, black calc(100% - 22px), transparent);
+  }
 }
 
 @media (width <= 480px) {
-  .brand-name {
-    display: none;
-  }
-
   .domain-btn {
     width: 28px;
     height: 28px;

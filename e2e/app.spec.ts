@@ -1517,4 +1517,34 @@ test.describe('R4: the site bar at every width', () => {
       expect(sideScroll, `no horizontal page scroll at ${width}px`).toBe(false);
     });
   }
+
+  // Review-3: from 769 px up EVERY bar control is fully visible — nothing is cut
+  // off behind the middle zone's (scrollbar-hidden) overflow, and the zone does
+  // not scroll at these laptop widths. Room is made (search icon, Share icon,
+  // brand name + chip date hidden) before anything would clip.
+  for (const width of [820, 900, 1024, 1100]) {
+    test(`bar: no control clipped and the middle zone does not scroll (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(BASE);
+      await page.locator('.cell').first().waitFor({ state: 'visible', timeout: ROUTE_TIMEOUT });
+
+      const { clipped, zoneScrolls } = await page.locator('header.toolbar.top-bar').evaluate((barEl) => {
+        const sr = barEl.querySelector('.bar-scroll')!;
+        const sc = sr.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const clipped: string[] = [];
+        for (const el of Array.from(barEl.querySelectorAll('button, a.brand-link, a.vintage-chip, .palette-trigger'))) {
+          const st = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1 || st.visibility === 'hidden' || st.display === 'none') continue;
+          const inViewport = r.left >= -0.5 && r.right <= vw + 0.5;
+          const inZone = sr.contains(el) ? r.left >= sc.left - 0.5 && r.right <= sc.right + 0.5 : true;
+          if (!inViewport || !inZone) clipped.push(el.className);
+        }
+        return { clipped, zoneScrolls: sr.scrollWidth > sr.clientWidth + 1 };
+      });
+      expect(clipped, `no bar control is clipped at ${width}px`).toEqual([]);
+      expect(zoneScrolls, `the middle zone does not scroll at ${width}px`).toBe(false);
+    });
+  }
 });

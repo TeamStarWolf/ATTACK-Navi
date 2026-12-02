@@ -58,7 +58,7 @@
 }
 
 .vp-eyebrow {
-  font-size: 9.5px;
+  font-size: var(--t-12); /* R1: eyebrow caption → --t-12 (was 9.5px, off-scale) */
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -66,7 +66,7 @@
 }
 
 .vp-current {
-  font-size: 13px;
+  font-size: var(--t-13); /* R1: control label → --t-13 */
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -103,7 +103,7 @@
 }
 
 .vp-menu-header {
-  font-size: 10px;
+  font-size: var(--t-12); /* R1: menu overline → --t-12 */
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -157,13 +157,13 @@
 }
 
 .vp-option-label {
-  font-size: 12.5px;
+  font-size: var(--t-13); /* R1: menu item label → --t-13 (was 12.5px) */
   font-weight: 600;
   line-height: 1.2;
 }
 
 .vp-option-tagline {
-  font-size: 10.5px;
+  font-size: var(--t-12); /* R1: menu item caption → --t-12 (was 10.5px) */
   color: var(--text-faint);
   line-height: 1.25;
 }

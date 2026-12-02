@@ -6,7 +6,7 @@
        zone scrolls when space is tight; the right zone (search + theme) stays
        put, so the theme control is the far-right control, visible without
        scrolling, at every width. Markup order == draw order (no CSS `order`). -->
-  <div class="bar-scroll">
+  <div class="bar-scroll" #barScroll [attr.data-edge]="barEdge" (scroll)="updateBarEdge()">
 
     <!-- Brand -->
     <div class="brand">
