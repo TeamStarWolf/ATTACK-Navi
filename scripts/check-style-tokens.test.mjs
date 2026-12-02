@@ -22,6 +22,17 @@ test('a raw font-size literal and a raw hex usage are both counted (the planted 
   assert.equal(colours, 1);
 });
 
+test('functional colour literals (rgb/rgba/hsl/hsla with numbers) are counted', () => {
+  assert.equal(scanCss('.x { background: rgba(0, 0, 0, 0.5); }').colours, 1);
+  assert.equal(scanCss('.x { color: rgb(255 255 255 / 4%); border-color: hsl(210 40% 50%); }').colours, 2);
+  // A function whose argument is a token is not a literal.
+  assert.equal(scanCss('.x { background: rgb(var(--rgb-accent)); }').colours, 0);
+});
+
+test('a functional colour on a custom-property declaration is a DEFINITION, not a usage', () => {
+  assert.equal(scanCss(':root { --bg-soft: rgb(255 255 255 / 4.5%); }').colours, 0);
+});
+
 test('scale tokens and token var() references are NOT counted', () => {
   const { fontSizes, colours } = scanCss('.x { font-size: var(--t-14); color: var(--accent); }');
   assert.equal(fontSizes, 0);

@@ -14,13 +14,14 @@
 //     a scale token `var(--t-*)` / `var(--text-*)`. The scale tokens are the
 //     allowed forms (R1). Dense data cells keep smaller raw sizes for now and
 //     are part of the baseline debt, not a separate exemption.
-//   * COLOUR — any hex literal (`#rgb[a]` / `#rrggbb[aa]`) used as a VALUE.
-//     A hex on a custom-property declaration line (`--token: #hex`) is a token
-//     DEFINITION — the one legitimate place a literal lives (R2) — and is NOT
-//     counted. Everything else (a hex in `color:`, `background:`, `box-shadow:`
-//     …) is a usage and counts toward the baseline. Translucent `rgb()/rgba()`
-//     overlays are effects, not palette colours, and are out of scope (matches
-//     the spec's hex-only inventory method).
+//   * COLOUR — any literal colour used as a VALUE: a hex (`#rgb[a]` /
+//     `#rrggbb[aa]`) OR a functional colour with numeric arguments
+//     (`rgb()/rgba()/hsl()/hsla()`), per the R5 clarification. A literal on a
+//     custom-property declaration (`--token: …`) is a token DEFINITION — the
+//     one legitimate place a literal lives (R2) — and is NOT counted; the older
+//     palettes and data colours already in the sheets are the baseline debt.
+//     Everything else (a colour in `color:`, `background:`, `box-shadow:` …)
+//     is a usage and counts toward the baseline.
 //
 // Prove it with a planted fault: add one `font-size: 13px;` or `color:#abc123;`
 // in any component stylesheet and this gate fails (count > baseline); remove it
@@ -35,9 +36,13 @@ import { fileURLToPath } from 'node:url';
 // Baselines: the raw-literal debt at the time this gate was added (release 1).
 // Lower these as literals are tokenised; do not raise them without saying why.
 export const BASELINE_FONT_SIZE_LITERALS = 1689;
-export const BASELINE_COLOUR_LITERALS = 747;
+export const BASELINE_COLOUR_LITERALS = 2125;
 
 const HEX = /#[0-9a-fA-F]{3,8}\b/g;
+// Functional colours with numeric arguments: rgb()/rgba()/hsl()/hsla(.
+// A function whose first argument is a var()/token (e.g. rgb(var(--x))) is not
+// a literal and is not matched (the arg must start with a number).
+const FUNC_COLOUR = /\b(?:rgba?|hsla?)\(\s*[0-9.]/gi;
 // A custom-property DECLARATION, e.g. "--accent: #b794ff;" (up to ; or }) —
 // wherever it sits on a line. Any hex inside is a token definition, not a
 // usage, so these are removed before colour usages are counted.
@@ -69,7 +74,7 @@ export function scanCss(css) {
   // Drop custom-property definitions (the legitimate home of a literal), then
   // count hex colour USAGES in what remains.
   const usages = src.replace(CUSTOM_PROP_DECL, '');
-  const colours = (usages.match(HEX) || []).length;
+  const colours = (usages.match(HEX) || []).length + (usages.match(FUNC_COLOUR) || []).length;
   return { fontSizes, colours };
 }
 

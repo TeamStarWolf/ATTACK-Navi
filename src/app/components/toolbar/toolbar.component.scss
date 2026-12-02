@@ -5,12 +5,13 @@
   align-items: center;
   flex-wrap: nowrap;
   gap: 0;
-  /* Unification R4: Navi's one site bar is 52px, on the shared bar surface.
-     --bg-elevated resolves to the reference --bg-2 (#11111c dark / #ffffff
-     light) in the TeamStarWolf themes. */
+  /* Unification R4: Navi's one site bar is 52px, on the glass bar surface
+     (a translucent token read behind the ::before backdrop blur below). The
+     blur lives on ::before, not the bar itself, so it never becomes a
+     containing block for the bar's position:fixed menus. */
   height: 52px;
   flex-shrink: 0;
-  background: var(--bg-elevated);
+  background: var(--bar-surface);
   border-bottom: 1px solid var(--border-subtle);
   box-shadow: none;
   overflow: visible;
@@ -579,10 +580,10 @@
     font-size: 11px;
   }
 
-  /* Hide save/load/theme from end group, keep export + share + clear */
+  /* Hide save/load from the end group on phones, but the theme control stays
+     at the far right at every width (unification R4 clarification). */
   .save-view-btn,
-  .views-menu-btn,
-  .theme-btn {
+  .views-menu-btn {
     display: none;
   }
 }

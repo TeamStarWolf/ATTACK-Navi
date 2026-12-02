@@ -28,6 +28,9 @@
   --danger: #f87171;
   --shadow-lg: 0 16px 40px rgb(0 0 0 / 45%);
   --shell-gradient: linear-gradient(180deg, #131316 0%, #101012 100%);
+  /* Site-bar surface: a translucent "glass" token read behind the toolbar's
+     backdrop blur (unification R4 clarification). Per theme below. */
+  --bar-surface: rgb(24 24 27 / 82%);
 }
 
 .skip-link {
@@ -131,6 +134,7 @@ body.teamstarwolf-light-mode {
   --shadow-md: 0 2px 8px rgb(0 0 0 / 6%);
   --shadow-lg: 0 8px 24px rgb(0 0 0 / 9%);
   --shell-gradient: #fafafa;
+  --bar-surface: rgb(255 255 255 / 82%); /* light glass */
 
   /* ── 1. Body / root ── */
   background: #fafafa !important;
@@ -145,14 +149,11 @@ body.teamstarwolf-light-mode {
     scrollbar-color: #cbd5e1 #f1f5f9;
   }
 
-  /* ── 2. Toolbar ── */
+  /* ── 2. Toolbar ── glass surface + backdrop blur in light too (R4). */
   .toolbar.top-bar {
-    background: #ffffff !important;
+    background: var(--bar-surface) !important;
     border-bottom: 1px solid #e2e8f0 !important;
     box-shadow: 0 1px 3px rgb(0 0 0 / 6%) !important;
-    backdrop-filter: none !important;
-
-    &::before { backdrop-filter: none !important; }
   }
 
   .brand-icon {
@@ -875,6 +876,7 @@ body.teamstarwolf-mode {
   --shadow-md: 0 4px 12px rgb(0 0 0 / 42%);
   --shadow-lg: 0 16px 40px rgb(0 0 0 / 55%);
   --shell-gradient: linear-gradient(180deg, #11111c 0%, #0a0a12 100%);
+  --bar-surface: rgb(17 17 28 / 82%); /* brand dark glass (--bg-2) */
 
   /* Brand accents for the few chrome spots that hardcode the dark theme's
      cyan/amber instead of a token, so the violet signal carries through the
@@ -955,7 +957,10 @@ body.teamstarwolf-light-mode {
   --accent-orange: #9a3412;
   --accent-purple: #6d28d9;
   --success: #166534;
-  --danger: #b91c1c;
+  /* red-800, not red-700: the drawer's danger score chip (color var(--danger)
+     on a 12% --danger tint) measured 4.37:1 on the brand-light raised surface
+     #e9e7f3 (e2e contrast leak 4, just under AA); red-800 clears it. */
+  --danger: #991b1b;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 4%);
   --shadow-md: 0 2px 8px rgb(0 0 0 / 6%);
   --shadow-lg: 0 8px 24px rgb(0 0 0 / 9%);

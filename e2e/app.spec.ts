@@ -177,33 +177,28 @@ test.describe('ATT&CK-Navi', () => {
     await expect(page.locator('.sidebar.open')).toBeHidden({ timeout: 3000 });
   });
 
-  test('theme button cycles through all three themes and back', async ({ page }) => {
+  test('theme button is a two-state light/dark toggle with the unified label', async ({ page }) => {
     await page.goto(BASE);
     await page.locator('.cell').first().waitFor({ state: 'visible', timeout: ROUTE_TIMEOUT });
     // The toolbar MUST have exactly one theme button; a renamed or dropped
     // button is a failure, not a reason to skip the assertions below.
     const themeBtn = page.locator('.theme-btn');
     await expect(themeBtn).toHaveCount(1);
-    // The button is a 3-way cycle (Light / Dark / TeamStarWolf). Reading the
-    // body class is default-agnostic: dark is the bare body, light is
-    // .light-mode, the brand theme is .teamstarwolf-mode.
-    const readTheme = () => page.locator('body').evaluate(b =>
-      b.classList.contains('light-mode') ? 'light'
-      : b.classList.contains('teamstarwolf-mode') ? 'teamstarwolf'
-      : 'dark');
-    const start = await readTheme();
-    const seen: string[] = [];
-    for (let i = 0; i < 3; i++) {
-      await themeBtn.click();
-      await expect
-        .poll(readTheme)
-        .not.toBe(i === 0 ? start : seen[i - 1]);
-      seen.push(await readTheme());
-    }
-    // One click per theme returns to the start, and the first two stops plus
-    // the start cover all three distinct themes.
-    expect(seen[2]).toBe(start);
-    expect(new Set([start, seen[0], seen[1]])).toEqual(new Set(['light', 'dark', 'teamstarwolf']));
+    // Unification R4: one convention across all four sites — a two-state
+    // light/dark control that flips the active palette's scheme. Reading the
+    // scheme is palette-agnostic (either *-light class, or legacy .light-mode).
+    const readScheme = () => page.locator('body').evaluate(b =>
+      b.classList.contains('light-mode') || b.classList.contains('teamstarwolf-light-mode') ? 'light' : 'dark');
+    const start = await readScheme();
+    const other = start === 'dark' ? 'light' : 'dark';
+    // The accessible name names the ACTION (switching to the other scheme), exactly.
+    await expect(themeBtn).toHaveAttribute('aria-label', `Switch to the ${other} theme`);
+    await themeBtn.click();
+    await expect.poll(readScheme).toBe(other);
+    await expect(themeBtn).toHaveAttribute('aria-label', `Switch to the ${start} theme`);
+    // One more click returns to the start scheme (two states, not a cycle).
+    await themeBtn.click();
+    await expect.poll(readScheme).toBe(start);
   });
 
   // ─── Additional E2E tests ───────────────────────────────────────────────────

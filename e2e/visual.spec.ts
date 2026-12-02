@@ -56,7 +56,12 @@ test.describe('visual regression', () => {
   });
 
   test('matrix — light', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('mitre-nav-theme', 'light'));
+    // Explicit marker so 'light' is Navi's classic light (an explicit choice),
+    // not the new brand-palette default a bare 'light' now falls through to.
+    await page.addInitScript(() => {
+      localStorage.setItem('mitre-nav-theme', 'light');
+      localStorage.setItem('mitre-nav-theme-explicit', '1');
+    });
     await page.goto(`${BASE}/#/matrix`);
     await matrixReady(page);
     await expect(page).toHaveScreenshot('matrix-light.png', shot);
@@ -70,7 +75,10 @@ test.describe('visual regression', () => {
   });
 
   test('workspace shell — light', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('mitre-nav-theme', 'light'));
+    await page.addInitScript(() => {
+      localStorage.setItem('mitre-nav-theme', 'light');
+      localStorage.setItem('mitre-nav-theme-explicit', '1');
+    });
     await page.goto(`${BASE}/#/coverage/timeline`);
     await expect(page.locator('app-timeline-panel > *').first()).toBeVisible({ timeout: 60000 });
     await page.evaluate(() => document.fonts.ready);
