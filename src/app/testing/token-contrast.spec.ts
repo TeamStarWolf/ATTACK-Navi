@@ -45,13 +45,16 @@ describe('theme token contrast (plan E1.5)', () => {
 
   afterEach(() => {
     host.remove();
-    document.body.classList.remove('light-mode', 'teamstarwolf-mode');
+    document.body.classList.remove('light-mode', 'teamstarwolf-mode', 'teamstarwolf-light-mode');
   });
 
-  /** Puts the body into the named theme (dark is the bare :root default). */
-  function applyTheme(theme: 'dark' | 'light' | 'teamstarwolf'): void {
-    document.body.classList.toggle('light-mode', theme === 'light');
+  /** Puts the body into the named theme (classic dark is the bare :root
+   * default). TeamStarWolf Light carries light-mode AND teamstarwolf-light-mode,
+   * exactly as ThemeService applies them. */
+  function applyTheme(theme: 'dark' | 'light' | 'teamstarwolf' | 'teamstarwolf-light'): void {
+    document.body.classList.toggle('light-mode', theme === 'light' || theme === 'teamstarwolf-light');
     document.body.classList.toggle('teamstarwolf-mode', theme === 'teamstarwolf');
+    document.body.classList.toggle('teamstarwolf-light-mode', theme === 'teamstarwolf-light');
   }
 
   /** The computed colour of a token, resolved in the current theme. */
@@ -70,7 +73,7 @@ describe('theme token contrast (plan E1.5)', () => {
     return over(token(name, 'backgroundColor'), base);
   }
 
-  for (const theme of ['dark', 'light', 'teamstarwolf'] as const) {
+  for (const theme of ['dark', 'light', 'teamstarwolf', 'teamstarwolf-light'] as const) {
     it(`every text token is >= ${MIN}:1 on every surface token in the ${theme} theme`, () => {
       applyTheme(theme);
       const failures: string[] = [];
@@ -106,8 +109,15 @@ describe('theme token contrast (plan E1.5)', () => {
     expect(brandBg).toEqual([10, 10, 18, 1]); // --bg #0a0a12
   });
 
+  it('the teamstarwolf-light theme re-points the tokens to the brand LIGHT values', () => {
+    applyTheme('teamstarwolf-light');
+    expect(token('--text-main')).toEqual([21, 19, 31, 1]); // --fg #15131f
+    expect(token('--bg-base', 'backgroundColor')).toEqual([244, 243, 250, 1]); // --bg #f4f3fa
+    expect(token('--accent')).toEqual([91, 33, 182, 1]); // --accent #5b21b6
+  });
+
   it('measures a real element: theme text on a theme panel', () => {
-    for (const theme of ['dark', 'light', 'teamstarwolf'] as const) {
+    for (const theme of ['dark', 'light', 'teamstarwolf', 'teamstarwolf-light'] as const) {
       applyTheme(theme);
       host.innerHTML = '<div style="background: var(--bg-panel-strong)"><span style="color: var(--text-faint)">x</span></div>';
       expect(textContrast(host.querySelector('span')!)).withContext(theme).toBeGreaterThanOrEqual(MIN);

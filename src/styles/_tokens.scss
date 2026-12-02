@@ -29,6 +29,26 @@
   --text-lg: 16px;
   --text-xl: 20px;
 
+  /* Shared cross-site type scale (unification R1), vendored from the
+     reference build's tokens.css. Chrome font-sizes map to these steps BY
+     ROLE: page title --t-36/700, section --t-28/700, subsection --t-22/600,
+     card title --t-18/600, reading prose --t-16 (lh 1.5), controls/tables
+     --t-14, bar links --t-13/500, caption/status --t-12. Dense data cells
+     (matrix cells, badges, chips) keep smaller sizes via named allow-list
+     vars. Navi's own --text-* scale above is reconciled onto this one
+     incrementally (the remaining raw font-size count is in the PR). */
+  /* Defined in PX, not rem: this app sets html/body to font-size:13px, so a
+     rem step would render smaller than its name (--t-14 as 0.875rem = 11.375px).
+     Px keeps each step at its named pixel size regardless of the 13px root. */
+  --t-12: 12px;
+  --t-13: 13px;
+  --t-14: 14px;
+  --t-16: 16px;
+  --t-18: 18px;
+  --t-22: 22px;
+  --t-28: 28px;
+  --t-36: 36px;
+
   /* ── Radius scale ──────────────────────────────────────────────── */
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -60,6 +80,24 @@
   --accent-red: #ff8f7a;
   --accent-orange: #ffb454;
   --accent-purple: #b998f5;
+
+  /* ── Chrome tints (unification R2) ──────────────────────────────
+     RGB triplets and fixed accents that were raw colour literals in the
+     bar/nav-rail stylesheets. They are theme-independent, exactly as the
+     originals were, so those two sheets now carry ZERO raw colours yet render
+     identically. Per-state alpha stays at the usage: rgb(var(--rgb-*) / NN%),
+     whose first argument is a token, so the R5 gate does not count it as a
+     literal. */
+  --rgb-white: 255 255 255;        /* overlay tints on dark chrome */
+  --rgb-accent-blue: 111 211 255;  /* active-state tints (domain / view / search) */
+  --rgb-accent-warm: 255 180 84;   /* heatmap-lens tints */
+  --rgb-neutral: 127 127 127;      /* neutral button hover */
+  --accent-warm-hover: #ffd7a0;    /* heatmap-btn hover label (brightened warm) */
+  --accent-warm-active: #ffe2b9;   /* heatmap-btn active label */
+  --accent-blue-text: #8ac7e6;     /* save / views button label */
+  --accent-blue-hover: #cbefff;    /* save / views button hover label */
+  --btn-primary-bg: #1d4ed8;       /* save-dialog primary button fill */
+  --text-on-accent: #fff;          /* text on a solid accent / danger fill (badges) */
 
   /* ── Semantic role tokens (theme-independent aliases) ──────────── */
   --bg-app: var(--bg-base);
@@ -93,6 +131,21 @@ body.light-mode {
    (see styles.scss), so the same aliases must be re-declared here to make
    var() substitution happen on body, where the brand palette is in effect. */
 body.teamstarwolf-mode {
+  --bg-app: var(--bg-base);
+  --bg-raised: var(--bg-elevated);
+  --text-primary: var(--text-main);
+  --border-strong: var(--line-strong);
+  --accent-hover: var(--accent-strong);
+  --warning: var(--accent-warm);
+  --info: var(--accent);
+  --border-subtle: var(--line-soft);
+  --border-default: var(--line-strong);
+}
+
+/* TeamStarWolf brand LIGHT theme re-points the palette on
+   body.teamstarwolf-light-mode (see styles.scss); the same aliases are
+   re-declared here for the same body-level var()-substitution reason. */
+body.teamstarwolf-light-mode {
   --bg-app: var(--bg-base);
   --bg-raised: var(--bg-elevated);
   --text-primary: var(--text-main);

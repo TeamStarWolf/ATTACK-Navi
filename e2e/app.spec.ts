@@ -177,33 +177,28 @@ test.describe('ATT&CK-Navi', () => {
     await expect(page.locator('.sidebar.open')).toBeHidden({ timeout: 3000 });
   });
 
-  test('theme button cycles through all three themes and back', async ({ page }) => {
+  test('theme button is a two-state light/dark toggle with the unified label', async ({ page }) => {
     await page.goto(BASE);
     await page.locator('.cell').first().waitFor({ state: 'visible', timeout: ROUTE_TIMEOUT });
     // The toolbar MUST have exactly one theme button; a renamed or dropped
     // button is a failure, not a reason to skip the assertions below.
     const themeBtn = page.locator('.theme-btn');
     await expect(themeBtn).toHaveCount(1);
-    // The button is a 3-way cycle (Light / Dark / TeamStarWolf). Reading the
-    // body class is default-agnostic: dark is the bare body, light is
-    // .light-mode, the brand theme is .teamstarwolf-mode.
-    const readTheme = () => page.locator('body').evaluate(b =>
-      b.classList.contains('light-mode') ? 'light'
-      : b.classList.contains('teamstarwolf-mode') ? 'teamstarwolf'
-      : 'dark');
-    const start = await readTheme();
-    const seen: string[] = [];
-    for (let i = 0; i < 3; i++) {
-      await themeBtn.click();
-      await expect
-        .poll(readTheme)
-        .not.toBe(i === 0 ? start : seen[i - 1]);
-      seen.push(await readTheme());
-    }
-    // One click per theme returns to the start, and the first two stops plus
-    // the start cover all three distinct themes.
-    expect(seen[2]).toBe(start);
-    expect(new Set([start, seen[0], seen[1]])).toEqual(new Set(['light', 'dark', 'teamstarwolf']));
+    // Unification R4: one convention across all four sites — a two-state
+    // light/dark control that flips the active palette's scheme. Reading the
+    // scheme is palette-agnostic (either *-light class, or legacy .light-mode).
+    const readScheme = () => page.locator('body').evaluate(b =>
+      b.classList.contains('light-mode') || b.classList.contains('teamstarwolf-light-mode') ? 'light' : 'dark');
+    const start = await readScheme();
+    const other = start === 'dark' ? 'light' : 'dark';
+    // The accessible name names the ACTION (switching to the other scheme), exactly.
+    await expect(themeBtn).toHaveAttribute('aria-label', `Switch to the ${other} theme`);
+    await themeBtn.click();
+    await expect.poll(readScheme).toBe(other);
+    await expect(themeBtn).toHaveAttribute('aria-label', `Switch to the ${start} theme`);
+    // One more click returns to the start scheme (two states, not a cycle).
+    await themeBtn.click();
+    await expect.poll(readScheme).toBe(start);
   });
 
   // ─── Additional E2E tests ───────────────────────────────────────────────────
@@ -1441,6 +1436,151 @@ test.describe('technique page PR 1: D3FEND parity, KEV states, the page width', 
       } finally {
         await context.close();
       }
+    });
+  }
+});
+
+// Unification R4: the site bar is ONE 52px row at every width, the theme control
+// is the far-right visible control and is inside the viewport (never behind a
+// scroll), and the search trigger is inside the viewport and drawn left of the
+// theme control. These widths span phone / small-tablet / tablet / desktop.
+test.describe('R4: the site bar at every width', () => {
+  test.beforeEach(async ({ page }) => {
+    await hermetic(page);
+    await page.addInitScript(() => localStorage.setItem('onboarding-completed', 'true'));
+  });
+
+  for (const width of [375, 820, 1024, 1280]) {
+    test(`bar: one 52px row, theme far-right in view, search in view and left of it (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 820 });
+      await page.goto(BASE);
+      await page.locator('.cell').first().waitFor({ state: 'visible', timeout: ROUTE_TIMEOUT });
+
+      const bar = page.locator('header.toolbar.top-bar');
+      await expect(bar).toBeVisible();
+      const barBox = (await bar.boundingBox())!;
+      // One row, exactly 52 px tall.
+      expect(Math.round(barBox.height), `bar height at ${width}px`).toBe(52);
+
+      const theme = page.locator('.theme-btn');
+      const search = page.locator('.palette-trigger');
+      await expect(theme).toHaveCount(1);
+      await expect(search).toHaveCount(1);
+      const themeBox = (await theme.boundingBox())!;
+      const searchBox = (await search.boundingBox())!;
+
+      // Both are inside the viewport horizontally (no need to scroll the bar).
+      expect(themeBox.x, `theme left in view at ${width}px`).toBeGreaterThanOrEqual(0);
+      expect(themeBox.x + themeBox.width, `theme right in view at ${width}px`).toBeLessThanOrEqual(width + 0.5);
+      expect(searchBox.x, `search left in view at ${width}px`).toBeGreaterThanOrEqual(0);
+      expect(searchBox.x + searchBox.width, `search right in view at ${width}px`).toBeLessThanOrEqual(width + 0.5);
+
+      // Search is drawn before (left of) the theme control.
+      expect(searchBox.x + searchBox.width, `search is left of theme at ${width}px`).toBeLessThanOrEqual(themeBox.x + 0.5);
+
+      // The theme control is the rightmost VISIBLE control in the bar: no other
+      // visible button/trigger has a right edge past it. A control inside the
+      // middle scroller can be scrolled out of view, so each control's rect is
+      // clipped to the viewport AND (inside .bar-scroll) to the scroller's own
+      // box before its visible right edge is taken — getBoundingClientRect alone
+      // reports layout coordinates that ignore the scroller's clipping.
+      const { themeVisRight, maxOtherVisRight } = await bar.evaluate((barEl, themeEl) => {
+        const scroller = barEl.querySelector('.bar-scroll');
+        const sc = scroller!.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const visRight = (el: Element): number | null => {
+          const r = el.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) return null;
+          const st = getComputedStyle(el);
+          if (st.visibility === 'hidden' || st.display === 'none') return null;
+          let left = Math.max(r.left, 0);
+          let right = Math.min(r.right, vw);
+          if (scroller!.contains(el)) {
+            left = Math.max(left, sc.left);
+            right = Math.min(right, sc.right);
+          }
+          return right <= left ? null : right;
+        };
+        let max = 0;
+        for (const el of Array.from(barEl.querySelectorAll('button, a.brand-link, .palette-trigger'))) {
+          if (el === themeEl) continue;
+          const vr = visRight(el);
+          if (vr !== null) max = Math.max(max, vr);
+        }
+        return { themeVisRight: visRight(themeEl) ?? 0, maxOtherVisRight: max };
+      }, await theme.elementHandle());
+      expect(maxOtherVisRight, `theme (visible right ${themeVisRight}) is the rightmost visible control at ${width}px`)
+        .toBeLessThanOrEqual(themeVisRight + 0.5);
+
+      // The bar never makes the page scroll sideways.
+      const sideScroll = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(sideScroll, `no horizontal page scroll at ${width}px`).toBe(false);
+    });
+  }
+
+  // Review-3: from 769 px up EVERY bar control is fully visible — nothing is cut
+  // off behind the middle zone's (scrollbar-hidden) overflow, and the zone does
+  // not scroll at these laptop widths. Room is made (search icon, Share icon,
+  // brand name + chip date hidden) before anything would clip.
+  for (const width of [820, 900, 1024, 1100]) {
+    test(`bar: no control clipped and the middle zone does not scroll (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(BASE);
+      await page.locator('.cell').first().waitFor({ state: 'visible', timeout: ROUTE_TIMEOUT });
+
+      const { clipped, zoneScrolls } = await page.locator('header.toolbar.top-bar').evaluate((barEl) => {
+        const sr = barEl.querySelector('.bar-scroll')!;
+        const sc = sr.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const clipped: string[] = [];
+        for (const el of Array.from(barEl.querySelectorAll('button, a.brand-link, a.vintage-chip, .palette-trigger'))) {
+          const st = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1 || st.visibility === 'hidden' || st.display === 'none') continue;
+          const inViewport = r.left >= -0.5 && r.right <= vw + 0.5;
+          const inZone = sr.contains(el) ? r.left >= sc.left - 0.5 && r.right <= sc.right + 0.5 : true;
+          if (!inViewport || !inZone) clipped.push(el.className);
+        }
+        return { clipped, zoneScrolls: sr.scrollWidth > sr.clientWidth + 1 };
+      });
+      expect(clipped, `no bar control is clipped at ${width}px`).toEqual([]);
+      expect(zoneScrolls, `the middle zone does not scroll at ${width}px`).toBe(false);
+    });
+  }
+
+  // Review-4: a bar popover must open BELOW the toolbar's bottom edge, never
+  // over the bar. The "Check for ATT&CK update" offer is position:fixed (its
+  // button is in the overflow scroller), so the component places it from the
+  // measured toolbar bottom; this guards that it never sits on the bar.
+  for (const width of [1280, 820, 375]) {
+    test(`the ATT&CK-update offer opens below the toolbar, not over it (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 820 });
+      await page.goto(BASE);
+      await page.locator('.cell').first().waitFor({ state: 'visible', timeout: ROUTE_TIMEOUT });
+
+      await page.getByRole('button', { name: 'Check for ATT&CK update' }).click();
+      const status = page.locator('[data-testid="attack-update"]');
+      await expect(status).not.toHaveAttribute('data-status', 'idle', { timeout: ROUTE_TIMEOUT });
+
+      // The open offer's top is at or below the toolbar's measured bottom.
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const o = document.querySelector('.update-offer')!.getBoundingClientRect();
+              const b = document.querySelector('header.toolbar.top-bar')!.getBoundingClientRect();
+              return Math.round(o.top - b.bottom);
+            }),
+          { timeout: 5000 },
+        )
+        .toBeGreaterThanOrEqual(0);
+
+      // ...and the whole offer is inside the viewport.
+      const inViewport = await page.evaluate(() => {
+        const o = document.querySelector('.update-offer')!.getBoundingClientRect();
+        return o.left >= -0.5 && o.right <= window.innerWidth + 0.5 && o.bottom <= window.innerHeight + 0.5;
+      });
+      expect(inViewport, `the offer is inside the viewport at ${width}px`).toBe(true);
     });
   }
 });

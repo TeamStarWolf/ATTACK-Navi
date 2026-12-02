@@ -635,7 +635,7 @@
 }
 
 .swatch-label {
-  font-size: 10px;
+  font-size: var(--t-12); /* R1: new palette-picker label → --t-12 (was 10px) */
   color: var(--text-muted);
   white-space: nowrap;
 }

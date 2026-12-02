@@ -5,26 +5,39 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 
 /**
- * The stored theme. 'light' and 'dark' are the two OS-matchable schemes;
- * 'teamstarwolf' is the TeamStarWolf ("Radar") brand theme — a dark-family
- * palette the OS can never prefer, so it is only ever an explicit choice.
+ * A theme is one (palette × scheme) pair. Two palettes:
+ *   - TeamStarWolf ("Radar") brand — the shared cross-site token palette,
+ *     the first-visit default, in a dark and a light variant.
+ *   - Navi's own "classic" palette — the pre-unification dark and light,
+ *     kept as extra choices in Settings so nobody loses the look they picked.
+ * Two schemes: 'dark' and 'light'. The toolbar control flips the SCHEME of the
+ * active palette (a two-state light/dark toggle, like the other TeamStarWolf
+ * sites); the palette is chosen in Settings.
  */
-export type Theme = 'light' | 'dark' | 'teamstarwolf';
+export type Theme = 'teamstarwolf' | 'teamstarwolf-light' | 'dark' | 'light';
+export type Scheme = 'light' | 'dark';
+export type Palette = 'teamstarwolf' | 'navi';
 
-/**
- * The order the toolbar button and the palette command cycle through:
- * Dark -> Light -> TeamStarWolf -> Dark. Dark and light are adjacent so one
- * click still flips between the two OS schemes; the brand theme follows.
- */
-export const THEME_ORDER: readonly Theme[] = ['dark', 'light', 'teamstarwolf'];
+/** The palette shown to a first-time visitor (brand), scheme set by the OS. */
+export const DEFAULT_PALETTE: Palette = 'teamstarwolf';
 
-/** The next theme in the cycle after `theme` (wraps around). */
-export function nextTheme(theme: Theme): Theme {
-  const i = THEME_ORDER.indexOf(theme);
-  return THEME_ORDER[(i + 1) % THEME_ORDER.length];
+/** (palette, scheme) → theme. */
+const THEME_BY: Record<Palette, Record<Scheme, Theme>> = {
+  teamstarwolf: { dark: 'teamstarwolf', light: 'teamstarwolf-light' },
+  navi: { dark: 'dark', light: 'light' },
+};
+
+/** The scheme (light/dark) a theme belongs to. */
+export function schemeOf(theme: Theme): Scheme {
+  return theme === 'light' || theme === 'teamstarwolf-light' ? 'light' : 'dark';
 }
 
-/** The stored theme: 'light', 'dark' or 'teamstarwolf'. Written only on an explicit pick. */
+/** The palette (brand/classic) a theme belongs to. */
+export function paletteOf(theme: Theme): Palette {
+  return theme === 'teamstarwolf' || theme === 'teamstarwolf-light' ? 'teamstarwolf' : 'navi';
+}
+
+/** The stored theme. Written only on an explicit pick. */
 export const THEME_STORAGE_KEY = 'mitre-nav-theme';
 /**
  * Marks the stored theme as the user's own choice. Before D13 every first visit
@@ -33,66 +46,90 @@ export const THEME_STORAGE_KEY = 'mitre-nav-theme';
  */
 export const THEME_EXPLICIT_KEY = 'mitre-nav-theme-explicit';
 
-/** The body class each theme carries. 'dark' is the bare :root default (no class). */
-const THEME_CLASS: Record<Theme, string | null> = {
-  light: 'light-mode',
-  dark: null,
-  teamstarwolf: 'teamstarwolf-mode',
+/**
+ * The body class(es) each theme carries. Navi's classic 'dark' is the bare
+ * :root default (none). TeamStarWolf Light carries BOTH 'light-mode' — so every
+ * component's `:host-context(body.light-mode)` light override fires on the
+ * light surface — AND 'teamstarwolf-light-mode', which re-points the palette to
+ * the brand values on top (its block wins by source order).
+ */
+const THEME_CLASS: Record<Theme, readonly string[]> = {
+  dark: [],
+  light: ['light-mode'],
+  teamstarwolf: ['teamstarwolf-mode'],
+  'teamstarwolf-light': ['light-mode', 'teamstarwolf-light-mode'],
 };
 
-/** The browser-chrome colour (<meta name="theme-color">) each theme's --bg-base. */
+/** Every theme class, cleared before the active theme's set is applied. */
+const ALL_THEME_CLASSES = ['light-mode', 'teamstarwolf-mode', 'teamstarwolf-light-mode'] as const;
+
+/** The browser-chrome colour (<meta name="theme-color">) each theme's page bg. */
 const THEME_META_COLOR: Record<Theme, string> = {
-  light: '#fafafa',
   dark: '#101012',
+  light: '#fafafa',
   teamstarwolf: '#0a0a12',
+  'teamstarwolf-light': '#f4f3fa',
 };
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
 /**
  * Theme state. Owns the body theme class and the persisted choice so the
- * toolbar button and the palette's theme command share one implementation.
+ * toolbar toggle, the palette commands and Settings share one implementation.
  *
- * Plan E1.5, decision D13: light/dark follow the operating system until the
- * user picks a theme, and an explicit choice always wins. Following the OS
- * writes nothing to storage, so a later OS change is still followed. The
- * TeamStarWolf theme is dark-family and OS-independent, so it is reached only
- * by an explicit pick and, once stored, wins like any other choice.
+ * Plan E1.5, decision D13 (release-1 unification): the scheme follows the
+ * operating system until the user picks a theme, and an explicit choice always
+ * wins. Following the OS writes nothing to storage, so a later OS change is
+ * still followed. A first-time visitor is shown the TeamStarWolf brand palette
+ * in the OS's light or dark scheme; Navi's classic palettes are reached from
+ * Settings and, once chosen, win like any other explicit choice.
  */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
-  private themeSubject = new BehaviorSubject<Theme>('dark');
+  private themeSubject = new BehaviorSubject<Theme>('teamstarwolf');
   /** The active theme. */
   theme$: Observable<Theme> = this.themeSubject.asObservable();
   /**
-   * True for the light theme only. Kept for the cell/legend colourers, which
-   * paint a binary light/dark palette: the TeamStarWolf theme is dark-family,
-   * so it reports false here and paints with the dark palette.
+   * True for either light scheme (classic Light or TeamStarWolf Light). The
+   * cell/legend colourers paint a binary light/dark data palette off this, so
+   * both light themes get the light data treatment and both dark themes the dark.
    */
   isLight$: Observable<boolean> = this.theme$.pipe(
-    map((t) => t === 'light'),
+    map((t) => schemeOf(t) === 'light'),
     distinctUntilChanged(),
   );
 
   private media: MediaQueryList | null = null;
-  private readonly onOsChange = (e: MediaQueryListEvent): void => this.apply(e.matches ? 'dark' : 'light');
+  private readonly onOsChange = (e: MediaQueryListEvent): void =>
+    this.apply(THEME_BY[DEFAULT_PALETTE][e.matches ? 'dark' : 'light']);
 
   get theme(): Theme {
     return this.themeSubject.value;
   }
 
-  get isLight(): boolean {
-    return this.themeSubject.value === 'light';
+  /** The active scheme (light/dark). */
+  get scheme(): Scheme {
+    return schemeOf(this.themeSubject.value);
   }
 
-  /** True while the theme comes from the OS rather than a stored user choice. */
+  /** The active palette (TeamStarWolf brand / Navi classic). */
+  get palette(): Palette {
+    return paletteOf(this.themeSubject.value);
+  }
+
+  get isLight(): boolean {
+    return this.scheme === 'light';
+  }
+
+  /** True while the scheme comes from the OS rather than a stored user choice. */
   get followsOs(): boolean {
     return this.media !== null;
   }
 
   /**
    * Applies the theme. Called once at startup. A stored user choice wins;
-   * otherwise the OS colour scheme decides and later OS changes are followed.
+   * otherwise the brand palette is shown in the OS colour scheme and later OS
+   * changes are followed.
    */
   init(): void {
     const choice = this.storedChoice();
@@ -111,26 +148,38 @@ export class ThemeService {
     this.persist(theme);
   }
 
-  /** Advances to the next theme in the cycle as an explicit choice. */
-  cycle(): void {
-    this.setTheme(nextTheme(this.themeSubject.value));
+  /**
+   * Flips the active palette's scheme (the toolbar's two-state light/dark
+   * control). Dark ↔ Light within whichever palette is active.
+   */
+  toggleScheme(): void {
+    const t = this.themeSubject.value;
+    this.setTheme(THEME_BY[paletteOf(t)][schemeOf(t) === 'dark' ? 'light' : 'dark']);
+  }
+
+  /** Switches palette (Settings), keeping the current light/dark scheme. */
+  setPalette(palette: Palette): void {
+    this.setTheme(THEME_BY[palette][this.scheme]);
   }
 
   /**
    * The user's stored choice, or null when there is none.
    *
    * Migration: a legacy 'dark' counts as a choice because since light became
-   * the default (v0.10) only the toggle could store 'dark'. A 'light' or
-   * 'teamstarwolf' counts only with the explicit marker — a stored 'light'
-   * without it is the pre-D13 automatic default, and 'teamstarwolf' is only
-   * ever written together with the marker.
+   * the default (v0.10) only the toggle could store 'dark'; it maps to Navi's
+   * classic dark, the look that user had. A 'light', 'teamstarwolf' or
+   * 'teamstarwolf-light' counts only with the explicit marker — a stored
+   * 'light' without it is the pre-D13 automatic default, and the brand values
+   * are only ever written together with the marker.
    */
   private storedChoice(): Theme | null {
     try {
       const stored = localStorage.getItem(THEME_STORAGE_KEY);
       if (stored === 'dark') return 'dark';
       const explicit = localStorage.getItem(THEME_EXPLICIT_KEY) === '1';
-      if (explicit && (stored === 'light' || stored === 'teamstarwolf')) return stored;
+      if (explicit && (stored === 'light' || stored === 'teamstarwolf' || stored === 'teamstarwolf-light')) {
+        return stored;
+      }
     } catch {
       /* storage unavailable */
     }
@@ -153,8 +202,8 @@ export class ThemeService {
     } catch {
       media = null;
     }
-    // No media query support: light, the pre-D13 default.
-    this.apply(media ? (media.matches ? 'dark' : 'light') : 'light');
+    // No media query support: the brand light theme, the pre-D13 light default's heir.
+    this.apply(media ? THEME_BY[DEFAULT_PALETTE][media.matches ? 'dark' : 'light'] : THEME_BY[DEFAULT_PALETTE].light);
     if (media && typeof media.addEventListener === 'function') {
       this.stopFollowingOs();
       this.media = media;
@@ -170,10 +219,8 @@ export class ThemeService {
   private apply(theme: Theme): void {
     this.themeSubject.next(theme);
     const body = document.body;
-    for (const t of THEME_ORDER) {
-      const cls = THEME_CLASS[t];
-      if (cls) body.classList.toggle(cls, t === theme);
-    }
+    for (const cls of ALL_THEME_CLASSES) body.classList.remove(cls);
+    for (const cls of THEME_CLASS[theme]) body.classList.add(cls);
     // Keep the mobile browser-chrome colour in step with the theme's page bg.
     try {
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_META_COLOR[theme]);

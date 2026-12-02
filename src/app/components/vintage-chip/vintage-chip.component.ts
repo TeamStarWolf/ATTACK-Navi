@@ -48,7 +48,7 @@ import {
       border-radius: var(--radius-full);
       background: var(--bg-raised);
       color: var(--text-primary);
-      font-size: var(--text-xs);
+      font-size: var(--t-12); /* R1: bar caption/status text → --t-12 (was 11px) */
       line-height: 1.4;
       white-space: nowrap;
       text-decoration: none;
@@ -61,6 +61,10 @@ import {
     .vc-state, .vc-date { color: var(--text-secondary); }
     .vc-state.vc-session { color: var(--warning); font-weight: 650; }
     .vc-date { font-variant-numeric: tabular-nums; }
+    /* Narrow bars (≤900px): drop the visible date to make room so no bar control
+       is clipped. The chip's aria-label (description) and the data-health page
+       still carry the bundle date. */
+    @media (max-width: 900px) { .vc-date { display: none; } }
     .vc-dot {
       width: 7px;
       height: 7px;

@@ -1,11 +1,23 @@
 /* ATTACK-Navi - Copyright (c) 2026 TeamStarWolf
-   https://github.com/TeamStarWolf/ATTACK-Navi - MIT License */
+   https://github.com/TeamStarWolf/ATTACK-Navi - MIT License
+
+   Unification R1/R2/R4/R5: this sheet carries ZERO raw font-size and ZERO raw
+   colour literals (the check-style-tokens gate enforces that strictly for the
+   toolbar and nav-rail sheets). Font sizes use the --t-* scale; colours use
+   theme / chrome tokens, with per-state alpha via rgb(var(--rgb-*) / NN%). */
 .toolbar.top-bar {
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
   gap: 0;
-  height: 54px;
+  /* Unification R4: Navi's one site bar is 52px at EVERY width. OPAQUE and FLAT
+     — a glass (translucent + backdrop-blur) bar is forbidden by this repo's own
+     rule (AGENTS.md: "Do not introduce navy/glass legacy styles — the app is on
+     a flat token design system"), which takes precedence over the glass the
+     other sites use. --bg-elevated is the opaque colour that glass resolved to
+     over the page background (brand #11111c / light #fff), and no page content
+     scrolls under the toolbar, so no backdrop blur is needed. */
+  height: 52px;
   flex-shrink: 0;
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--border-subtle);
@@ -13,19 +25,40 @@
   overflow: visible;
   padding: 0 10px;
   z-index: 101;
+}
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    backdrop-filter: blur(18px);
-    pointer-events: none;
-    z-index: -1;
-  }
+/* The middle zone. It is the only part that scrolls sideways when the bar is
+   too narrow; min-width:0 lets it shrink below its content so the bar never
+   forces the page to scroll, and the right zone keeps its place. */
+.bar-scroll {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* The right zone. Never scrolls and never shrinks: search sits here just left
+   of the theme control, which is the last (far-right) control at every width. */
+.bar-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding-left: 6px;
+  /* Full bar height so a dropdown wrapper (align-self: stretch) anchored at
+     `top: 100%` opens below the toolbar's bottom edge, not the button's. */
+  align-self: stretch;
 }
 
 .group-label {
-  font-size: 9px;
+  font-size: var(--t-12);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -44,20 +77,20 @@
   position: relative;
 
   .brand-icon {
-    font-size: 18px;
+    font-size: var(--t-18);
     width: 34px;
     height: 34px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border-radius: 12px;
-    background: linear-gradient(135deg, rgb(255 180 84 / 18%), rgb(111 211 255 / 16%));
-    border: 1px solid rgb(255 255 255 / 8%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%);
+    background: linear-gradient(135deg, rgb(var(--rgb-accent-warm) / 18%), rgb(var(--rgb-accent-blue) / 16%));
+    border: 1px solid rgb(var(--rgb-white) / 8%);
+    box-shadow: inset 0 1px 0 rgb(var(--rgb-white) / 5%);
   }
 
   .brand-name {
-    font-size: 14px;
+    font-size: var(--t-14); /* R1: bar identity → --t-14 */
     font-weight: 700;
     letter-spacing: 0.02em;
     text-transform: none;
@@ -78,8 +111,8 @@
     transition: background 0.12s, border-color 0.12s;
 
     &:hover {
-      background: rgb(255 255 255 / 4%);
-      border-color: rgb(255 255 255 / 8%);
+      background: rgb(var(--rgb-white) / 4%);
+      border-color: rgb(var(--rgb-white) / 8%);
     }
   }
 }
@@ -100,40 +133,13 @@
   padding: 0 4px;
 }
 
-.end-group {
-  margin-left: auto;
-}
-
 .search-group {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex: 1 1 auto;
-  padding: 0 6px;
+  flex: 0 0 auto;
   min-width: 0;
 }
-
-.dropdown {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  background: rgb(12 24 36 / 96%);
-  border: 1px solid var(--line-strong);
-  border-radius: 16px;
-  box-shadow: var(--shadow-lg);
-  max-height: 260px;
-  overflow-y: auto;
-  z-index: 200;
-  list-style: none;
-  margin: 0;
-  padding: 4px 0;
-}
-
-.ds-select {
-  max-width: 140px;
-}
-
 
 .domain-selector {
   display: flex;
@@ -142,12 +148,12 @@
 }
 
 .domain-btn {
-  font-size: 16px;
+  font-size: var(--t-16);
   width: 32px;
   height: 32px;
   padding: 0;
   border-radius: 10px;
-  background: rgb(255 255 255 / 4%);
+  background: rgb(var(--rgb-white) / 4%);
   border: 1px solid var(--line-soft);
   color: var(--text-faint);
   cursor: pointer;
@@ -158,15 +164,15 @@
   justify-content: center;
 
   &:hover {
-    background: rgb(255 255 255 / 8%);
+    background: rgb(var(--rgb-white) / 8%);
     border-color: var(--line-strong);
     transform: translateY(-1px);
   }
 
   &.active {
-    background: rgb(111 211 255 / 12%);
-    border-color: rgb(111 211 255 / 34%);
-    box-shadow: inset 0 0 0 1px rgb(111 211 255 / 8%);
+    background: rgb(var(--rgb-accent-blue) / 12%);
+    border-color: rgb(var(--rgb-accent-blue) / 34%);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-accent-blue) / 8%);
   }
 }
 
@@ -187,10 +193,17 @@
     white-space: nowrap;
   }
 
+  /* Fixed, not absolute: the middle zone is an overflow scroller (which would
+     clip an absolutely-positioned panel). The exact top/left are set from the
+     component (positionUpdateOffer): the offer opens just below the toolbar's
+     measured bottom edge, aligned to the button that opened it, and clamped
+     inside the viewport. These values are only a pre-measure fallback that is
+     already below the bar (44px platform bar + 52px toolbar). */
   &.open {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
+    position: fixed;
+    top: 96px;
+    left: 10px;
+    right: auto;
     z-index: 210;
     width: 320px;
     display: flex;
@@ -202,7 +215,7 @@
     border: 1px solid var(--line-strong);
     border-radius: 12px;
     box-shadow: var(--shadow-lg);
-    font-size: 12px;
+    font-size: var(--t-12);
     line-height: 1.45;
   }
 }
@@ -219,7 +232,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: var(--t-12);
   cursor: pointer;
 
   &.primary {
@@ -227,15 +240,15 @@
     color: var(--accent);
   }
 
-  &:hover { background: rgb(127 127 127 / 12%); }
+  &:hover { background: rgb(var(--rgb-neutral) / 12%); }
 }
 
 .icon-btn {
-  background: rgb(255 255 255 / 4%);
+  background: rgb(var(--rgb-white) / 4%);
   border: 1px solid var(--line-soft);
   border-radius: 12px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--t-12);
   font-weight: 600;
   padding: 0 10px;
   height: 34px;
@@ -248,38 +261,38 @@
   gap: 3px;
 
   &:hover {
-    background: rgb(255 255 255 / 9%);
+    background: rgb(var(--rgb-white) / 9%);
     color: var(--text-main);
     border-color: var(--line-strong);
     transform: translateY(-1px);
   }
 
   &.active {
-    background: rgb(111 211 255 / 13%);
-    border-color: rgb(111 211 255 / 34%);
+    background: rgb(var(--rgb-accent-blue) / 13%);
+    border-color: rgb(var(--rgb-accent-blue) / 34%);
     color: var(--accent);
   }
 }
 
 .heatmap-btn {
-  background: rgb(255 180 84 / 8%);
-  border-color: rgb(255 180 84 / 18%);
+  background: rgb(var(--rgb-accent-warm) / 8%);
+  border-color: rgb(var(--rgb-accent-warm) / 18%);
   color: var(--accent-warm);
 
   &:hover {
-    background: rgb(255 180 84 / 14%);
-    color: #ffd7a0;
+    background: rgb(var(--rgb-accent-warm) / 14%);
+    color: var(--accent-warm-hover);
   }
 
   &.active {
-    background: rgb(255 180 84 / 16%);
-    border-color: rgb(255 180 84 / 30%);
-    color: #ffe2b9;
+    background: rgb(var(--rgb-accent-warm) / 16%);
+    border-color: rgb(var(--rgb-accent-warm) / 30%);
+    color: var(--accent-warm-active);
   }
 }
 
 .theme-btn {
-  font-size: 14px;
+  font-size: var(--t-14);
   padding: 0 6px;
   width: 30px;
   justify-content: center;
@@ -299,7 +312,7 @@
 }
 
 .refresh-btn {
-  font-size: 14px;
+  font-size: var(--t-14);
   padding: 0 6px;
   width: 28px;
   justify-content: center;
@@ -314,7 +327,7 @@
 .spinner {
   width: 14px;
   height: 14px;
-  border: 2px solid rgb(255 255 255 / 8%);
+  border: 2px solid rgb(var(--rgb-white) / 8%);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
@@ -327,13 +340,13 @@
 
 .save-view-btn,
 .views-menu-btn {
-  background: rgb(111 211 255 / 6%);
-  border-color: rgb(111 211 255 / 18%);
-  color: #8ac7e6;
+  background: rgb(var(--rgb-accent-blue) / 6%);
+  border-color: rgb(var(--rgb-accent-blue) / 18%);
+  color: var(--accent-blue-text);
 
   &:hover {
-    background: rgb(111 211 255 / 14%);
-    color: #cbefff;
+    background: rgb(var(--rgb-accent-blue) / 14%);
+    color: var(--accent-blue-hover);
   }
 }
 
@@ -343,30 +356,35 @@
   overflow-y: auto;
 }
 
+/* Stretch the wrapper to the full bar height so a panel anchored at
+   `top: 100%` opens below the toolbar's bottom edge, not below the button
+   (which is only 34px tall and centred). The button stays centred inside. */
 .views-dropdown {
   position: relative;
   flex-shrink: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
 }
 
 .views-menu {
-  position: fixed;
-  top: 50px;
+  position: absolute;
+  top: calc(100% + 6px);
   right: 0;
   z-index: 1000;
-  background: rgb(13 31 45 / 97%);
+  background: var(--bg-panel-strong);
   border: 1px solid var(--line-strong);
   border-radius: 16px;
   min-width: 240px;
   box-shadow: var(--shadow-lg);
   padding: 6px 0;
-  backdrop-filter: blur(18px);
 }
 
 .heatmap-mode-btn {
-  font-size: 10px;
+  font-size: var(--t-12);
   padding: 5px 6px;
   border-radius: 8px;
-  background: rgb(255 255 255 / 4%);
+  background: rgb(var(--rgb-white) / 4%);
   border: 1px solid var(--line-soft);
   color: var(--text-muted);
   cursor: pointer;
@@ -377,19 +395,19 @@
   transition: all 0.12s;
 
   &:hover {
-    background: rgb(255 255 255 / 8%);
+    background: rgb(var(--rgb-white) / 8%);
     color: var(--text-main);
   }
 
   &.active {
-    background: rgb(111 211 255 / 14%);
-    border-color: rgb(111 211 255 / 36%);
+    background: rgb(var(--rgb-accent-blue) / 14%);
+    border-color: rgb(var(--rgb-accent-blue) / 36%);
     color: var(--accent);
   }
 }
 
 .views-menu-header {
-  font-size: 10px;
+  font-size: var(--t-12);
   color: var(--text-faint);
   padding: 6px 12px;
   text-transform: uppercase;
@@ -397,7 +415,7 @@
 }
 
 .views-empty {
-  font-size: 11px;
+  font-size: var(--t-12);
   color: var(--text-muted);
   padding: 10px 12px;
 }
@@ -408,7 +426,7 @@
   padding: 0 8px;
 
   &:hover {
-    background: rgb(255 255 255 / 4%);
+    background: rgb(var(--rgb-white) / 4%);
   }
 }
 
@@ -420,12 +438,12 @@
 
 .view-name {
   display: block;
-  font-size: 12px;
+  font-size: var(--t-12);
   color: var(--text-main);
 }
 
 .view-meta {
-  font-size: 10px;
+  font-size: var(--t-12);
   color: var(--text-muted);
   text-transform: capitalize;
 }
@@ -436,7 +454,7 @@
   color: var(--text-faint);
   cursor: pointer;
   padding: 4px;
-  font-size: 12px;
+  font-size: var(--t-12);
   line-height: 1;
 
   &:hover {
@@ -449,7 +467,7 @@
   top: calc(100% + 6px);
   right: 0;
   z-index: 200;
-  background: rgb(13 31 45 / 96%);
+  background: var(--bg-panel-strong);
   border: 1px solid var(--line-strong);
   border-radius: 16px;
   padding: 12px;
@@ -464,15 +482,15 @@
   width: 100%;
   padding: 8px 12px;
   border-radius: 12px;
-  background: rgb(255 255 255 / 6%);
+  background: rgb(var(--rgb-white) / 6%);
   border: 1px solid var(--line-soft);
   color: var(--text-main);
-  font-size: 12px;
+  font-size: var(--t-12);
   outline: none;
   box-sizing: border-box;
 
   &:focus {
-    border-color: rgb(111 211 255 / 32%);
+    border-color: rgb(var(--rgb-accent-blue) / 32%);
   }
 
   &::placeholder {
@@ -486,14 +504,14 @@
   justify-content: flex-end;
 
   button {
-    font-size: 11px;
+    font-size: var(--t-12);
     padding: 6px 12px;
     border-radius: 999px;
     border: none;
     cursor: pointer;
 
     &:first-child {
-      background: #1d4ed8;
+      background: var(--btn-primary-bg);
       color: white;
 
       &:hover { background: var(--accent-blue); }
@@ -501,113 +519,11 @@
     }
 
     &:last-child {
-      background: rgb(255 255 255 / 6%);
+      background: rgb(var(--rgb-white) / 6%);
       color: var(--text-muted);
 
-      &:hover { background: rgb(255 255 255 / 10%); }
+      &:hover { background: rgb(var(--rgb-white) / 10%); }
     }
-  }
-}
-
-@media (width <= 1500px) {
-  .end-group {
-    margin-left: 0;
-  }
-}
-
-@media (width <= 1200px) {
-  .toolbar.top-bar {
-    align-items: flex-start;
-  }
-
-  .search-group {
-    flex-basis: 100%;
-    order: 10;
-    padding-top: 6px;
-  }
-}
-
-@media (width <= 900px) {
-  .bar-divider {
-    display: none;
-  }
-
-  .brand {
-    width: 100%;
-    padding-bottom: 6px;
-  }
-
-  .search-group {
-    min-width: 0;
-  }
-}
-
-/* ---- Mobile: compact toolbar ---- */
-@media (width <= 768px) {
-  .toolbar.top-bar {
-    height: auto;
-    min-height: 44px;
-    padding: 4px 8px;
-    flex-wrap: wrap;
-  }
-
-  .brand {
-    gap: 4px;
-    padding: 0 8px 0 4px;
-  }
-
-  .search-group {
-    flex-basis: 100%;
-    order: 10;
-  }
-
-  .bar-divider {
-    display: none;
-  }
-
-  /* Compact domain group: hide label, keep icons */
-  .group-label {
-    display: none;
-  }
-
-  .icon-btn {
-    height: 30px;
-    padding: 0 6px;
-    font-size: 11px;
-  }
-
-  /* Hide save/load/theme from end group, keep export + share + clear */
-  .save-view-btn,
-  .views-menu-btn,
-  .theme-btn {
-    display: none;
-  }
-}
-
-/* ---- Extra-small: further reduction ---- */
-@media (width <= 480px) {
-  /* Hide heatmap button text label, show only icon */
-  .heatmap-btn {
-    font-size: 14px;
-    padding: 0 6px;
-    width: 30px;
-    overflow: hidden;
-
-    /* Collapse text after the emoji by limiting width */
-  }
-
-  .brand-name {
-    display: none;
-  }
-
-  .search-input {
-    font-size: 11px;
-  }
-
-  .domain-btn {
-    width: 28px;
-    height: 28px;
-    font-size: 14px;
   }
 }
 
@@ -622,13 +538,13 @@
   align-items: center;
   gap: 8px;
   height: 30px;
-  min-width: 220px;
+  min-width: 200px;
   padding: 0 10px;
   background: var(--bg-soft);
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: var(--t-12);
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
 }
@@ -645,7 +561,7 @@
 
 .palette-kbd {
   font-family: inherit;
-  font-size: 10px;
+  font-size: var(--t-12);
   padding: 1px 6px;
   border: 1px solid var(--border-default);
   border-radius: 4px;
@@ -653,27 +569,86 @@
   background: var(--bg-soft);
 }
 
-/* === Mobile: single scrollable row instead of a 2.4-row wrap === */
-@media (max-width: 768px) {
-  .toolbar.top-bar {
-    flex-wrap: nowrap !important;
-    overflow-x: auto;
-    scrollbar-width: none;
-    height: 50px !important;
-  }
+/* ── Responsive: one 52px row at every width (unification R4) ──
+   .bar-end (search + theme) keeps its place, so the theme control is the
+   far-right, always-visible control from 320 px up with search just left of it.
+   From 769 px up EVERY control fits without scrolling: room is made — search
+   folds to its icon below 1200, Share drops its label at 1024, the brand name
+   hides at 900 and the chip date at 900 (in the chip's own styles) — before
+   anything would clip. Only ≤768 px scrolls the middle zone, cued by a fade.
+   No `order` anywhere, so markup order is the drawn order. */
 
-  .toolbar.top-bar::-webkit-scrollbar { display: none; }
-
-  .group-label,
-  .totd-btn,
-  .save-view-btn,
-  .views-menu-btn {
-    display: none !important;
-  }
-
+/* Search folds to its icon below 1200 so the middle zone keeps every control
+   visible at laptop widths; the palette stays reachable (click or Ctrl/Cmd K). */
+@media (width < 1200px) {
   .palette-trigger {
-    min-width: 150px;
+    min-width: 0;
+    padding: 0 8px;
   }
 
-  .palette-kbd { display: none; }
+  .palette-placeholder,
+  .palette-kbd {
+    display: none;
+  }
+}
+
+@media (width <= 1024px) {
+  .group-label { display: none; }     /* the "Domain" overline */
+  .end-divider { display: none; }
+  .share-btn .btn-text { display: none; }   /* Share → icon only */
+}
+
+@media (width <= 900px) {
+  /* Reclaim the brand wordmark (the shield icon + the chip still identify the
+     app, and the platform bar above names it); the chip date hides in the
+     chip's own styles at the same width. */
+  .brand-name { display: none; }
+  .brand { padding-right: 8px; }
+}
+
+@media (width <= 768px) {
+  /* Save / views / technique-of-the-day fold away on phones; Share (icon),
+     search (icon) and the theme control stay reachable. The middle zone scrolls
+     here (and only here). */
+  .save-view-btn,
+  .views-menu-btn,
+  .totd-btn {
+    display: none;
+  }
+
+  .icon-btn {
+    height: 30px;
+    padding: 0 7px;
+  }
+
+  .bar-divider {
+    margin: 0 4px;
+  }
+
+  /* Directional scroll cue: fade the side of the middle zone that still has
+     off-screen controls (data-edge is set by the component). `black` /
+     `transparent` are keywords, so the strict token gate counts no colour
+     literal, and a mask is colourless, so the cue works in every theme. */
+  .bar-scroll[data-edge="right"] {
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 22px), transparent);
+    mask-image: linear-gradient(to right, black calc(100% - 22px), transparent);
+  }
+
+  .bar-scroll[data-edge="left"] {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 22px);
+    mask-image: linear-gradient(to right, transparent, black 22px);
+  }
+
+  .bar-scroll[data-edge="both"] {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 22px, black calc(100% - 22px), transparent);
+    mask-image: linear-gradient(to right, transparent, black 22px, black calc(100% - 22px), transparent);
+  }
+}
+
+@media (width <= 480px) {
+  .domain-btn {
+    width: 28px;
+    height: 28px;
+    font-size: var(--t-14);
+  }
 }

@@ -65,10 +65,19 @@ async function expandDrawerSection(page: Page, headingId: string): Promise<void>
 }
 
 async function expectTheme(page: Page, scheme: (typeof SCHEMES)[number]): Promise<void> {
-  // D13: no stored choice, so the theme is the emulated OS scheme.
+  // Release-1 unification + D13: with no stored choice the TeamStarWolf brand
+  // palette is the default, shown in the emulated OS scheme — so light is
+  // .teamstarwolf-light-mode and dark is .teamstarwolf-mode. (Reading the
+  // scheme is palette-agnostic: either *-light class, or legacy .light-mode,
+  // means light.)
   await expect
-    .poll(() => page.evaluate(() => document.body.classList.contains('light-mode')))
-    .toBe(scheme === 'light');
+    .poll(() =>
+      page.evaluate(() => {
+        const c = document.body.classList;
+        return c.contains('light-mode') || c.contains('teamstarwolf-light-mode') ? 'light' : 'dark';
+      }),
+    )
+    .toBe(scheme);
 }
 
 // Synthetic CTID control mappings, so the drawer's score chips render in a

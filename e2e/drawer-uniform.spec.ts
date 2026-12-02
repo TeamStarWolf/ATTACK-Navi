@@ -132,9 +132,16 @@ test.describe('technique drawer: one section pattern and one row pattern', () =>
       await page.goto(`${BASE}/#/matrix?tech=${tech}`);
       await expect(page.locator('.sidebar.open')).toBeVisible({ timeout: ROUTE_TIMEOUT });
       await expect(page.locator('.sidebar-header .attack-id')).toHaveText(tech);
+      // Unification: the default is the TeamStarWolf brand palette, so an
+      // emulated light OS is .teamstarwolf-light-mode (or legacy .light-mode).
       await expect
-        .poll(() => page.evaluate(() => document.body.classList.contains('light-mode')))
-        .toBe(scheme === 'light');
+        .poll(() =>
+          page.evaluate(() => {
+            const c = document.body.classList;
+            return c.contains('light-mode') || c.contains('teamstarwolf-light-mode') ? 'light' : 'dark';
+          }),
+        )
+        .toBe(scheme);
       await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => undefined);
       await expandAll(page);
 

@@ -6,9 +6,12 @@ import {
   Output,
   EventEmitter,
   OnInit,
+  AfterViewInit,
   OnDestroy,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  ElementRef,
+  ViewChild,
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
@@ -18,7 +21,7 @@ import { Technique } from '../../models/technique';
 import { FilterService } from '../../services/filter.service';
 import { DataService, AttackDomain, AttackUpdateState } from '../../services/data.service';
 import { CommandPaletteService } from '../../services/command-palette.service';
-import { ThemeService, Theme, nextTheme } from '../../services/theme.service';
+import { ThemeService, Theme, Scheme, schemeOf } from '../../services/theme.service';
 import { SavedViewsService, SavedView } from '../../services/saved-views.service';
 import { IconComponent } from '../../shared/icons/icon.component';
 import { VintageChipComponent } from '../vintage-chip/vintage-chip.component';
@@ -56,7 +59,7 @@ export const PLATFORM_PILLS = [
   templateUrl: './toolbar.component.html',
   styleUrl: './toolbar.component.scss',
 })
-export class ToolbarComponent implements OnInit, OnDestroy {
+export class ToolbarComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() techniques: Technique[] = [];
   @Input() set currentDomain(value: AttackDomain) {
     this.attackDomain = value;
@@ -64,16 +67,22 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   @Output() domainChange = new EventEmitter<AttackDomain>();
   @Output() copyShareLink = new EventEmitter<void>();
 
-  /** The active theme, driving the 3-way theme button's icon, label and aria. */
-  theme: Theme = 'dark';
+  /** The active theme, driving the two-state light/dark control. */
+  theme: Theme = 'teamstarwolf';
 
-  /** Per-theme icon (icon-registry key) and human label for the theme button. */
-  private readonly themeIcons: Record<Theme, string> = { light: 'sun', dark: 'moon', teamstarwolf: 'sparkles' };
-  private readonly themeNames: Record<Theme, string> = { light: 'Light', dark: 'Dark', teamstarwolf: 'TeamStarWolf' };
+  /** The active light/dark scheme (the axis the toolbar control flips). */
+  get scheme(): Scheme { return schemeOf(this.theme); }
 
-  get themeIcon(): string { return this.themeIcons[this.theme]; }
-  get themeLabel(): string { return this.themeNames[this.theme]; }
-  get nextThemeName(): string { return this.themeNames[nextTheme(this.theme)]; }
+  /** Icon for the state the button switches TO: dark now → sun, light now → moon. */
+  get themeIcon(): string { return this.scheme === 'dark' ? 'sun' : 'moon'; }
+
+  /**
+   * The control's accessible name and title, worded exactly as the other
+   * TeamStarWolf sites (unification rule R4): it names the action, not a status.
+   */
+  get themeToggleLabel(): string {
+    return this.scheme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme';
+  }
 
   attackDomain: AttackDomain = 'enterprise';
   /** "Check for ATT&CK update" state for the domain on screen (decision D2). */
@@ -88,6 +97,18 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   showSaveDialog = false;
   newViewName = '';
   newViewDesc = '';
+
+  /**
+   * The middle (scrolling) zone, and which of its edges still has off-screen
+   * controls. The zone only scrolls on phones (≤768 px); from 769 px up every
+   * control fits, so there is nothing to fade. The fade is a directional cue
+   * (CSS mask on the side that has more), so a mouse user can tell it scrolls.
+   */
+  @ViewChild('barScroll') private barScrollRef?: ElementRef<HTMLElement>;
+  @ViewChild('updateOffer') private updateOfferRef?: ElementRef<HTMLElement>;
+  @ViewChild('updateCheckBtn') private updateCheckBtnRef?: ElementRef<HTMLElement>;
+  barEdge: 'none' | 'left' | 'right' | 'both' = 'none';
+  private barResizeObs?: ResizeObserver;
 
   private subs = new Subscription();
 
@@ -108,19 +129,80 @@ export class ToolbarComponent implements OnInit, OnDestroy {
       this.pinnedVersion = this.dataService.pinnedVersion();
       this.cdr.markForCheck();
     }));
-    this.subs.add(this.dataService.update$.subscribe((u) => { this.update = u; this.cdr.markForCheck(); }));
+    this.subs.add(this.dataService.update$.subscribe((u) => {
+      this.update = u;
+      this.cdr.markForCheck();
+      // Re-place the (fixed) offer below the toolbar, aligned to its button,
+      // once Angular has rendered the open panel.
+      if (u.status !== 'idle') setTimeout(() => this.positionUpdateOffer());
+    }));
     this.subs.add(this.savedViewsService.views$.subscribe(views => { this.views = views; this.cdr.markForCheck(); }));
   }
 
-  ngOnDestroy(): void { this.subs.unsubscribe(); }
+  ngAfterViewInit(): void {
+    // A ResizeObserver fires on observe and on every width change, after layout
+    // with correct dimensions — so the fade shows as soon as the zone overflows
+    // (phones), without depending on a window resize event firing.
+    const el = this.barScrollRef?.nativeElement;
+    if (el && typeof ResizeObserver !== 'undefined') {
+      this.barResizeObs = new ResizeObserver(() => this.updateBarEdge());
+      this.barResizeObs.observe(el);
+    }
+    this.updateBarEdge();
+  }
+
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
+    this.barResizeObs?.disconnect();
+  }
+
+  /** Recompute which edge of the middle zone has off-screen controls. */
+  updateBarEdge(): void {
+    const el = this.barScrollRef?.nativeElement;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const atStart = el.scrollLeft <= 1;
+    const atEnd = el.scrollLeft >= max - 1;
+    const edge = max <= 1 ? 'none' : atStart ? 'right' : atEnd ? 'left' : 'both';
+    if (edge !== this.barEdge) {
+      this.barEdge = edge;
+      this.cdr.markForCheck();
+    }
+    // The offer is fixed and its button lives in this scroller, so a scroll or a
+    // resize moves the button — keep the open offer aligned to it.
+    this.positionUpdateOffer();
+  }
+
+  /**
+   * Place the (position: fixed) "Check for ATT&CK update" offer just below the
+   * toolbar's MEASURED bottom edge, left-aligned to the button that opened it,
+   * and clamped inside the viewport. Fixed is required because the button sits
+   * in the overflow scroller, which would clip an absolutely-positioned panel;
+   * measuring avoids assuming the toolbar starts at the top of the window (a
+   * 44px platform bar sits above it).
+   */
+  private positionUpdateOffer(): void {
+    const offer = this.updateOfferRef?.nativeElement;
+    const btn = this.updateCheckBtnRef?.nativeElement;
+    const bar = this.barScrollRef?.nativeElement?.parentElement; // the <header>
+    if (!offer || !btn || !bar || this.update.status === 'idle') return;
+    const barBottom = bar.getBoundingClientRect().bottom;
+    const btnLeft = btn.getBoundingClientRect().left;
+    const width = offer.offsetWidth || 320;
+    const margin = 8;
+    const left = Math.max(margin, Math.min(btnLeft, window.innerWidth - width - margin));
+    offer.style.top = `${Math.round(barBottom + 6)}px`;
+    offer.style.left = `${Math.round(left)}px`;
+    offer.style.right = 'auto';
+  }
 
   openPalette(): void {
     this.palette.open();
   }
 
-  /** Advance the theme: Dark -> Light -> TeamStarWolf -> Dark. */
-  cycleTheme(): void {
-    this.themeService.cycle();
+  /** Flip the active palette's scheme (the two-state light/dark control). */
+  toggleTheme(): void {
+    this.themeService.toggleScheme();
   }
 
   onDomainChange(): void {

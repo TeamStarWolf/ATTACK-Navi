@@ -87,6 +87,12 @@ html, body {
   scrollbar-color: #3f3f46 #101012;
 }
 
+/* The light structural chrome (white surfaces, light borders, dark-on-light
+   text, and every component's :host-context(body.light-mode) override). Both
+   Navi's classic Light and the TeamStarWolf Light theme carry body.light-mode
+   (ThemeService adds it to the brand light theme too), so this block gives both
+   the light surfaces; the brand palette is re-pointed on top in
+   body.teamstarwolf-light-mode below, which wins by source order. */
 body.light-mode {
   /* ── CSS variable overrides (zinc, the flagship Clean Professional look) ── */
   --bg-base: #fafafa;
@@ -139,14 +145,10 @@ body.light-mode {
     scrollbar-color: #cbd5e1 #f1f5f9;
   }
 
-  /* ── 2. Toolbar ── */
+  /* ── 2. Toolbar ── flat + opaque; base --bg-elevated is #fff in light. */
   .toolbar.top-bar {
-    background: #ffffff !important;
     border-bottom: 1px solid #e2e8f0 !important;
     box-shadow: 0 1px 3px rgb(0 0 0 / 6%) !important;
-    backdrop-filter: none !important;
-
-    &::before { backdrop-filter: none !important; }
   }
 
   .brand-icon {
@@ -822,13 +824,24 @@ body.light-mode {
 }
 
 /* ── TeamStarWolf "Radar" brand theme ───────────────────────────────────────
-   A third, dark-family token set beside light and dark, so Navi can match the
-   other TeamStarWolf sites (front site, Library, Hub, Bookmarks). The palette
-   is vendored verbatim from the shared TeamStarWolf Radar design system
-   (2026-11-13), its dark values. Navi keeps its dark component treatments and
-   only re-points the palette, so this is one more token set, not a fork.
-   Light and dark are untouched. The alias re-declaration lives in
-   styles/_tokens.scss (same body-level var-substitution reason as light). */
+   The shared cross-site token palette, so Navi matches the other TeamStarWolf
+   sites (front site, Library, Hub, Bookmarks).
+
+   R2 token copy — this block and body.teamstarwolf-light-mode below are the
+   ONE exact copy of the shared TeamStarWolf design tokens, vendored verbatim
+   from the reference build's tokens file at commit d72746b, mapped onto Navi's
+   role-token names (reference token in the trailing comment on each line):
+     dark   — --bg #0a0a12, --bg-2 #11111c, --bg-3 #181827, --fg #ecebf5,
+              --fg-2 #c4c2d6, --muted #8f8da6, --accent #b794ff,
+              --line #22223a, --line-2 #30304a
+     light  — --bg #f4f3fa, --bg-2 #ffffff, --bg-3 #e9e7f3, --fg #15131f,
+              --fg-2 #302c3f, --muted #5c5872, --accent #5b21b6,
+              --line #d8d5e6, --line-2 #bfbbd3
+   The system-preference default (which variant a first-time visitor sees) is
+   applied by ThemeService, not a media query, because Navi's scheme is a body
+   class. Navi keeps its component treatments and only re-points the palette,
+   so these are token sets, not a fork. Navi's classic Light and Dark palettes
+   and the data/heatmap colours remain as-is (the R5 gate's baseline). */
 body.teamstarwolf-mode {
   --bg-base: #0a0a12;              /* --bg */
   --bg-elevated: #11111c;          /* --bg-2 */
@@ -896,6 +909,98 @@ body.teamstarwolf-mode {
   .search-input:focus {
     border-color: rgb(183 148 255 / 40%) !important;
   }
+}
+
+/* ── TeamStarWolf "Radar" brand theme — LIGHT variant ───────────────────────
+   The light companion to body.teamstarwolf-mode, so the shared cross-site
+   token palette is what a first-time visitor sees in a light OS too
+   (unification release 1). It inherits the light structural chrome above and
+   only re-points the palette to the brand's LIGHT token values (vendored from
+   the shared TeamStarWolf tokens, light column: --bg #f4f3fa, --bg-2 #ffffff,
+   --bg-3 #e9e7f3, --fg #15131f, --fg-2 #302c3f, --muted #5c5872,
+   --accent #5b21b6, --line #d8d5e6, --line-2 #bfbbd3). Data/heatmap colours
+   stay on the light data treatment (checked for contrast on #f4f3fa). The few
+   accent-coloured chrome selectors that hardcode classic blue are re-skinned
+   to the brand violet here; the long tail of hardcoded light-chrome literals
+   is the remaining R2 debt (counted in the PR). */
+body.teamstarwolf-light-mode {
+  --bg-base: #f4f3fa;              /* --bg */
+  --bg-surface: #ffffff;           /* --bg-2 */
+  --bg-elevated: #ffffff;          /* --bg-2 */
+  --bg-panel: #ffffff;             /* --bg-2 */
+  --bg-panel-strong: #e9e7f3;      /* --bg-3 */
+  --bg-soft: rgb(21 19 31 / 3%);
+  --bg-hover: rgb(21 19 31 / 5%);
+  --bg-active: rgb(21 19 31 / 8%);
+  --line-soft: #d8d5e6;            /* --line */
+  --line-strong: #bfbbd3;          /* --line-2 */
+  --border-subtle: #d8d5e6;
+  --border-default: #bfbbd3;
+  --text-main: #15131f;            /* --fg */
+  --text-secondary: #302c3f;       /* --fg-2 */
+  --text-muted: #302c3f;           /* --fg-2 */
+  --text-faint: #5c5872;           /* --muted (>=4.5:1 on #f4f3fa / #ffffff) */
+  --accent: #5b21b6;               /* --accent (brand violet, light) */
+  --accent-strong: #4c1d95;        /* deeper violet for hover/strong */
+  --accent-warm: #9a3412;          /* light amber kept for contrast */
+  --accent-blue: #5b21b6;          /* brand has no blue -> accent violet */
+  /* green-800, not green-700: green-700 (#15803d) measured 4.11:1 on the
+     purple-tinted raised surface #e9e7f3 (token-contrast spec, just under AA). */
+  --accent-green: #166534;
+  --accent-red: #b91c1c;
+  --accent-orange: #9a3412;
+  --accent-purple: #6d28d9;
+  --success: #166534;
+  /* red-800, not red-700: the drawer's danger score chip (color var(--danger)
+     on a 12% --danger tint) measured 4.37:1 on the brand-light raised surface
+     #e9e7f3 (e2e contrast leak 4, just under AA); red-800 clears it. */
+  --danger: #991b1b;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 4%);
+  --shadow-md: 0 2px 8px rgb(0 0 0 / 6%);
+  --shadow-lg: 0 8px 24px rgb(0 0 0 / 9%);
+  --shell-gradient: #f4f3fa;
+
+  background: #f4f3fa !important;
+  color: #15131f;
+
+  /* Carry the brand violet through the most prominent accent chrome (mirrors
+     how body.teamstarwolf-mode re-skins the dark theme's cyan). */
+  .brand-icon {
+    background: linear-gradient(135deg, rgb(91 33 182 / 12%), rgb(124 58 237 / 8%)) !important;
+    border-color: rgb(91 33 182 / 16%) !important;
+  }
+  .brand-name { color: #15131f !important; }
+
+  .icon-btn.active,
+  .domain-btn.active {
+    background: rgb(91 33 182 / 10%) !important;
+    border-color: rgb(91 33 182 / 34%) !important;
+    color: var(--accent) !important;
+  }
+
+  .save-view-btn,
+  .views-menu-btn {
+    background: rgb(91 33 182 / 8%) !important;
+    border-color: rgb(91 33 182 / 24%) !important;
+    color: #5b21b6 !important;
+    &:hover { background: rgb(91 33 182 / 14%) !important; color: #4c1d95 !important; }
+  }
+
+  .tab-btn.active { color: var(--accent) !important; border-bottom-color: var(--accent) !important; }
+
+  .tab-badge {
+    background: rgb(91 33 182 / 12%) !important;
+    color: var(--accent) !important;
+    border-color: rgb(91 33 182 / 22%) !important;
+  }
+
+  .search-field:focus-within,
+  .search-field.active {
+    border-color: #5b21b6 !important;
+    box-shadow: 0 0 0 2px rgb(91 33 182 / 15%) !important;
+  }
+
+  .cell.highlighted { box-shadow: 0 0 0 2px #5b21b6 !important; }
 }
 
 @media print {
@@ -966,7 +1071,7 @@ body.teamstarwolf-mode {
 
 .panel-title {
   color: var(--text-main) !important;
-  font-size: 16px !important;
+  font-size: var(--t-16) !important; /* R1: panel / dialog heading → --t-16 */
   letter-spacing: 0.02em;
 }
 
