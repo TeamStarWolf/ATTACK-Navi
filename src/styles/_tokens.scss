@@ -81,6 +81,24 @@
   --accent-orange: #ffb454;
   --accent-purple: #b998f5;
 
+  /* ── Chrome tints (unification R2) ──────────────────────────────
+     RGB triplets and fixed accents that were raw colour literals in the
+     bar/nav-rail stylesheets. They are theme-independent, exactly as the
+     originals were, so those two sheets now carry ZERO raw colours yet render
+     identically. Per-state alpha stays at the usage: rgb(var(--rgb-*) / NN%),
+     whose first argument is a token, so the R5 gate does not count it as a
+     literal. */
+  --rgb-white: 255 255 255;        /* overlay tints on dark chrome */
+  --rgb-accent-blue: 111 211 255;  /* active-state tints (domain / view / search) */
+  --rgb-accent-warm: 255 180 84;   /* heatmap-lens tints */
+  --rgb-neutral: 127 127 127;      /* neutral button hover */
+  --accent-warm-hover: #ffd7a0;    /* heatmap-btn hover label (brightened warm) */
+  --accent-warm-active: #ffe2b9;   /* heatmap-btn active label */
+  --accent-blue-text: #8ac7e6;     /* save / views button label */
+  --accent-blue-hover: #cbefff;    /* save / views button hover label */
+  --btn-primary-bg: #1d4ed8;       /* save-dialog primary button fill */
+  --text-on-accent: #fff;          /* text on a solid accent / danger fill (badges) */
+
   /* ── Semantic role tokens (theme-independent aliases) ──────────── */
   --bg-app: var(--bg-base);
   --bg-raised: var(--bg-elevated);

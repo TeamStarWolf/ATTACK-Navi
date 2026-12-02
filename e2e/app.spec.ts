@@ -1439,3 +1439,82 @@ test.describe('technique page PR 1: D3FEND parity, KEV states, the page width', 
     });
   }
 });
+
+// Unification R4: the site bar is ONE 52px row at every width, the theme control
+// is the far-right visible control and is inside the viewport (never behind a
+// scroll), and the search trigger is inside the viewport and drawn left of the
+// theme control. These widths span phone / small-tablet / tablet / desktop.
+test.describe('R4: the site bar at every width', () => {
+  test.beforeEach(async ({ page }) => {
+    await hermetic(page);
+    await page.addInitScript(() => localStorage.setItem('onboarding-completed', 'true'));
+  });
+
+  for (const width of [375, 820, 1024, 1280]) {
+    test(`bar: one 52px row, theme far-right in view, search in view and left of it (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 820 });
+      await page.goto(BASE);
+      await page.locator('.cell').first().waitFor({ state: 'visible', timeout: ROUTE_TIMEOUT });
+
+      const bar = page.locator('header.toolbar.top-bar');
+      await expect(bar).toBeVisible();
+      const barBox = (await bar.boundingBox())!;
+      // One row, exactly 52 px tall.
+      expect(Math.round(barBox.height), `bar height at ${width}px`).toBe(52);
+
+      const theme = page.locator('.theme-btn');
+      const search = page.locator('.palette-trigger');
+      await expect(theme).toHaveCount(1);
+      await expect(search).toHaveCount(1);
+      const themeBox = (await theme.boundingBox())!;
+      const searchBox = (await search.boundingBox())!;
+
+      // Both are inside the viewport horizontally (no need to scroll the bar).
+      expect(themeBox.x, `theme left in view at ${width}px`).toBeGreaterThanOrEqual(0);
+      expect(themeBox.x + themeBox.width, `theme right in view at ${width}px`).toBeLessThanOrEqual(width + 0.5);
+      expect(searchBox.x, `search left in view at ${width}px`).toBeGreaterThanOrEqual(0);
+      expect(searchBox.x + searchBox.width, `search right in view at ${width}px`).toBeLessThanOrEqual(width + 0.5);
+
+      // Search is drawn before (left of) the theme control.
+      expect(searchBox.x + searchBox.width, `search is left of theme at ${width}px`).toBeLessThanOrEqual(themeBox.x + 0.5);
+
+      // The theme control is the rightmost VISIBLE control in the bar: no other
+      // visible button/trigger has a right edge past it. A control inside the
+      // middle scroller can be scrolled out of view, so each control's rect is
+      // clipped to the viewport AND (inside .bar-scroll) to the scroller's own
+      // box before its visible right edge is taken — getBoundingClientRect alone
+      // reports layout coordinates that ignore the scroller's clipping.
+      const { themeVisRight, maxOtherVisRight } = await bar.evaluate((barEl, themeEl) => {
+        const scroller = barEl.querySelector('.bar-scroll');
+        const sc = scroller!.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const visRight = (el: Element): number | null => {
+          const r = el.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) return null;
+          const st = getComputedStyle(el);
+          if (st.visibility === 'hidden' || st.display === 'none') return null;
+          let left = Math.max(r.left, 0);
+          let right = Math.min(r.right, vw);
+          if (scroller!.contains(el)) {
+            left = Math.max(left, sc.left);
+            right = Math.min(right, sc.right);
+          }
+          return right <= left ? null : right;
+        };
+        let max = 0;
+        for (const el of Array.from(barEl.querySelectorAll('button, a.brand-link, .palette-trigger'))) {
+          if (el === themeEl) continue;
+          const vr = visRight(el);
+          if (vr !== null) max = Math.max(max, vr);
+        }
+        return { themeVisRight: visRight(themeEl) ?? 0, maxOtherVisRight: max };
+      }, await theme.elementHandle());
+      expect(maxOtherVisRight, `theme (visible right ${themeVisRight}) is the rightmost visible control at ${width}px`)
+        .toBeLessThanOrEqual(themeVisRight + 0.5);
+
+      // The bar never makes the page scroll sideways.
+      const sideScroll = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(sideScroll, `no horizontal page scroll at ${width}px`).toBe(false);
+    });
+  }
+});

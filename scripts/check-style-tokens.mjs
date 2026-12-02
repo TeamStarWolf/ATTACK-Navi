@@ -33,10 +33,27 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Baselines: the raw-literal debt at the time this gate was added (release 1).
-// Lower these as literals are tokenised; do not raise them without saying why.
-export const BASELINE_FONT_SIZE_LITERALS = 1689;
-export const BASELINE_COLOUR_LITERALS = 2125;
+// Baselines: the raw-literal debt the whole repo carries. Lower these as
+// literals are tokenised (ratchet down); do not raise them without saying why.
+// Lowered in the bar/theme unification review-2 as the bar + nav-rail chrome
+// was fully tokenised (−29 font-size, −43 colour).
+export const BASELINE_FONT_SIZE_LITERALS = 1660;
+export const BASELINE_COLOUR_LITERALS = 2082;
+
+// Strict files: the unified site-bar and nav-rail chrome. These two sheets must
+// carry ZERO raw font-size and ZERO raw colour literals — every size on the
+// --t-* scale (or a named size token with a reason) and every colour a theme /
+// chrome token. The whole-repo ratchet above cannot show a single sheet
+// drifting, so these are checked exactly. Paths are relative to <root>/src.
+export const STRICT_FILES = [
+  'app/components/toolbar/toolbar.component.scss',
+  'app/components/nav-rail/nav-rail.component.scss',
+];
+
+/** Scan one strict file (path relative to <root>/src). */
+export function scanStrictFile(root, rel) {
+  return scanCss(readFileSync(join(root, 'src', rel), 'utf8'));
+}
 
 const HEX = /#[0-9a-fA-F]{3,8}\b/g;
 // Functional colours with numeric arguments: rgb()/rgba()/hsl()/hsla(.
@@ -90,37 +107,64 @@ export function scanRoot(root) {
   return { fontSizes, colours };
 }
 
+/**
+ * The pass/fail logic as a PURE function, so the test can plant a fault in each
+ * mode — the whole-repo ratchet and a strict file — without touching disk.
+ * @param {{fontSizes:number,colours:number}} total whole-repo totals (ratchet)
+ * @param {Array<{rel:string,fontSizes:number,colours:number}>} strict per strict file
+ * @returns {string[]} error messages; empty means pass.
+ */
+export function evaluate(total, strict) {
+  const errors = [];
+  // Mode 1 — ratchet: the whole repo may not drift above the baseline.
+  if (total.fontSizes > BASELINE_FONT_SIZE_LITERALS) {
+    errors.push(
+      `raw font-size literals rose to ${total.fontSizes} (baseline ${BASELINE_FONT_SIZE_LITERALS}): ` +
+        `use a scale token var(--t-*) / var(--text-*), or lower the baseline intentionally.`,
+    );
+  }
+  if (total.colours > BASELINE_COLOUR_LITERALS) {
+    errors.push(
+      `raw colour literals rose to ${total.colours} (baseline ${BASELINE_COLOUR_LITERALS}): ` +
+        `use a theme token var(--…), or lower the baseline intentionally.`,
+    );
+  }
+  // Mode 2 — strict: the bar + nav-rail chrome must carry zero raw literals.
+  for (const r of strict) {
+    if (r.fontSizes > 0) {
+      errors.push(`src/${r.rel} has ${r.fontSizes} raw font-size literal(s); the bar/nav chrome must use the --t-* scale (or a named size token).`);
+    }
+    if (r.colours > 0) {
+      errors.push(`src/${r.rel} has ${r.colours} raw colour literal(s); the bar/nav chrome must use theme / chrome tokens (rgb(var(--rgb-*) / NN%) for tints).`);
+    }
+  }
+  return errors;
+}
+
 function main() {
   const args = process.argv.slice(2);
   const rootFlag = args.indexOf('--root');
   const root = rootFlag >= 0 ? args[rootFlag + 1] : join(fileURLToPath(new URL('.', import.meta.url)), '..');
   const report = args.includes('--report');
 
-  const { fontSizes, colours } = scanRoot(root);
-  const errors = [];
-  if (fontSizes > BASELINE_FONT_SIZE_LITERALS) {
-    errors.push(
-      `raw font-size literals rose to ${fontSizes} (baseline ${BASELINE_FONT_SIZE_LITERALS}): ` +
-        `use a scale token var(--t-*) / var(--text-*), or lower the baseline intentionally.`,
-    );
-  }
-  if (colours > BASELINE_COLOUR_LITERALS) {
-    errors.push(
-      `raw colour literals rose to ${colours} (baseline ${BASELINE_COLOUR_LITERALS}): ` +
-        `use a theme token var(--…), or lower the baseline intentionally.`,
-    );
-  }
+  const total = scanRoot(root);
+  const strict = STRICT_FILES.map((rel) => ({ rel, ...scanStrictFile(root, rel) }));
 
   console.log(
-    `check-style-tokens: font-size literals ${fontSizes}/${BASELINE_FONT_SIZE_LITERALS}, ` +
-      `colour literals ${colours}/${BASELINE_COLOUR_LITERALS}`,
+    `check-style-tokens: font-size literals ${total.fontSizes}/${BASELINE_FONT_SIZE_LITERALS}, ` +
+      `colour literals ${total.colours}/${BASELINE_COLOUR_LITERALS}`,
   );
+  for (const r of strict) {
+    console.log(`check-style-tokens [strict]: src/${r.rel} — font-size ${r.fontSizes}/0, colour ${r.colours}/0`);
+  }
+
   if (report) return;
+  const errors = evaluate(total, strict);
   if (errors.length) {
     for (const e of errors) console.error(`  ✗ ${e}`);
     process.exit(1);
   }
-  console.log('check-style-tokens: no new raw style literals beyond the baseline.');
+  console.log('check-style-tokens: no new raw style literals (ratchet held, bar/nav strict clean).');
 }
 
 // CLI

@@ -48,7 +48,7 @@ import {
       border-radius: var(--radius-full);
       background: var(--bg-raised);
       color: var(--text-primary);
-      font-size: var(--text-xs);
+      font-size: var(--t-12); /* R1: bar caption/status text → --t-12 (was 11px) */
       line-height: 1.4;
       white-space: nowrap;
       text-decoration: none;

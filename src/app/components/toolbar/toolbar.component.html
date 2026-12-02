@@ -2,114 +2,110 @@
      https://github.com/TeamStarWolf/ATTACK-Navi - MIT License -->
 <header class="toolbar top-bar" role="toolbar" aria-label="Global controls">
 
-  <!-- Brand -->
-  <div class="brand">
-    <a class="brand-trigger brand-link" routerLink="/matrix" title="ATT&CK-Navi — Matrix home">
-      <app-icon class="brand-icon" name="shield" [size]="18" aria-hidden="true" />
-      <span class="brand-name">ATT&amp;CK-Navi</span>
-    </a>
-    <!-- E1.4 vintage chip: the release on screen, pinned or this session, its bundle date and a source dot; opens data health. -->
-    <app-vintage-chip />
-  </div>
+  <!-- Unification R4: the bar is ONE 52px row at every width. Only this middle
+       zone scrolls when space is tight; the right zone (search + theme) stays
+       put, so the theme control is the far-right control, visible without
+       scrolling, at every width. Markup order == draw order (no CSS `order`). -->
+  <div class="bar-scroll">
 
-  <div class="bar-divider"></div>
-
-  <!-- Domain + data source controls -->
-  <div class="bar-group">
-    <span class="group-label">Domain</span>
-    <div class="domain-selector">
-      <button class="domain-btn"
-              [class.active]="attackDomain === 'enterprise'"
-              (click)="attackDomain = 'enterprise'; onDomainChange()"
-              title="Enterprise ATT&CK">
-        <app-icon name="building" [size]="15" aria-hidden="true" />
-      </button>
-      <button class="domain-btn"
-              [class.active]="attackDomain === 'ics'"
-              (click)="attackDomain = 'ics'; onDomainChange()"
-              title="ICS ATT&CK">
-        <app-icon name="factory" [size]="15" aria-hidden="true" />
-      </button>
-      <button class="domain-btn"
-              [class.active]="attackDomain === 'mobile'"
-              (click)="attackDomain = 'mobile'; onDomainChange()"
-              title="Mobile ATT&CK">
-        <app-icon name="smartphone" [size]="15" aria-hidden="true" />
-      </button>
-      <button class="domain-btn"
-              [class.active]="attackDomain === 'f3'"
-              (click)="attackDomain = 'f3'; onDomainChange()"
-              title="F3 Fraud Framework (CTID)">
-        <app-icon name="scale" [size]="15" aria-hidden="true" />
-      </button>
+    <!-- Brand -->
+    <div class="brand">
+      <a class="brand-trigger brand-link" routerLink="/matrix" title="ATT&CK-Navi — Matrix home">
+        <app-icon class="brand-icon" name="shield" [size]="18" aria-hidden="true" />
+        <span class="brand-name">ATT&amp;CK-Navi</span>
+      </a>
+      <!-- E1.4 vintage chip: the release on screen, pinned or this session, its bundle date and a source dot; opens data health. -->
+      <app-vintage-chip />
     </div>
-    <!-- D2: ATT&CK is pinned to the bundled release; a newer one is only ever offered. -->
-    <div class="update-check">
-      <button class="icon-btn refresh-btn update-check-btn"
-              (click)="checkForUpdate()"
-              [disabled]="loading || update.status === 'checking'"
-              [title]="'Check MITRE for an ATT&CK release newer than the pinned ' + (pinnedVersion || 'bundle')"
-              aria-label="Check for ATT&CK update">
-        <app-icon name="refresh-cw" [size]="15" aria-hidden="true" />
-      </button>
-      <div class="update-offer" [class.open]="update.status !== 'idle'" role="status" aria-live="polite" data-testid="attack-update"
-           [attr.data-status]="update.status">
-        @switch (update.status) {
-          @case ('checking') {
-            <span class="update-text">Checking MITRE for an ATT&amp;CK release newer than {{ update.pinnedVersion }} (pinned)…</span>
-          }
-          @case ('up-to-date') {
-            <span class="update-text">No newer release: MITRE publishes ATT&amp;CK {{ update.liveVersion }}; this view stays on {{ update.pinnedVersion }} (pinned).</span>
-            <div class="update-actions">
-              <button class="update-btn" (click)="dismissUpdate()">Close</button>
-            </div>
-          }
-          @case ('available') {
-            <span class="update-text">ATT&amp;CK {{ update.liveVersion }} is available. This view is pinned to {{ update.pinnedVersion }}; switching applies to this session only.</span>
-            <div class="update-actions">
-              <button class="update-btn primary" (click)="applyUpdate()">Use {{ update.liveVersion }} for this session</button>
-              <button class="update-btn" (click)="dismissUpdate()">Keep {{ update.pinnedVersion }}</button>
-            </div>
-          }
-          @case ('failed') {
-            <span class="update-text">Could not check for an ATT&amp;CK update: {{ update.error }}. This view stays on {{ update.pinnedVersion }} (pinned).</span>
-            <div class="update-actions">
-              <button class="update-btn" (click)="checkForUpdate()">Try again</button>
-              <button class="update-btn" (click)="dismissUpdate()">Close</button>
-            </div>
-          }
-          @case ('applied') {
-            <span class="update-text">Using ATT&amp;CK {{ update.liveVersion }} for this session only. The pinned release is {{ update.pinnedVersion }}; a reload returns to it.</span>
-            <div class="update-actions">
-              <button class="update-btn" (click)="revertToPinned()">Back to {{ update.pinnedVersion }}</button>
-              <button class="update-btn" (click)="dismissUpdate()">Close</button>
-            </div>
-          }
-        }
+
+    <div class="bar-divider"></div>
+
+    <!-- Domain + data source controls -->
+    <div class="bar-group">
+      <span class="group-label">Domain</span>
+      <div class="domain-selector">
+        <button class="domain-btn"
+                [class.active]="attackDomain === 'enterprise'"
+                (click)="attackDomain = 'enterprise'; onDomainChange()"
+                title="Enterprise ATT&CK">
+          <app-icon name="building" [size]="15" aria-hidden="true" />
+        </button>
+        <button class="domain-btn"
+                [class.active]="attackDomain === 'ics'"
+                (click)="attackDomain = 'ics'; onDomainChange()"
+                title="ICS ATT&CK">
+          <app-icon name="factory" [size]="15" aria-hidden="true" />
+        </button>
+        <button class="domain-btn"
+                [class.active]="attackDomain === 'mobile'"
+                (click)="attackDomain = 'mobile'; onDomainChange()"
+                title="Mobile ATT&CK">
+          <app-icon name="smartphone" [size]="15" aria-hidden="true" />
+        </button>
+        <button class="domain-btn"
+                [class.active]="attackDomain === 'f3'"
+                (click)="attackDomain = 'f3'; onDomainChange()"
+                title="F3 Fraud Framework (CTID)">
+          <app-icon name="scale" [size]="15" aria-hidden="true" />
+        </button>
       </div>
+      <!-- D2: ATT&CK is pinned to the bundled release; a newer one is only ever offered. -->
+      <div class="update-check">
+        <button class="icon-btn refresh-btn update-check-btn"
+                (click)="checkForUpdate()"
+                [disabled]="loading || update.status === 'checking'"
+                [title]="'Check MITRE for an ATT&CK release newer than the pinned ' + (pinnedVersion || 'bundle')"
+                aria-label="Check for ATT&CK update">
+          <app-icon name="refresh-cw" [size]="15" aria-hidden="true" />
+        </button>
+        <div class="update-offer" [class.open]="update.status !== 'idle'" role="status" aria-live="polite" data-testid="attack-update"
+             [attr.data-status]="update.status">
+          @switch (update.status) {
+            @case ('checking') {
+              <span class="update-text">Checking MITRE for an ATT&amp;CK release newer than {{ update.pinnedVersion }} (pinned)…</span>
+            }
+            @case ('up-to-date') {
+              <span class="update-text">No newer release: MITRE publishes ATT&amp;CK {{ update.liveVersion }}; this view stays on {{ update.pinnedVersion }} (pinned).</span>
+              <div class="update-actions">
+                <button class="update-btn" (click)="dismissUpdate()">Close</button>
+              </div>
+            }
+            @case ('available') {
+              <span class="update-text">ATT&amp;CK {{ update.liveVersion }} is available. This view is pinned to {{ update.pinnedVersion }}; switching applies to this session only.</span>
+              <div class="update-actions">
+                <button class="update-btn primary" (click)="applyUpdate()">Use {{ update.liveVersion }} for this session</button>
+                <button class="update-btn" (click)="dismissUpdate()">Keep {{ update.pinnedVersion }}</button>
+              </div>
+            }
+            @case ('failed') {
+              <span class="update-text">Could not check for an ATT&amp;CK update: {{ update.error }}. This view stays on {{ update.pinnedVersion }} (pinned).</span>
+              <div class="update-actions">
+                <button class="update-btn" (click)="checkForUpdate()">Try again</button>
+                <button class="update-btn" (click)="dismissUpdate()">Close</button>
+              </div>
+            }
+            @case ('applied') {
+              <span class="update-text">Using ATT&amp;CK {{ update.liveVersion }} for this session only. The pinned release is {{ update.pinnedVersion }}; a reload returns to it.</span>
+              <div class="update-actions">
+                <button class="update-btn" (click)="revertToPinned()">Back to {{ update.pinnedVersion }}</button>
+                <button class="update-btn" (click)="dismissUpdate()">Close</button>
+              </div>
+            }
+          }
+        </div>
+      </div>
+      @if (loading) {
+        <div class="spinner"></div>
+      }
     </div>
-    @if (loading) {
-      <div class="spinner"></div>
-    }
+
   </div>
 
-  <div class="bar-divider"></div>
-
-  <!-- Global search: opens the command palette -->
-  <div class="search-group">
-    <button class="palette-trigger" (click)="openPalette()">
-      <app-icon class="search-icon" name="search" [size]="14" aria-hidden="true" />
-      <span class="palette-placeholder">Search or jump to…</span>
-      <kbd class="palette-kbd">Ctrl K</kbd>
-    </button>
-  </div>
-
-  <div class="bar-divider"></div>
-
-  <!-- Global actions -->
-  <div class="bar-group end-group">
+  <!-- Right zone: never scrolls. Global actions, then search, then the theme
+       control last (far right at every width). -->
+  <div class="bar-end">
     <button class="icon-btn share-btn" (click)="copyShareLink.emit()" title="Copy shareable link to clipboard" aria-label="Share — copy link to clipboard">
-      <app-icon name="share-2" [size]="14" aria-hidden="true" /> Share
+      <app-icon name="share-2" [size]="14" aria-hidden="true" /> <span class="btn-text">Share</span>
     </button>
 
     <!-- Save View button + dialog -->
@@ -163,6 +159,18 @@
         <app-icon name="target" [size]="15" aria-hidden="true" />
       </button>
     }
+
+    <div class="bar-divider end-divider"></div>
+
+    <!-- Global search: opens the command palette. Drawn before the theme
+         control; collapses to its icon when the bar is narrow. -->
+    <div class="search-group">
+      <button class="palette-trigger" (click)="openPalette()" aria-label="Search or jump to…" title="Search or jump to… (Ctrl K)">
+        <app-icon class="search-icon" name="search" [size]="14" aria-hidden="true" />
+        <span class="palette-placeholder">Search or jump to…</span>
+        <kbd class="palette-kbd">Ctrl K</kbd>
+      </button>
+    </div>
 
     <button class="icon-btn theme-btn" (click)="toggleTheme()"
             [title]="themeToggleLabel"

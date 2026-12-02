@@ -50,6 +50,7 @@
                 @for (p of appPalettes; track p.id) {
                   <button class="theme-swatch"
                           [class.selected]="appPalette === p.id"
+                          [attr.aria-pressed]="appPalette === p.id"
                           (click)="setAppPalette(p.id)"
                           [title]="p.label + ' theme'">
                     <div class="swatch-colors">

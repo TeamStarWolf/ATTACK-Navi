@@ -107,7 +107,8 @@ const LAST_REFRESHED_KEY = 'data-health-last-refreshed';
     :host-context(body.light-mode) .dot-empty { background: #64748b; }
     :host-context(body.light-mode) .dot-on-demand { background: transparent; box-shadow: inset 0 0 0 1px #64748b; }
     :host-context(body.light-mode) .last-refreshed { color: #475569; }
-    :host-context(body.light-mode) .refresh-btn { color: #64748b; }
+    /* slate-600, not slate-500: #64748b was 4.32:1 on the brand-light ribbon (#f4f3fa). */
+    :host-context(body.light-mode) .refresh-btn { color: #475569; }
     :host-context(body.light-mode) .refresh-btn:hover { color: #1e293b; }
   `],
 })

@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 import {
   scanCss,
   scanRoot,
+  scanStrictFile,
+  evaluate,
+  STRICT_FILES,
   BASELINE_FONT_SIZE_LITERALS,
   BASELINE_COLOUR_LITERALS,
 } from './check-style-tokens.mjs';
@@ -60,4 +63,44 @@ test('the live stylesheets sit at or below the recorded baseline (no drift)', ()
     colours <= BASELINE_COLOUR_LITERALS,
     `raw colour literals ${colours} exceed baseline ${BASELINE_COLOUR_LITERALS}`,
   );
+});
+
+// ── Strict mode: the bar + nav-rail chrome carry zero raw literals. ──
+test('every strict file (bar + nav-rail) currently scans to zero raw literals', () => {
+  for (const rel of STRICT_FILES) {
+    const { fontSizes, colours } = scanStrictFile(ROOT, rel);
+    assert.equal(fontSizes, 0, `${rel} has ${fontSizes} raw font-size literal(s)`);
+    assert.equal(colours, 0, `${rel} has ${colours} raw colour literal(s)`);
+  }
+});
+
+test('a clean repo passes both modes (no errors)', () => {
+  const total = { fontSizes: BASELINE_FONT_SIZE_LITERALS, colours: BASELINE_COLOUR_LITERALS };
+  const strict = STRICT_FILES.map((rel) => ({ rel, fontSizes: 0, colours: 0 }));
+  assert.deepEqual(evaluate(total, strict), []);
+});
+
+// The planted fault, proven FAILING IN EACH MODE.
+test('[planted fault — ratchet mode] one extra whole-repo literal fails', () => {
+  const strict = STRICT_FILES.map((rel) => ({ rel, fontSizes: 0, colours: 0 }));
+  const fontFault = evaluate({ fontSizes: BASELINE_FONT_SIZE_LITERALS + 1, colours: BASELINE_COLOUR_LITERALS }, strict);
+  assert.equal(fontFault.length, 1);
+  assert.match(fontFault[0], /font-size literals rose/);
+  const colourFault = evaluate({ fontSizes: BASELINE_FONT_SIZE_LITERALS, colours: BASELINE_COLOUR_LITERALS + 1 }, strict);
+  assert.equal(colourFault.length, 1);
+  assert.match(colourFault[0], /colour literals rose/);
+});
+
+test('[planted fault — strict mode] one raw literal in a strict file fails even at baseline', () => {
+  const total = { fontSizes: BASELINE_FONT_SIZE_LITERALS, colours: BASELINE_COLOUR_LITERALS };
+  // A planted `font-size: 13px; color:#abc123;` in the toolbar sheet.
+  const planted = scanCss('.x { font-size: 13px; color:#abc123; }');
+  const strict = [
+    { rel: STRICT_FILES[0], fontSizes: planted.fontSizes, colours: planted.colours },
+    { rel: STRICT_FILES[1], fontSizes: 0, colours: 0 },
+  ];
+  const errors = evaluate(total, strict);
+  assert.equal(errors.length, 2);
+  assert.ok(errors.some((e) => /raw font-size literal/.test(e) && e.includes(STRICT_FILES[0])));
+  assert.ok(errors.some((e) => /raw colour literal/.test(e) && e.includes(STRICT_FILES[0])));
 });

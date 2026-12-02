@@ -11,6 +11,15 @@
   background: var(--bg-elevated);
   border-right: 1px solid var(--border-subtle);
   overflow: hidden;
+
+  /* Allow-list (R1): the notification/count badges and the mobile bottom-bar
+     labels are dense data markers where the 12px caption step cannot fit — a
+     count has to sit inside an 18px (or collapsed 14px) circle, and the mobile
+     bar fits 10 item labels across a phone. Named so the gate counts no raw
+     size, and the exceptions are explicit. */
+  --fs-nav-badge: 9.5px;           /* count inside an 18px badge circle */
+  --fs-nav-badge-collapsed: 8px;   /* count inside a 14px collapsed badge */
+  --fs-rail-mobile: 9.5px;         /* bottom-bar item label, 10 across a phone */
 }
 
 .nav-rail-inner {
@@ -66,7 +75,7 @@
 }
 
 .rail-section-label {
-  font-size: 11px;
+  font-size: var(--t-12);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -197,7 +206,7 @@
   border-radius: 6px;
   background: transparent;
   color: var(--text-faint);
-  font-size: 11.5px;
+  font-size: var(--t-12);
   font-weight: 500;
   cursor: pointer;
   transition: background 0.12s, color 0.12s;
@@ -213,8 +222,8 @@
   height: 18px;
   border-radius: 9px;
   background: var(--danger);
-  color: #fff;
-  font-size: 9.5px;
+  color: var(--text-on-accent);
+  font-size: var(--fs-nav-badge);
   font-weight: 700;
   line-height: 18px;
   text-align: center;
@@ -277,7 +286,9 @@
     margin: 2px 10px 6px;
     padding: 0;
     overflow: hidden;
-    font-size: 0;
+    /* Collapsed rail: the label becomes a 1px separator. The text is hidden by
+       colour (not font-size:0) so the sheet keeps zero raw sizes. */
+    color: transparent;
     background: var(--border-subtle);
   }
 
@@ -303,7 +314,7 @@
     min-width: 14px;
     height: 14px;
     padding: 0 3px;
-    font-size: 8px;
+    font-size: var(--fs-nav-badge-collapsed);
     line-height: 14px;
   }
 
@@ -376,7 +387,7 @@
     gap: 3px;
     min-width: 62px;
     padding: 6px 4px;
-    font-size: 9.5px;
+    font-size: var(--fs-rail-mobile);
     border-radius: 8px;
   }
 
