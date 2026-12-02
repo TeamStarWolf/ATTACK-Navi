@@ -37,14 +37,17 @@
      (matrix cells, badges, chips) keep smaller sizes via named allow-list
      vars. Navi's own --text-* scale above is reconciled onto this one
      incrementally (the remaining raw font-size count is in the PR). */
-  --t-12: 0.75rem;    /* 12px */
-  --t-13: 0.8125rem;  /* 13px */
-  --t-14: 0.875rem;   /* 14px */
-  --t-16: 1rem;       /* 16px */
-  --t-18: 1.125rem;   /* 18px */
-  --t-22: 1.375rem;   /* 22px */
-  --t-28: 1.75rem;    /* 28px */
-  --t-36: 2.25rem;    /* 36px */
+  /* Defined in PX, not rem: this app sets html/body to font-size:13px, so a
+     rem step would render smaller than its name (--t-14 as 0.875rem = 11.375px).
+     Px keeps each step at its named pixel size regardless of the 13px root. */
+  --t-12: 12px;
+  --t-13: 13px;
+  --t-14: 14px;
+  --t-16: 16px;
+  --t-18: 18px;
+  --t-22: 22px;
+  --t-28: 28px;
+  --t-36: 36px;
 
   /* ── Radius scale ──────────────────────────────────────────────── */
   --radius-sm: 4px;

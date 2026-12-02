@@ -18,9 +18,6 @@ export type Theme = 'teamstarwolf' | 'teamstarwolf-light' | 'dark' | 'light';
 export type Scheme = 'light' | 'dark';
 export type Palette = 'teamstarwolf' | 'navi';
 
-/** Every theme, for iterating the body classes. */
-export const ALL_THEMES: readonly Theme[] = ['dark', 'light', 'teamstarwolf', 'teamstarwolf-light'];
-
 /** The palette shown to a first-time visitor (brand), scheme set by the OS. */
 export const DEFAULT_PALETTE: Palette = 'teamstarwolf';
 
@@ -49,13 +46,22 @@ export const THEME_STORAGE_KEY = 'mitre-nav-theme';
  */
 export const THEME_EXPLICIT_KEY = 'mitre-nav-theme-explicit';
 
-/** The body class each theme carries. Navi's classic 'dark' is the bare :root default (no class). */
-const THEME_CLASS: Record<Theme, string | null> = {
-  dark: null,
-  light: 'light-mode',
-  teamstarwolf: 'teamstarwolf-mode',
-  'teamstarwolf-light': 'teamstarwolf-light-mode',
+/**
+ * The body class(es) each theme carries. Navi's classic 'dark' is the bare
+ * :root default (none). TeamStarWolf Light carries BOTH 'light-mode' — so every
+ * component's `:host-context(body.light-mode)` light override fires on the
+ * light surface — AND 'teamstarwolf-light-mode', which re-points the palette to
+ * the brand values on top (its block wins by source order).
+ */
+const THEME_CLASS: Record<Theme, readonly string[]> = {
+  dark: [],
+  light: ['light-mode'],
+  teamstarwolf: ['teamstarwolf-mode'],
+  'teamstarwolf-light': ['light-mode', 'teamstarwolf-light-mode'],
 };
+
+/** Every theme class, cleared before the active theme's set is applied. */
+const ALL_THEME_CLASSES = ['light-mode', 'teamstarwolf-mode', 'teamstarwolf-light-mode'] as const;
 
 /** The browser-chrome colour (<meta name="theme-color">) each theme's page bg. */
 const THEME_META_COLOR: Record<Theme, string> = {
@@ -213,10 +219,8 @@ export class ThemeService {
   private apply(theme: Theme): void {
     this.themeSubject.next(theme);
     const body = document.body;
-    for (const t of ALL_THEMES) {
-      const cls = THEME_CLASS[t];
-      if (cls) body.classList.toggle(cls, t === theme);
-    }
+    for (const cls of ALL_THEME_CLASSES) body.classList.remove(cls);
+    for (const cls of THEME_CLASS[theme]) body.classList.add(cls);
     // Keep the mobile browser-chrome colour in step with the theme's page bg.
     try {
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_META_COLOR[theme]);

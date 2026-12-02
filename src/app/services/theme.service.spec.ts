@@ -97,8 +97,10 @@ describe('ThemeService (unification: brand default, two-axis palette × scheme)'
       start(false);
       expect(service.theme).toBe('teamstarwolf-light');
       expect(service.isLight).toBeTrue();
+      // Brand light carries BOTH classes: light-mode (so components'
+      // :host-context(body.light-mode) overrides fire) + the brand skin.
       expect(classes().contains('teamstarwolf-light-mode')).toBeTrue();
-      expect(classes().contains('light-mode')).toBeFalse();
+      expect(classes().contains('light-mode')).toBeTrue();
       expect(service.followsOs).toBeTrue();
     });
 
@@ -230,19 +232,22 @@ describe('ThemeService (unification: brand default, two-axis palette × scheme)'
   });
 
   describe('body classes', () => {
-    it('carries exactly one theme class (or none for classic dark) and clears the rest', () => {
+    it('carries the active theme class set and clears the rest', () => {
       start(false);
       service.setTheme('light');
       expect(classes().contains('light-mode')).toBeTrue();
       expect(classes().contains('teamstarwolf-mode')).toBeFalse();
       expect(classes().contains('teamstarwolf-light-mode')).toBeFalse();
 
+      // Brand light = light-mode + teamstarwolf-light-mode (both present).
       service.setTheme('teamstarwolf-light');
-      expect(classes().contains('light-mode')).toBeFalse();
+      expect(classes().contains('light-mode')).toBeTrue();
       expect(classes().contains('teamstarwolf-light-mode')).toBeTrue();
+      expect(classes().contains('teamstarwolf-mode')).toBeFalse();
 
       service.setTheme('teamstarwolf');
       expect(classes().contains('teamstarwolf-light-mode')).toBeFalse();
+      expect(classes().contains('light-mode')).toBeFalse();
       expect(classes().contains('teamstarwolf-mode')).toBeTrue();
 
       service.setTheme('dark');

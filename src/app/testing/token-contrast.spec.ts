@@ -48,9 +48,11 @@ describe('theme token contrast (plan E1.5)', () => {
     document.body.classList.remove('light-mode', 'teamstarwolf-mode', 'teamstarwolf-light-mode');
   });
 
-  /** Puts the body into the named theme (classic dark is the bare :root default). */
+  /** Puts the body into the named theme (classic dark is the bare :root
+   * default). TeamStarWolf Light carries light-mode AND teamstarwolf-light-mode,
+   * exactly as ThemeService applies them. */
   function applyTheme(theme: 'dark' | 'light' | 'teamstarwolf' | 'teamstarwolf-light'): void {
-    document.body.classList.toggle('light-mode', theme === 'light');
+    document.body.classList.toggle('light-mode', theme === 'light' || theme === 'teamstarwolf-light');
     document.body.classList.toggle('teamstarwolf-mode', theme === 'teamstarwolf');
     document.body.classList.toggle('teamstarwolf-light-mode', theme === 'teamstarwolf-light');
   }

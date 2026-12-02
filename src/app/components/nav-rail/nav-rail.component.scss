@@ -115,7 +115,7 @@
   border: 1px solid transparent;
   cursor: pointer;
   color: var(--text-secondary);
-  font-size: var(--t-13); /* R1: nav-rail links → --t-13 (13px) / 500 */
+  font-size: var(--t-14); /* R1: nav-rail links → --t-14 (14px); today's 13.5px must not shrink */
   font-weight: 500;
   text-decoration: none;
   transition: background 0.12s, color 0.12s;
