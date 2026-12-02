@@ -203,9 +203,11 @@ The key is kept in sessionStorage (under `mitre-nav-settings-v1-key`), not local
 
 ## 4. Theme Settings
 
-### Dark and Light Mode
+### Themes
 
-ATT&CK-Navi follows the operating system's light or dark setting (`prefers-color-scheme`) until you pick a theme, and keeps following it if the OS setting changes. The theme button in the toolbar (or "Toggle theme" in the command palette) is an explicit choice: it is stored in localStorage under `mitre-nav-theme` (`light` or `dark`) with the marker `mitre-nav-theme-explicit`, and it always wins over the OS. Following the OS writes nothing to storage. A `light` value stored by an older version without the marker was the old automatic default, so the OS decides instead; a stored `dark` is kept as a choice.
+ATT&CK-Navi has three themes: **Dark**, **Light** and **TeamStarWolf** (a dark-family brand theme that matches the other TeamStarWolf sites). Dark and light follow the operating system's `prefers-color-scheme` setting until you pick a theme, and keep following it if the OS setting changes; the TeamStarWolf theme is brand-specific, so it is only ever reached by an explicit pick and is never selected by the OS.
+
+The theme button in the toolbar cycles **Dark → Light → TeamStarWolf** (its icon shows the current theme; its tooltip and accessible name give the current theme and the next one). "Cycle theme (Light / Dark / TeamStarWolf)" in the command palette does the same. A pick is an explicit choice: it is stored in localStorage under `mitre-nav-theme` (`light`, `dark` or `teamstarwolf`) with the marker `mitre-nav-theme-explicit`, and always wins over the OS. Following the OS writes nothing to storage. A `light` or `teamstarwolf` value is honoured only with the marker — a `light` stored by an older version without it was the old automatic default, so the OS decides instead; a stored `dark` is kept as a choice.
 
 ### Heatmap Color Themes
 
