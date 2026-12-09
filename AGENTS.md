@@ -30,7 +30,7 @@ ATT&CK-Navi is a **browser-based MITRE ATT&CK analyst workbench** — an Angular
 - State services are `@Injectable({ providedIn: 'root' })` exposing `BehaviorSubject`-backed `xxx$` observables; consumers `combineLatest` and unsubscribe in `ngOnDestroy`.
 - Templates use the new control flow: `@if` / `@for` / `@switch` (not `*ngIf`/`*ngFor`).
 - **Icons:** every `<app-icon name="…">`, nav item, and route `data.icon` must be a key in `src/app/shared/icons/icon-registry.ts` (`ICONS`). Add the Lucide inner-SVG there first; only whitelisted SVG tags are allowed (a spec enforces this).
-- **ATT&CK version skew:** the app renders **live** ATT&CK (currently v19.2) but many mapping datasets are pinned older (e.g. CTID at v16.1). `data.service.ts` parses `revoked-by` into `Domain.supersededBy` (retired id → current id). When you consume an older mapping dataset, translate ids through `supersededBy` — do not drop or mislabel retired ids.
+- **ATT&CK version skew:** the app renders **live** ATT&CK (currently v20.1) but many mapping datasets are pinned older (e.g. CTID at v16.1). `data.service.ts` parses `revoked-by` into `Domain.supersededBy` (retired id → current id). When you consume an older mapping dataset, translate ids through `supersededBy` — do not drop or mislabel retired ids.
 
 ## Build, run, verify
 

@@ -76,14 +76,14 @@ describe('bundled data snapshots', () => {
     }
   });
 
-  it('enterprise 19.2 ships the stealth / defense-impairment split instead of defense-evasion', () => {
+  it('enterprise 20.1 ships the stealth / defense-impairment split instead of defense-evasion', () => {
     const shortnames = domainOf('enterprise-attack.json').tactics.map(tactic => tactic.shortname);
     expect(shortnames).toContain('stealth');
     expect(shortnames).toContain('defense-impairment');
     expect(shortnames).not.toContain('defense-evasion');
   });
 
-  it('ics 19.2 ships the Unauthorized Message family and retires T0855 through revoked-by', () => {
+  it('ics 20.1 ships the Unauthorized Message family and retires T0855 through revoked-by', () => {
     const domain = domainOf('ics-attack.json');
     const ids = new Set(domain.techniques.map(technique => technique.attackId));
     for (const id of ['T1691', 'T1692', 'T1692.001', 'T1693', 'T1694', 'T1695', 'T0843.001', 'T0846.001', 'T0873.001']) {

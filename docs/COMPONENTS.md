@@ -108,7 +108,7 @@ These components form the application frame and are always visible.
 |----------|-------|
 | **Selector** | `app-vintage-chip` (inside `app-toolbar`) |
 | **File** | `src/app/components/vintage-chip/vintage-chip.component.ts` |
-| **Purpose** | The toolbar vintage chip (plan 6.4, epic E1.4). Renders `DataService.freshness$`: the framework and release on screen (`ATT&CK v19.2`), whether it is the pinned bundle or a release chosen for this session only, the bundle's own date (the `x-mitre-collection` `modified` date, or 'undated' when the bundle states none), and one aggregate source dot (ok / stale / failed / n/a from the SourceRegistry). Its accessible name says all of this in words. A click opens the data-health view (`#/status`). The wording comes from `src/app/models/briefing.ts`. |
+| **Purpose** | The toolbar vintage chip (plan 6.4, epic E1.4). Renders `DataService.freshness$`: the framework and release on screen (`ATT&CK v20.1`), whether it is the pinned bundle or a release chosen for this session only, the bundle's own date (the `x-mitre-collection` `modified` date, or 'undated' when the bundle states none), and one aggregate source dot (ok / stale / failed / n/a from the SourceRegistry). Its accessible name says all of this in words. A click opens the data-health view (`#/status`). The wording comes from `src/app/models/briefing.ts`. |
 | **Key I/O** | Reads `DataService.domain$` / `freshness$` / `currentDomain$` / `pinnedVersion()` and `SourceRegistryService.records$` |
 
 ---

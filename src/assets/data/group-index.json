@@ -1,6 +1,6 @@
 {
   "generatedBy": "node scripts/build-group-index.mjs",
-  "versions": {"enterprise":"19.2","ics":"19.2","mobile":"19.2"},
+  "versions": {"enterprise":"20.1","ics":"20.1","mobile":"20.1"},
   "groups": [
     {"attackId":"G0001","stixId":"intrusion-set--a0cb9370-e39b-44d5-9f50-ef78e412b973","name":"Axiom","aliases":["Group 72"],"revoked":false,"deprecated":false,"domains":["enterprise"]},
     {"attackId":"G0002","stixId":"intrusion-set--2e5d3a83-fe00-41a5-9b60-237efc84832f","name":"Moafee","aliases":[],"revoked":false,"deprecated":false,"domains":["enterprise"]},
@@ -196,6 +196,8 @@
     {"attackId":"G1054","stixId":"intrusion-set--8cf6e33b-b6ef-4a1f-a77c-0ecdde93161f","name":"MirrorFace","aliases":["Earth Kasha"],"revoked":false,"deprecated":false,"domains":["enterprise"]},
     {"attackId":"G1055","stixId":"intrusion-set--ebd7ce77-c9ba-4fba-bb28-58296ac66559","name":"VOID MANTICORE","aliases":["BANISHED KITTEN","COBALT MYSTIQUE","Handala Hack","Homeland Justice","Karma","Karmabelow80","Red Sandstorm"],"revoked":false,"deprecated":false,"domains":["enterprise"]},
     {"attackId":"G1056","stixId":"intrusion-set--20f26558-e05d-46cf-8847-c2b5a83ee779","name":"TeamPCP","aliases":["DeadCatx3","PCPCat","SHADOW-WATER-058","ShellForce","UNC6780"],"revoked":false,"deprecated":false,"domains":["enterprise"]},
-    {"attackId":"G1057","stixId":"intrusion-set--5e30362d-935b-4b1c-8bf2-96c7b7b7e299","name":"ShinyHunters","aliases":["Bling Libra","UNC6240"],"revoked":false,"deprecated":false,"domains":["enterprise"]}
+    {"attackId":"G1057","stixId":"intrusion-set--5e30362d-935b-4b1c-8bf2-96c7b7b7e299","name":"ShinyHunters","aliases":["Bling Libra","UNC6240"],"revoked":false,"deprecated":false,"domains":["enterprise"]},
+    {"attackId":"G1058","stixId":"intrusion-set--973abd91-322f-4756-94b6-67381c4089b3","name":"The Gentlemen","aliases":["GOLD SHERWOOD","Storm-2697"],"revoked":false,"deprecated":false,"domains":["enterprise"]},
+    {"attackId":"G1059","stixId":"intrusion-set--318cf2c8-160b-4de7-be51-ecc3ded2705f","name":"NIMBUS MANTICORE","aliases":["COBALT SMOKEY","TA455","UNC1549"],"revoked":false,"deprecated":false,"domains":["enterprise"]}
   ]
 }

@@ -10,7 +10,7 @@ the Status workspace shows the data versions it carries.
 
 Hosted build: https://teamstarwolf.github.io/ATTACK-Navi/
 
-The matrix loads with bundled Enterprise ATT&CK 19.2. There is no login and no telemetry.
+The matrix loads with bundled Enterprise ATT&CK 20.1. There is no login and no telemetry.
 The data you create (assessment answers, imported assets, annotations and saved views)
 stays in your browser's local storage. Some features do reach the network: the app fetches
 reference datasets from their upstream hosts (listed in Data, limits and credits), a CVE

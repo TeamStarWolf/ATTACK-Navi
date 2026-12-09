@@ -134,7 +134,7 @@ describe('threat-profile model', () => {
     expect([...resolveProfile({ kind: 'campaigns', ids: ['camp1'] }, d).groupIds].sort()).toEqual(['ga', 'gb']);
   });
 
-  // The Top-20 and all-groups parent counts over the real bundled Enterprise 19.2,
+  // The Top-20 and all-groups parent counts over the real bundled Enterprise 20.1,
   // through parseBundle (the same code path the app runs; bundled-data.spec pattern).
   describe('cross-domain groups (RP-F decision 6)', () => {
     it('splitStoredGroups: present in the domain order, absent in the stored order without duplicates', () => {
@@ -360,7 +360,7 @@ describe('threat-profile model', () => {
     });
   });
 
-  describe('bundled Enterprise 19.2 prevalence counts', () => {
+  describe('bundled Enterprise 20.1 prevalence counts', () => {
     let domain: Domain;
     beforeAll(async () => {
       const bundle = await (await fetch('assets/data/enterprise-attack.json')).json();
@@ -370,13 +370,13 @@ describe('threat-profile model', () => {
       TestBed.resetTestingModule();   // release the injected DataService so it does not leak into the next spec file (attack-id-currency.spec.ts:37)
     }, 120_000);
 
-    it('Top 20 groups by prevalence cover 167 parent techniques', () => {
-      expect(resolveProfile({ kind: 'top-groups', n: 20 }, domain).parentTechniqueIds.size).toBe(167);
+    it('Top 20 groups by prevalence cover 170 parent techniques', () => {
+      expect(resolveProfile({ kind: 'top-groups', n: 20 }, domain).parentTechniqueIds.size).toBe(170);
     });
 
-    it('all 176 groups cover 203 parent techniques', () => {
-      expect(domain.groups.length).toBe(176);   // pins the denominator
-      expect(resolveProfile({ kind: 'groups', ids: domain.groups.map((g) => g.id) }, domain).parentTechniqueIds.size).toBe(203);
+    it('all 178 groups cover 204 parent techniques', () => {
+      expect(domain.groups.length).toBe(178);   // pins the denominator
+      expect(resolveProfile({ kind: 'groups', ids: domain.groups.map((g) => g.id) }, domain).parentTechniqueIds.size).toBe(204);
     });
   });
 });

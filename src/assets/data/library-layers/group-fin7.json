@@ -6,7 +6,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "ATT&CK-documented techniques attributed to FIN7 (G0046; aliases: GOLD NIAGARA, ITG14, Carbon Spider, ELBRUS, Sangria Tempest). Sourced directly from MITRE's intrusion-set to technique 'uses' relationships in the bundled ATT&CK v19.2 data - this is MITRE's own attribution, not a curated TeamStarWolf mapping. Every row is documented group use (score 100). Absence of a technique does not mean the group cannot use it; it means MITRE has not documented it.",
+  "description": "ATT&CK-documented techniques attributed to FIN7 (G0046; aliases: GOLD NIAGARA, ITG14, Carbon Spider, ELBRUS, Sangria Tempest). Sourced directly from MITRE's intrusion-set to technique 'uses' relationships in the bundled ATT&CK v20.1 data - this is MITRE's own attribution, not a curated TeamStarWolf mapping. Every row is documented group use (score 100). Absence of a technique does not mean the group cannot use it; it means MITRE has not documented it.",
   "sorting": 3,
   "layout": {
     "layout": "side",

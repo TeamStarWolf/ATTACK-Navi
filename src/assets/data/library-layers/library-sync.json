@@ -5,10 +5,10 @@
   "indexSha256": "7bf475af645e2247cc5f1c80db0d3f3c2a2fbef9e58d8da5df391ce0fcc2926f",
   "synced": "2026-11-14",
   "bundledVersions": {
-    "enterprise": "19.2",
-    "ics": "19.2",
-    "mobile": "19.2",
-    "f3": "1.2"
+    "enterprise": "20.1",
+    "ics": "20.1",
+    "mobile": "20.1",
+    "f3": "1.3"
   },
   "files": [
     {
@@ -273,14 +273,7 @@
       "source": "https://teamstarwolf.com/navigator/case-studies/ics-attacks-2024-2026-ics.json",
       "sha256": "5cea10dabe5c1a02689d72e13c2c9a194ae8c182a951dcd712ec5356d407657e",
       "domain": "ics-attack",
-      "techniques": 43,
-      "unknown": [
-        "T0869.001",
-        "T0869.002",
-        "T1701",
-        "T1701.001",
-        "T1701.003"
-      ]
+      "techniques": 43
     },
     {
       "file": "study-idscan-drivers-license-breach-2026.json",
@@ -464,12 +457,7 @@
       "source": "https://teamstarwolf.com/navigator/case-studies/sandworm-operations-ics.json",
       "sha256": "cf04ea4e20b93cc2b08fad0e44aefe0187bfe102fdde50cc6d582172fbfe7b7e",
       "domain": "ics-attack",
-      "techniques": 49,
-      "unknown": [
-        "T1701.001",
-        "T1701.002",
-        "T1701.004"
-      ]
+      "techniques": 49
     },
     {
       "file": "study-sharepoint-2026-exploitation.json",
@@ -525,10 +513,7 @@
       "source": "https://teamstarwolf.com/navigator/case-studies/stuxnet-s0603-ics.json",
       "sha256": "3879ed33fcc5653291f53bc5bcf31264fa20434b180f2b6fc885c5e1c1f18a8d",
       "domain": "ics-attack",
-      "techniques": 25,
-      "unknown": [
-        "T1701.002"
-      ]
+      "techniques": 25
     },
     {
       "file": "study-teampcp-trivy-supply-chain-2026.json",
@@ -832,12 +817,7 @@
       "source": "https://teamstarwolf.com/navigator/case-studies/chronicle-2016-ics.json",
       "sha256": "a925fcb02ba305528d598bb5bdca3d12abcf88225462e750f141605a828ba16d",
       "domain": "ics-attack",
-      "techniques": 22,
-      "unknown": [
-        "T1701.001",
-        "T1701.002",
-        "T1701.004"
-      ]
+      "techniques": 22
     },
     {
       "file": "study-chronicle-2017.json",
@@ -853,12 +833,7 @@
       "source": "https://teamstarwolf.com/navigator/case-studies/chronicle-2017-ics.json",
       "sha256": "c96019e1456298da16cb39140f7c573900b1127f67b55290abe490b934e8a07b",
       "domain": "ics-attack",
-      "techniques": 28,
-      "unknown": [
-        "T1701",
-        "T1701.001",
-        "T1701.005"
-      ]
+      "techniques": 28
     },
     {
       "file": "study-chronicle-2018.json",
@@ -930,11 +905,7 @@
       "source": "https://teamstarwolf.com/navigator/case-studies/chronicle-2022-ics.json",
       "sha256": "1eeea0fc5e7c5c3fb6631f991fb764d24f0edc73cb7569e925537bbc893f691a",
       "domain": "ics-attack",
-      "techniques": 17,
-      "unknown": [
-        "T1701.002",
-        "T1701.004"
-      ]
+      "techniques": 17
     },
     {
       "file": "study-chronicle-2023.json",
@@ -982,10 +953,7 @@
       "source": "https://teamstarwolf.com/navigator/library-layers/chronicle-2026.json",
       "sha256": "f99de4428e57f2c2ccd5b9396850d19da89a2d79e2ca5f3001cc809845c2e7ff",
       "domain": "enterprise-attack",
-      "techniques": 125,
-      "unknown": [
-        "T1697"
-      ]
+      "techniques": 125
     },
     {
       "file": "study-chronicle-2026-ics.json",
@@ -1041,10 +1009,7 @@
       "source": "https://teamstarwolf.com/navigator/library-layers/threat-actors-iran.json",
       "sha256": "e8415276a68c4ced73bbd31b1d392327e29fe97c52a8ebc4b531cb3111a67477",
       "domain": "enterprise-attack",
-      "techniques": 260,
-      "unknown": [
-        "T1697"
-      ]
+      "techniques": 260
     },
     {
       "file": "actor-threat-actors-iran-ics.json",
@@ -1052,11 +1017,7 @@
       "source": "https://teamstarwolf.com/navigator/case-studies/threat-actors-iran-ics.json",
       "sha256": "6143ea5eb4a8de2bac1dc3bd6fb1cd08138b629f93a6547a7c90751020c02052",
       "domain": "ics-attack",
-      "techniques": 24,
-      "unknown": [
-        "T1701.001",
-        "T1701.004"
-      ]
+      "techniques": 24
     },
     {
       "file": "actor-threat-actors-north-korea.json",
@@ -1265,18 +1226,7 @@
       "source": "https://teamstarwolf.com/navigator/computed/d3fend-blindspot.json",
       "sha256": "89d6bef450445d0fb947f4817444e3080de130771aabb3291caccf8ee29e7195",
       "domain": "enterprise-attack",
-      "techniques": 383,
-      "unknown": [
-        "T1608.007",
-        "T1685.007",
-        "T1696",
-        "T1696.001",
-        "T1696.002",
-        "T1697",
-        "T1698",
-        "T1699",
-        "T1700"
-      ]
+      "techniques": 383
     },
     {
       "file": "computed-detection-strategy-gap.json",
@@ -1284,12 +1234,7 @@
       "source": "https://teamstarwolf.com/navigator/computed/detection-strategy-gap.json",
       "sha256": "0737c2e1a5d5a4500ac24277775f418be3db0799b488d9b248cec0915a71180f",
       "domain": "enterprise-attack",
-      "techniques": 3,
-      "unknown": [
-        "T1685.007",
-        "T1698",
-        "T1699"
-      ]
+      "techniques": 3
     },
     {
       "file": "computed-coverage-completeness.json",
@@ -1297,18 +1242,7 @@
       "source": "https://teamstarwolf.com/navigator/computed/coverage-completeness.json",
       "sha256": "e9459e700605b60bffb33f19b9017ee4760e927dfab1af8f942b8f3a47029a18",
       "domain": "enterprise-attack",
-      "techniques": 706,
-      "unknown": [
-        "T1608.007",
-        "T1685.007",
-        "T1696",
-        "T1696.001",
-        "T1696.002",
-        "T1697",
-        "T1698",
-        "T1699",
-        "T1700"
-      ]
+      "techniques": 706
     },
     {
       "file": "computed-teamstarwolf-vendor-coverage.json",
@@ -1324,18 +1258,7 @@
       "source": "https://teamstarwolf.com/navigator/computed/platform-exposure.json",
       "sha256": "303c2cfe1731ff286b7345daed4325c6a4d7187ee15ea81dd52449d8ca1c8fd7",
       "domain": "enterprise-attack",
-      "techniques": 706,
-      "unknown": [
-        "T1608.007",
-        "T1685.007",
-        "T1696",
-        "T1696.001",
-        "T1696.002",
-        "T1697",
-        "T1698",
-        "T1699",
-        "T1700"
-      ]
+      "techniques": 706
     },
     {
       "file": "computed-ransomware-family.json",
@@ -1352,17 +1275,6 @@
       "sha256": "673584081af448020554b9dd54de313beb4706ade66be4a09102bc0469d89241",
       "domain": "enterprise-attack",
       "techniques": 240,
-      "unknown": [
-        "T1608.007",
-        "T1685.007",
-        "T1696",
-        "T1696.001",
-        "T1696.002",
-        "T1697",
-        "T1698",
-        "T1699",
-        "T1700"
-      ],
       "noTactic": 240
     },
     {
@@ -1372,9 +1284,6 @@
       "sha256": "1cfab85579c2cda414ad67826f2b3bf07cf8e0c3c0c1dbf90900895adfc11214",
       "domain": "enterprise-attack",
       "techniques": 515,
-      "unknown": [
-        "T1697"
-      ],
       "noTactic": 515
     },
     {
@@ -1384,11 +1293,6 @@
       "sha256": "c0301677e287256508228f4880d03f106c4fa681e0f53d6c0420f529a6d0d3c8",
       "domain": "ics-attack",
       "techniques": 28,
-      "unknown": [
-        "T1701.001",
-        "T1701.002",
-        "T1701.004"
-      ],
       "noTactic": 28
     },
     {
@@ -1398,12 +1302,6 @@
       "sha256": "26f01b1ec23cc983fe6623d8801f16231011134affe1c7102f2847960bc3188a",
       "domain": "mobile-attack",
       "techniques": 24,
-      "retired": [
-        {
-          "id": "T1476",
-          "successor": null
-        }
-      ],
       "noTactic": 24
     },
     {
@@ -1443,7 +1341,12 @@
       "domain": "f3-financial",
       "techniques": 123,
       "unknown": [
-        "F1010"
+        "F1010",
+        "F1025",
+        "F1025.001",
+        "F1025.002",
+        "F1025.003",
+        "T1660"
       ]
     }
   ],

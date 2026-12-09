@@ -15,7 +15,7 @@
 //   - the Navigator foreign-comment import writes marks under layer:<name>,
 //     replace-by-source.
 //
-// On the bundled Enterprise 19.2 parsed by the real DataService (fetched once
+// On the bundled Enterprise 20.1 parsed by the real DataService (fetched once
 // from /assets), with the REAL PostureService and stores and POSTURE_TODAY
 // pinned. Every surface is read per technique where it has a per-technique
 // answer (the posture state, heat=status, heat=covered, the report badge,
@@ -24,7 +24,7 @@
 // the moved refs within each surface's scope (parents only, or with
 // sub-techniques on stats-bar).
 //
-// Precondition (§1.17): M1038 maps 79 techniques (22 parents) in the loaded
+// Precondition (§1.17): M1038 maps 82 techniques (24 parents) in the loaded
 // domain; every mitigation of T1059.001 is broader than the threshold 15.
 import { HttpClient, provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -264,7 +264,7 @@ describe('[AC] Technique confirmations go live: drawer Confirm, bulk set and Nav
     });
 
     it('walk step 3: with M1038 implemented, a bulk set on 3 selected techniques changes exactly those 3 everywhere and no mitigation status', () => {
-      const m1038 = mitigation('M1038', 79);
+      const m1038 = mitigation('M1038', 82);
       impl.setStatus(m1038.id, 'implemented');
       const m1038Parents = bundled.techniquesByMitigation.get(m1038.id)!.filter(isParent).map(t => t.attackId).sort();
       const outside = bundled.techniques.filter(t => isParent(t) && !m1038Parents.includes(t.attackId)).map(t => t.attackId).sort();
@@ -328,7 +328,7 @@ describe('[AC] Technique confirmations go live: drawer Confirm, bulk set and Nav
     const text = (el: Element | null) => (el?.textContent ?? '').trim();
 
     it('[AC] Confirm on a broad mitigation makes the technique covered on every surface; Unconfirm reverts it (walk steps 1-2)', () => {
-      const m1038 = mitigation('M1038', 79);
+      const m1038 = mitigation('M1038', 82);
       // Walk step 1: mark M1038 implemented from the T1059.001 drawer's own row.
       let host = open('T1059.001');
       const chips = [...row(host, 'M1038').querySelectorAll<HTMLButtonElement>('.impl-chip')];
@@ -345,11 +345,11 @@ describe('[AC] Technique confirmations go live: drawer Confirm, bulk set and Nav
       for (const other of ['M1045', 'M1026', 'M1049', 'M1042']) {
         expect(row(host, other).querySelector('[data-testid="mit-posture-row"]')).withContext(other).toBeNull();
       }
-      // heat=covered: 79 partial techniques, 22 parent cells.
+      // heat=covered: 82 partial techniques, 24 parent cells.
       const partial = bundled.techniques.filter(t => posture.stateFor(t).bucket === 'partial');
-      expect([partial.length, partial.filter(isParent).length]).toEqual([79, 22]);
+      expect([partial.length, partial.filter(isParent).length]).toEqual([82, 24]);
       const coveredLens = lens('covered');
-      expect(bundled.techniques.filter(t => JSON.parse(coveredLens(t)).score === 1).length).toBe(79);
+      expect(bundled.techniques.filter(t => JSON.parse(coveredLens(t)).score === 1).length).toBe(82);
 
       mountCounts();
       const before = snapshot();
@@ -374,7 +374,7 @@ describe('[AC] Technique confirmations go live: drawer Confirm, bulk set and Nav
       expect(JSON.parse(after['statusLens'].get('T1059.001')!).stop).toBe('implemented');
       expect(after['reportBadge'].get('T1059.001')).toBe('Covered (self-attested)');
       expect(after['actorProfile'].get('T1059.001')).toBe('yes');
-      expect(bundled.techniques.filter(t => posture.stateFor(t).bucket === 'partial').length).withContext('the other 78 stay partial').toBe(78);
+      expect(bundled.techniques.filter(t => posture.stateFor(t).bucket === 'partial').length).withContext('the other 81 stay partial').toBe(81);
       expectCountsMovedBy(['T1059.001'], countsBefore, before['posture']);
       expect([...impl.getStatusMap()]).withContext('Confirm writes no mitigation status').toEqual(statusesBefore);
 
@@ -403,7 +403,7 @@ describe('[AC] Technique confirmations go live: drawer Confirm, bulk set and Nav
     });
 
     it('a broad mitigation that is only planned renders no badge (only implemented marks are partial)', () => {
-      impl.setStatus(mitigation('M1038', 79).id, 'planned');
+      impl.setStatus(mitigation('M1038', 82).id, 'planned');
       const host = open('T1059.001');
       expect(host.querySelector('[data-testid="mit-posture-row"]')).toBeNull();
     });
@@ -431,7 +431,7 @@ describe('[AC] Technique confirmations go live: drawer Confirm, bulk set and Nav
     const t1059001Ref = () => 'attack/enterprise/T1059.001@' + bundled.attackVersion as TechniqueRefKey;
 
     it('an implemented layer mark makes the row read the covered state the report shows, with no Confirm', () => {
-      impl.setStatus(mitigation('M1038', 79).id, 'implemented');
+      impl.setStatus(mitigation('M1038', 82).id, 'implemented');
       expect(marks.replaceSource('layer:Vendor A', [{ ref: t1059001Ref(), status: 'implemented' }])).toBe(1);
       const other = otherSurfaces();
       expect(other.bucket).toBe('covered');
@@ -445,7 +445,7 @@ describe('[AC] Technique confirmations go live: drawer Confirm, bulk set and Nav
     });
 
     it('Unconfirm with a layer mark in place leaves the row on the covered state, not the partial text', () => {
-      impl.setStatus(mitigation('M1038', 79).id, 'implemented');
+      impl.setStatus(mitigation('M1038', 82).id, 'implemented');
       expect(m1038Row().confirm).toBeTrue();
       (row(open('T1059.001'), 'M1038').querySelector('[data-testid="mit-confirm"]') as HTMLButtonElement).click();
       drawer.detectChanges();
@@ -461,7 +461,7 @@ describe('[AC] Technique confirmations go live: drawer Confirm, bulk set and Nav
     });
 
     it('a confirmed technique with a fresh range run reads the proven badge the report shows, still with Unconfirm', () => {
-      impl.setStatus(mitigation('M1038', 79).id, 'implemented');
+      impl.setStatus(mitigation('M1038', 82).id, 'implemented');
       (row(open('T1059.001'), 'M1038').querySelector('[data-testid="mit-confirm"]') as HTMLButtonElement).click();
       drawer.detectChanges();
       const imported = TestBed.inject(ValidationService).importJson(JSON.stringify({ runs: [

@@ -3,7 +3,7 @@
 
 **Library layers** are curated MITRE ATT&CK Navigator overlays bundled with ATT&CK-Navi. Select one from the **Library Layers** picker in the matrix controls and the workbench colors each technique cell by that layer's score, letting you see a theme, a data-driven frequency, or a specific adversary's documented behavior projected onto the ATT&CK matrix. This build ships **201 layers**.
 
-Counts below are distinct technique IDs in each layer, not technique/tactic rows or machine counts. The inventory is checked against the [bundled manifest](../src/assets/data/library-layers/index.json); the bundled layers target the bundled Enterprise ATT&CK v19.2 snapshot. Every other Navigator layer the TeamStarWolf library publishes is synced in beside them (see [Synced from the library](#synced-from-the-library)).
+Counts below are distinct technique IDs in each layer, not technique/tactic rows or machine counts. The inventory is checked against the [bundled manifest](../src/assets/data/library-layers/index.json); the bundled layers target the bundled Enterprise ATT&CK v20.1 snapshot. Every other Navigator layer the TeamStarWolf library publishes is synced in beside them (see [Synced from the library](#synced-from-the-library)).
 
 ## How to use them
 
@@ -88,13 +88,13 @@ Coverage from the Lylat Labs themed training missions (a companion training-rang
 
 | Layer | Techniques | Notes |
 |---|---|---|
-| TeamStarWolf - Lylat Mission Coverage | 108 | Enterprise ATT&CK techniques across the 28 enterprise Lylat missions, scored by how many missions map each (normalized to the most-mapped technique). Planned/training coverage, not detection. Technique ids and tactic slugs are resolved against the bundled 19.2 snapshot (retired ids follow ATT&CK's revoked-by chain, e.g. T1070.001 -> T1685.005; pre-v19 `defense-evasion` rows become `stealth` / `defense-impairment`). |
+| TeamStarWolf - Lylat Mission Coverage | 108 | Enterprise ATT&CK techniques across the 28 enterprise Lylat missions, scored by how many missions map each (normalized to the most-mapped technique). Planned/training coverage, not detection. Technique ids and tactic slugs are resolved against the bundled 20.1 snapshot (retired ids follow ATT&CK's revoked-by chain, e.g. T1070.001 -> T1685.005; pre-v19 `defense-evasion` rows become `stealth` / `defense-impairment`). |
 
 **Per-mission + per-domain layers (vendored, one-click importable):** all 35 individual layers (31 per-mission + 4 per-domain coverage) are served from `src/assets/data/lylat-mission-layers/` (see its `index.json`). Load any one through the matrix controls' **Import Layer** action (or your instance's load-from-file/URL) — e.g. `assets/data/lylat-mission-layers/lylat-mission-katina-phish-01.json`. This keeps the curated picker uncluttered while making every mission's coverage available in the instance.
 
 **Keeping them current:** the mission layers are generated upstream from mission front-matter written against earlier ATT&CK releases. `node scripts/normalize-lylat-layers.mjs` resolves every vendored row against the bundled snapshots (revoked-by successors, tactics from `kill_chain_phases`) and regenerates the per-domain coverage layers and the picker layer from the per-mission layers; `--check` reports drift without writing. Run it after every ATT&CK data refresh or re-vendoring, then `node scripts/validate-curated-threat-layers.mjs`, which fails on any unresolved id or tactic.
 
-**Domain note:** the enterprise per-mission layers, the enterprise per-domain coverage layer, and the curated aggregate above render in the standard **enterprise-attack** matrix (bundled 19.2). The **ICS/OT** and **Mobile** mission layers render in the app's ICS and Mobile domains (bundled 19.2 as well); the **ATLAS** layer needs the MITRE **ATLAS Navigator** and will not resolve against any bundled matrix.
+**Domain note:** the enterprise per-mission layers, the enterprise per-domain coverage layer, and the curated aggregate above render in the standard **enterprise-attack** matrix (bundled 20.1). The **ICS/OT** and **Mobile** mission layers render in the app's ICS and Mobile domains (bundled 20.1 as well); the **ATLAS** layer needs the MITRE **ATLAS Navigator** and will not resolve against any bundled matrix.
 
 ## Adversary Emulation - Threat Groups (MITRE attribution)
 
@@ -116,7 +116,7 @@ Coverage from the Lylat Labs themed training missions (a companion training-rang
 
 ## Synced from the library
 
-These 164 layers come from the TeamStarWolf library's published Navigator set and its other Navigator folders, copied by `node scripts/sync-library-layers.mjs` (source address and sha256 of each in [library-sync.json](../src/assets/data/library-layers/library-sync.json)). They target ATT&CK v20 while the bundled data is v19.2, so an id the bundled data does not know is kept in the layer and listed in the lock; it has no cell to color until the ATT&CK data is refreshed. Layers in the ICS, Mobile and F3 domains color those matrices; ATLAS layers have no bundled matrix. Last synced 2026-11-14.
+These 164 layers come from the TeamStarWolf library's published Navigator set and its other Navigator folders, copied by `node scripts/sync-library-layers.mjs` (source address and sha256 of each in [library-sync.json](../src/assets/data/library-layers/library-sync.json)). They target ATT&CK v20 while the bundled data is v20.1, so an id the bundled data does not know is kept in the layer and listed in the lock; it has no cell to color until the ATT&CK data is refreshed. Layers in the ICS, Mobile and F3 domains color those matrices; ATLAS layers have no bundled matrix. Last synced 2026-11-14.
 
 ### Case studies (synced)
 
@@ -154,7 +154,7 @@ These 164 layers come from the TeamStarWolf library's published Navigator set an
 | GitLab CVE-2026-97229 Case Study | 6 | Techniques from the GitLab CVE-2026-97229 record, from code execution on an internet-facing server to the worker crashes and scanning GitLab's detections tag. |
 | Hugging Face AI Supply Chain (Enterprise) | 24 | The Enterprise techniques behind the Hugging Face case study: malicious models, loader exploits, exposed tokens and the July 2026 pipeline intrusion. |
 | ICS attacks 2024 to 2026 (Enterprise) | 79 | The IT-side techniques behind 2024 to 2026 ICS incidents: default accounts on exposed PLCs, edge-appliance exploitation and credential theft, the Poland wiper intrusion chain and... |
-| ICS attacks 2024 to 2026 (ICS) | 43 | ATT&CK for ICS techniques mapped to 2023 to 2026 ICS incidents by CISA advisories AA25-343A and AA26-097A and by ATT&CK C0031, C0041, C0063, G1027, S1157, S1165 and S9046, as... ICS ATT&CK layer. 5 ids not in the bundled data (library-sync.json). |
+| ICS attacks 2024 to 2026 (ICS) | 43 | ATT&CK for ICS techniques mapped to 2023 to 2026 ICS incidents by CISA advisories AA25-343A and AA26-097A and by ATT&CK C0031, C0041, C0063, G1027, S1157, S1165 and S9046, as... ICS ATT&CK layer. |
 | IDScan.net Driver's License Breach 2026 Case Study | 3 | Techniques from the 2026 IDScan.net driver's license breach: the access to the VeriScan cloud environment from 4 April to 2 September 2026 and what the Nexus search service let... |
 | Instructure Canvas Breach 2026 Case Study | 9 | Techniques from the Instructure Canvas breach of 2026: the Free-for-Teacher account and support ticket, the cross-site scripting that yielded a support agent's token, the bulk... |
 | Ivanti Connect Secure Zero-Day Chain (October 2026) Case Study | 22 | Techniques from the Ivanti Connect Secure zero-day chain of October 2026, from the authentication bypass and root escalation on a fully patched appliance to the in-memory... |
@@ -177,14 +177,14 @@ These 164 layers come from the TeamStarWolf library's published Navigator set an
 | Refrigeration-Controller Attacks on European Supermarkets and Blood Services, 2026 | 6 | Techniques from the 2026 refrigeration-controller attacks in Europe: Modbus scanning and the FOFA service, exposed and end-of-life controllers, default accounts and password... |
 | Refrigeration-Controller Attacks on European Supermarkets and Blood Services, 2026 (ICS) | 8 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 | Sandworm operations Enterprise | 78 | Sandworm's Windows and edge-device tradecraft from the 2015 blackout through NotPetya, Olympic Destroyer, VPNFilter, Cyclops Blink and the 2022 attacks. |
-| Sandworm operations ICS | 49 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. 3 ids not in the bundled data (library-sync.json). |
+| Sandworm operations ICS | 49 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 | SharePoint Server Exploitation Waves (2026) Case Study | 12 | Techniques from the 2026 SharePoint Server exploitation waves, from the eight KEV-listed CVEs and IIS machine-key theft to the web shells, tool tampering and Warlock encryption in... |
 | SmarterTools SmarterMail Exploitation and Ransomware, 2026 (CVE-2026-23760, CVE-2026-24423, CVE-2025-52691) Case Study | 13 | Techniques from the 2026 exploitation of SmarterTools SmarterMail through CVE-2026-23760, CVE-2026-24423 and CVE-2025-52691, from scanning and the forced administrator password... |
 | SolarWinds and SUNBURST 2019-2021 | 112 | Techniques from the SolarWinds and SUNBURST record, from the SUNSPOT build implant and the signed Orion backdoor to the Cobalt Strike loaders and the Golden SAML cloud follow-on. |
 | SSHole OpenSSH CVE-2026-123158 Case Study | 15 | Techniques from the SSHole record, from the password-free login to an existing local account on musl builds without PAM to the authorized keys, new accounts, shadow-file reads and... |
 | Stryker Device-Wipe Attack March 2026 Case Study | 11 | Techniques from the Stryker device-wipe record of March 2026: the Handala persona domains, a compromised Entra ID administrator path, a new Global Administrator and the built-in... |
 | Stuxnet (S0603) Enterprise | 44 | The Windows side of Stuxnet: USB and network spread, privilege escalation, signed rootkit drivers and Step 7 project infection. |
-| Stuxnet (S0603) ICS | 25 | ATT&CK for ICS techniques that ATT&CK v20.0 lists for Stuxnet (S0603), as bound in the Stuxnet case study. ICS ATT&CK layer. 1 id not in the bundled data (library-sync.json). |
+| Stuxnet (S0603) ICS | 25 | ATT&CK for ICS techniques that ATT&CK v20.0 lists for Stuxnet (S0603), as bound in the Stuxnet case study. ICS ATT&CK layer. |
 | TeamPCP Supply-Chain Campaign of 2026 Case Study | 30 | Techniques from the 2026 TeamPCP supply-chain campaign, from the poisoned Trivy release and moved GitHub Actions tags to the runner secret theft, the stolen tokens that... |
 | The Cuckoo's Egg Intrusion (LBL, 1986) Case Study | 25 | Techniques from Stoll's 1988 account of the LBL intrusion: default and guessed accounts, cracked password files, the movemail privilege escalation, dormant accounts and the... |
 | The Dot-Com Era: Cyber Events, 1994 to 2003 | 36 | Techniques from the dot-com era record, 1994 to 2003: Melissa and Love Letter's mail-borne macros and scripts, CIH's disk and BIOS wipe, the exploited IIS, SQL Server and DCOM RPC... |
@@ -222,9 +222,9 @@ These 164 layers come from the TeamStarWolf library's published Navigator set an
 | The Year 2015 in Intrusions | 57 | Techniques from the dated 2015 record: the Ukrainian blackout campaign C0028 with its VPN access, valid credentials and KillDisk wipe, Equation's disk firmware, the Hacking Team... |
 | The Year 2015 in Intrusions (ICS) | 20 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 | The Year 2016 in Intrusions | 63 | Techniques from the dated 2016 record: APT28's credential phishing and the DNC intrusions, Shamoon 2's wiper, the Bangladesh Bank SWIFT theft, SamSam and Locky ransomware, Mirai's... |
-| The Year 2016 in Intrusions (ICS) | 22 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. 3 ids not in the bundled data (library-sync.json). |
+| The Year 2016 in Intrusions (ICS) | 22 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 | The Year 2017 in Intrusions | 68 | Techniques from the dated 2017 record: the WannaCry, NotPetya and Bad Rabbit worms, the M.E.Doc, NetSarang and CCleaner update compromises, the service-provider and Dragonfly... |
-| The Year 2017 in Intrusions (ICS) | 28 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. 3 ids not in the bundled data (library-sync.json). |
+| The Year 2017 in Intrusions (ICS) | 28 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 | The Year 2018 in Intrusions | 127 | Techniques from the dated 2018 record: Olympic Destroyer's wiper, VPNFilter and the Russian router and switch campaign, Dragonfly's forced authentication and staging targets... |
 | The Year 2018 in Intrusions (ICS) | 4 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 | The Year 2019 in Intrusions | 82 | Techniques from the 2019 record, from edge-device exploitation and big game hunting ransomware to DNS hijacking, supply-chain compromise and cloud data theft. |
@@ -233,13 +233,13 @@ These 164 layers come from the TeamStarWolf library's published Navigator set an
 | The Year 2021 in Intrusions | 93 | Techniques from the dated 2021 record: edge-device exploitation, NOBELIUM phishing and identity abuse, APT40 tradecraft, and the DarkSide, Conti, BlackMatter and REvil ransomware... |
 | The Year 2021 in Intrusions (ICS) | 3 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 | The Year 2022 in Intrusions | 116 | Techniques from the dated 2022 record: the wipers and the satellite-modem attack of the war in Ukraine, LAPSUS$ and the SMS phishing against help desks and staff, MFA request... |
-| The Year 2022 in Intrusions (ICS) | 17 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. 2 ids not in the bundled data (library-sync.json). |
+| The Year 2022 in Intrusions (ICS) | 17 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 | The Year 2023 in Intrusions | 123 | Techniques from the dated 2023 record: the exploited edge appliances and file-transfer servers, web shells, forged tokens and stolen session cookies, help-desk voice phishing and... |
 | The Year 2023 in Intrusions (ICS) | 12 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 | The Year 2024 in Intrusions | 68 | Techniques from the dated 2024 record: the exploited edge appliances (Ivanti, PAN-OS, FortiManager, ScreenConnect), Volt Typhoon's living off the land, Midnight Blizzard's... |
 | The Year 2025 in Intrusions | 122 | Techniques from the dated 2025 record: the exploited edge appliances and servers, web shells, stolen OAuth tokens and connected-app abuse, help-desk voice phishing, compromised... |
 | The Year 2025 in Intrusions (ICS) | 3 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
-| The Year 2026 in Intrusions | 125 | Techniques from the dated 2026 record: the Trivy, LiteLLM and axios supply-chain compromises, the exploited edge appliances (Cisco SD-WAN, PAN-OS, Citrix, Ivanti, BeyondTrust)... 1 id not in the bundled data (library-sync.json). |
+| The Year 2026 in Intrusions | 125 | Techniques from the dated 2026 record: the Trivy, LiteLLM and axios supply-chain compromises, the exploited edge appliances (Cisco SD-WAN, PAN-OS, Citrix, Ivanti, BeyondTrust)... |
 | The Year 2026 in Intrusions (ICS) | 17 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 | The Zero-Day Trade and Its Fallout | 75 | Techniques behind the zero-day trade's fallout: Operation Aurora's drive-by and spearphishing entry, the Equation and Hacking Team firmware persistence, and the SMB worm spread... |
 | The Zero-Day Trade and Its Fallout (ICS) | 5 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
@@ -251,8 +251,8 @@ These 164 layers come from the TeamStarWolf library's published Navigator set an
 |---|---|---|
 | China-Attributed Threat Actors Case Study | 77 | Techniques from the public record on China-attributed threat actors: the ids named in six joint government advisories on APT40, Volt Typhoon, Salt Typhoon and PRC network-device... |
 | Healthcare Threat Actor Watchlist 2023-2026 | 130 | Techniques named in the joint advisories on the ransomware and state actors that hit healthcare from 2023 to 2026, scored by how many advisories name each one. |
-| Iran-Attributed Threat Actors Case Study | 260 | The tradecraft of the Iran-attributed groups and the joint advisories on them, led by public-tool use, PowerShell, credential dumping, scheduled tasks and the exploitation of... 1 id not in the bundled data (library-sync.json). |
-| Iran-Attributed Threat Actors Case Study (ICS) | 24 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. 2 ids not in the bundled data (library-sync.json). |
+| Iran-Attributed Threat Actors Case Study | 260 | The tradecraft of the Iran-attributed groups and the joint advisories on them, led by public-tool use, PowerShell, credential dumping, scheduled tasks and the exploitation of... |
+| Iran-Attributed Threat Actors Case Study (ICS) | 24 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 | North Korea-attributed threat actors | 251 | The ATT&CK records of the eight North Korea-attributed groups, from Lazarus Group to Contagious Interview, plus the techniques only the US and allied advisories state (AA23-040A... |
 | Other state-linked threat actors | 154 | The document-and-lure tradecraft of the state-linked tier outside the five largest programs: South Asian, Vietnamese, Lebanese, Gulf, Gaza, Turkish and Belarus-aligned groups... |
 | Russia-Attributed Threat Actors Case Study | 332 | Techniques from the public record on Russia-attributed threat actors: what ATT&CK records for nine groups tied to the GRU, SVR, FSB and TsNIIKhM and their campaigns, plus the ids... |
@@ -292,21 +292,21 @@ These 164 layers come from the TeamStarWolf library's published Navigator set an
 
 | Layer | Techniques | Notes |
 |---|---|---|
-| D3FEND Blind Spots | 383 | Rule: A live ATT&CK Enterprise technique is in the layer when data/attack/technique_to_d3fend.jsonl has no row for its ID or for an ID it replaced... 9 ids not in the bundled data (library-sync.json). |
-| Detection Strategy Gaps | 3 | Rule: A live ATT&CK Enterprise technique is in the layer when ATT&CK publishes no detection strategy for it (has_detection_strategy is false in... 3 ids not in the bundled data (library-sync.json). |
-| Mapping Completeness | 706 | Rule: Every live ATT&CK Enterprise technique is in the layer; the score counts which of five library mappings it has (0 to 5): an ATT&CK mitigation, a NIST SP 800-53 control, a... 9 ids not in the bundled data (library-sync.json). |
+| D3FEND Blind Spots | 383 | Rule: A live ATT&CK Enterprise technique is in the layer when data/attack/technique_to_d3fend.jsonl has no row for its ID or for an ID it replaced... |
+| Detection Strategy Gaps | 3 | Rule: A live ATT&CK Enterprise technique is in the layer when ATT&CK publishes no detection strategy for it (has_detection_strategy is false in... |
+| Mapping Completeness | 706 | Rule: Every live ATT&CK Enterprise technique is in the layer; the score counts which of five library mappings it has (0 to 5): an ATT&CK mitigation, a NIST SP 800-53 control, a... |
 | NIST 800-53 R5 Control Depth | 466 | The 466 live ATT&CK Enterprise v20.0 techniques with at least one NIST 800-53 R5 control mapping, scored by control depth: the number of distinct NIST controls that map to the... |
-| Platform Exposure | 706 | Rule: Every live ATT&CK Enterprise technique is in the layer; the score is the number of ATT&CK platforms the technique lists. 9 ids not in the bundled data (library-sync.json). |
+| Platform Exposure | 706 | Rule: Every live ATT&CK Enterprise technique is in the layer; the score is the number of ATT&CK platforms the technique lists. |
 | Ransomware Family Techniques | 186 | Rule: A live ATT&CK Enterprise technique is in the layer when at least one ATT&CK software entry whose description's first sentence contains the word "ransomware" uses it; the... |
 
 ### Analytics (synced)
 
 | Layer | Techniques | Notes |
 |---|---|---|
-| ATT&CK Framework Blind Spots - No NIST 800-53 Coverage | 240 | The 240 live ATT&CK Enterprise v20.0 techniques with NO mapped NIST 800-53 R5 control (CTID), under their own id or a revoked predecessor's. 9 ids not in the bundled data (library-sync.json). |
-| ATT&CK Technique Frequency - Threat Group Usage | 515 | The 515 ATT&CK Enterprise v20.0 techniques used by at least one tracked threat group, colored by the number of groups observed using them. 1 id not in the bundled data (library-sync.json). |
-| ICS ATT&CK - Threat Group Frequency | 28 | The 28 MITRE ATT&CK for ICS techniques used by at least one tracked threat group, colored by the number of groups using them. ICS ATT&CK layer. 3 ids not in the bundled data (library-sync.json). |
-| Mobile ATT&CK - Threat Group Frequency | 24 | The 24 MITRE ATT&CK for Mobile techniques used by at least one tracked threat group, colored by the number of groups using them. Mobile ATT&CK layer. 1 id not in the bundled data (library-sync.json). |
+| ATT&CK Framework Blind Spots - No NIST 800-53 Coverage | 240 | The 240 live ATT&CK Enterprise v20.0 techniques with NO mapped NIST 800-53 R5 control (CTID), under their own id or a revoked predecessor's. |
+| ATT&CK Technique Frequency - Threat Group Usage | 515 | The 515 ATT&CK Enterprise v20.0 techniques used by at least one tracked threat group, colored by the number of groups observed using them. |
+| ICS ATT&CK - Threat Group Frequency | 28 | The 28 MITRE ATT&CK for ICS techniques used by at least one tracked threat group, colored by the number of groups using them. ICS ATT&CK layer. |
+| Mobile ATT&CK - Threat Group Frequency | 24 | The 24 MITRE ATT&CK for Mobile techniques used by at least one tracked threat group, colored by the number of groups using them. Mobile ATT&CK layer. |
 
 ### AI (synced)
 
@@ -320,7 +320,7 @@ These 164 layers come from the TeamStarWolf library's published Navigator set an
 
 | Layer | Techniques | Notes |
 |---|---|---|
-| F3 Matrix | 123 | Knowledge base of tactics, techniques, and procedures used by financial fraud actors, see ctid.mitre.org/fraud. F3 fraud layer. 1 id not in the bundled data (library-sync.json). |
+| F3 Matrix | 123 | Knowledge base of tactics, techniques, and procedures used by financial fraud actors, see ctid.mitre.org/fraud. F3 fraud layer. 6 ids not in the bundled data (library-sync.json). |
 
 9 library layers were not added because a layer with the same name or the same rows is already listed; library-sync.json names each one and the copy kept.
 
