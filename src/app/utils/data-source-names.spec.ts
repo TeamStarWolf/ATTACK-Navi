@@ -99,6 +99,15 @@ describe('data-source names (E1.6)', () => {
       expect(distinct).not.toContain('macOS:unifiedlog');
     });
 
+    // Parser path (not only the helper): Driver Metadata's first log source is
+    // 'macos:unifiedlog' in 20.1, so the parsed Enterprise data-component names
+    // carry that spelling and never the 'macOS:unifiedlog' variant.
+    it('enterprise: parsed data-component names use the canonical macos:unifiedlog spelling', () => {
+      const parsed = domains['enterprise'].dataComponents.map(dc => dc.dataSourceName);
+      expect(parsed).toContain('macos:unifiedlog');
+      expect(parsed).not.toContain('macOS:unifiedlog');
+    });
+
     // Invariant: across every component's (already canonical) source name, no single
     // source is left spelled two ways.
     for (const d of ['enterprise', 'ics', 'mobile']) {

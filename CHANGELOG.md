@@ -60,11 +60,13 @@ All notable changes to ATT&CK-Navi are documented here.
   825 -> 842, enterprise mitigations unchanged at 44. F3 1.3 removes F1025 and its
   sub-techniques, T1585/.004, T1598 and T1660, renames F1021, F1047.001 and
   F1047.002, and adds 23 ids; the synced `fraud-f3-matrix` layer (written against
-  F3 1.1) leaves the removed ids uncolored until the library updates and the app
+  F3 1.1) leaves 7 of its ids uncolored on the F3 matrix (F1025 and its three
+  sub-techniques, T1660, T1585 and T1598) until the library updates and the app
   re-syncs. MITRE dates v20.1 to 2026-10-13; the GitHub release and the
   `x-mitre-collection` objects are dated 2026-11-05. README and `docs/FACTS.md`
-  version rows, the curated and Lylat layers, `library-sync.json`, the bundled
-  version constants and the data-currency specs all move with it.
+  version rows, the curated layers' bundled metadata, `library-sync.json`, the
+  bundled version constants and the data-currency specs move with it; the Lylat
+  mission layers are unchanged (their ids all resolve in 20.1).
 - **Bundled ICS and Mobile ATT&CK moved to v19.2**, matching the Enterprise
   snapshot (release files from `mitre-attack/attack-stix-data`), and the bundled
   CTID F3 snapshot moved to 1.2. ICS 19.2 adds 23 techniques (the T0843/T0846/T0873
