@@ -44,9 +44,9 @@ describe('ATT&CK tactic currency across the bundled domains', () => {
     }
   });
 
-  it('bundled Enterprise is v19: stealth + defense-impairment, no defense-evasion', () => {
+  it('bundled Enterprise is v20: stealth + defense-impairment, no defense-evasion', () => {
     const ent = domains.find(d => d.key === 'enterprise')!;
-    expect(ent.version.startsWith('19')).withContext(`enterprise x_mitre_version ${ent.version}`).toBeTrue();
+    expect(ent.version.startsWith('20')).withContext(`enterprise x_mitre_version ${ent.version}`).toBeTrue();
     const slugs = ent.tactics.map(t => t.shortname);
     expect(slugs).toContain('stealth');
     expect(slugs).toContain('defense-impairment');

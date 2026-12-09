@@ -21,7 +21,7 @@ issued **33 GitHub requests — 27 `raw.githubusercontent.com` + 6 unauthenticat
 `d3fend.mitre.org/api/technique/all.json` and 3 Google Fonts. The data-source **mode
 does not change this**: the live-ATT&CK, cross-framework, enrichment and detection
 layers load on boot regardless; only `enterprise-attack.json` differs (fetched live, or
-served from the IndexedDB cache). The toolbar shows `v19.2` (bundled) at ~2.5 s and
+served from the IndexedDB cache). The toolbar shows `v20.1` (bundled) at ~2.5 s and
 flips to `v20.0` after the live STIX arrives (~15 s); the first GitHub request fires
 ~1.8 s after load.
 

@@ -43,8 +43,8 @@ describe('Hard-coded ATT&CK ids vs the bundled Enterprise release', () => {
 
   const notLive = (ids: Iterable<string>) => [...new Set(ids)].filter((id) => !live.has(id)).sort();
 
-  it('parses the bundled v19 release', () => {
-    expect(domain.attackVersion).toMatch(/^19\./);
+  it('parses the bundled v20 release', () => {
+    expect(domain.attackVersion).toMatch(/^20\./);
     expect(live.has('T1685')).toBe(true);
     expect(domain.supersededBy.get('T1562.001')).toBe('T1685');
     expect(domain.supersededBy.get('T1070.001')).toBe('T1685.005');

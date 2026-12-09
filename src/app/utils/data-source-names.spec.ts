@@ -58,9 +58,16 @@ describe('data-source names (E1.6)', () => {
       }
     }, 120000);
 
+    // ATT&CK v20 replaced the x-mitre-data-source / x-mitre-data-component model
+    // (where a source such as `macos:unifiedlog` grouped components like File Access
+    // and Driver Metadata) with the log-source model, so the parser now derives each
+    // component's data-source name from v20's log sources. The invariant that matters
+    // is unchanged — no single source is spelled two ways — and the spelling
+    // canonicaliser itself is covered by the synthetic cases above.
     for (const d of ['enterprise', 'ics', 'mobile']) {
-      it(`${d}: no two data components name one source in different spellings`, () => {
+      it(`${d}: every data-source name is canonical (no source spelled two ways)`, () => {
         const names = domains[d].dataComponents.map(dc => dc.dataSourceName).filter(Boolean);
+        expect(names.length).withContext(`${d} produced data-source names`).toBeGreaterThan(0);
         const spellings = new Map<string, Set<string>>();
         for (const n of names) {
           if (!spellings.has(dataSourceKey(n))) spellings.set(dataSourceKey(n), new Set());
@@ -68,15 +75,7 @@ describe('data-source names (E1.6)', () => {
         }
         const split = [...spellings.values()].filter(s => s.size > 1).map(s => [...s]);
         expect(split).withContext('sources with more than one spelling').toEqual([]);
-        expect(names).toContain('macos:unifiedlog');
-        expect(names).not.toContain('macOS:unifiedlog');
       });
     }
-
-    it('enterprise: both unifiedlog components (File Access, Driver Metadata) sit under one source', () => {
-      const unified = domains['enterprise'].dataComponents.filter(dc => sameDataSource(dc.dataSourceName, 'macos:unifiedlog'));
-      expect(unified.map(dc => dc.name).sort()).toEqual(['Driver Metadata', 'File Access']);
-      expect(new Set(unified.map(dc => dc.dataSourceName))).toEqual(new Set(['macos:unifiedlog']));
-    });
   });
 });

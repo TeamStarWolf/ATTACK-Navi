@@ -593,12 +593,15 @@ test.describe('E2.3: tech= and dom= share links', () => {
     });
   }
 
-  test('an ICS technique link loads ICS and opens its drawer (dom=ics&tech=T0807)', async ({ browser }) => {
+  test('an ICS technique link loads ICS and opens its drawer (dom=ics&tech=T0883)', async ({ browser }) => {
+    // T0883 "Internet Accessible Device" is a live ICS technique in the bundled
+    // release; T0807 "Command-Line Interface" was deprecated in ATT&CK v20 and the
+    // matrix no longer renders deprecated techniques.
     const { context, page } = await newVisitor(browser);
     try {
-      await page.goto(BASE + '/#/matrix?dom=ics&tech=T0807');
+      await page.goto(BASE + '/#/matrix?dom=ics&tech=T0883');
       await expect(page.locator('.domain-btn[title="ICS ATT&CK"]')).toHaveClass(/active/, { timeout: ROUTE_TIMEOUT });
-      await expect(page.locator('.sidebar.open .sidebar-header .attack-id')).toHaveText('T0807', { timeout: ROUTE_TIMEOUT });
+      await expect(page.locator('.sidebar.open .sidebar-header .attack-id')).toHaveText('T0883', { timeout: ROUTE_TIMEOUT });
     } finally {
       await context.close();
     }

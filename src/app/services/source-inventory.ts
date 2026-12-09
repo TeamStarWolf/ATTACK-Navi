@@ -52,9 +52,9 @@ export const NOT_IN_INVENTORY = 'not in 6.3';
  * The ATT&CK release shipped in src/assets/data. Bump together with a data refresh;
  * bundled-data.spec.ts checks it against the bundles' x-mitre-collection version.
  */
-export const BUNDLED_ATTACK_VERSION = '19.2';
+export const BUNDLED_ATTACK_VERSION = '20.1';
 /** The F3 release shipped in src/assets/data/f3-attack.json (checked by bundled-data.spec.ts). */
-export const BUNDLED_F3_VERSION = '1.2';
+export const BUNDLED_F3_VERSION = '1.3';
 
 /**
  * The bundled KEV snapshot (src/assets/data/kev-snapshot.json), pinned by date by

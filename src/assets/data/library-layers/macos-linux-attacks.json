@@ -1,12 +1,12 @@
 {
   "name": "TeamStarWolf - macOS & Linux Attacks",
   "versions": {
-    "attack": "19",
+    "attack": "20",
     "navigator": "4.9",
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "Curated practitioner view, not an official MITRE mapping. Scores are membership tiers (core=100, supporting=55), not severity, confidence, incident frequency, or a coverage guarantee. Technique IDs and tactic assignments are validated against the bundled Enterprise ATT&CK 19.2 dataset, with official 16.1 retained as the original provenance baseline; tactic slugs follow 19.2. Selected Unix execution, persistence, credential access, privilege abuse, remote access, and follow-on behavior. A technique need only apply to one of macOS or Linux, not both; per-row platform metadata narrows its scope. The selection is not a complete operating-system matrix.",
+  "description": "Curated practitioner view, not an official MITRE mapping. Scores are membership tiers (core=100, supporting=55), not severity, confidence, incident frequency, or a coverage guarantee. Technique IDs and tactic assignments are validated against the bundled Enterprise ATT&CK 20.1 dataset, with official 16.1 retained as the original provenance baseline; tactic slugs follow 20.1. Selected Unix execution, persistence, credential access, privilege abuse, remote access, and follow-on behavior. A technique need only apply to one of macOS or Linux, not both; per-row platform metadata narrows its scope. The selection is not a complete operating-system matrix.",
   "sorting": 3,
   "layout": {
     "layout": "side",
@@ -688,11 +688,11 @@
     },
     {
       "name": "tactic_policy",
-      "value": "Display each selected technique under all of its official 19.2 tactics, verified to match the bundled snapshot. Display expansion does not assert a scenario uses every tactic or requires every step. The app may translate retired IDs for its newer live matrix."
+      "value": "Display each selected technique under all of its official 20.1 tactics, verified to match the bundled snapshot. Display expansion does not assert a scenario uses every tactic or requires every step. The app may translate retired IDs for its newer live matrix."
     },
     {
       "name": "validation_source",
-      "value": "Official Enterprise ATT&CK 16.1 (original provenance baseline) and src/assets/data/enterprise-attack.json (collection version 19.2). v19 replaced the Defense Evasion tactic with Stealth and Defense Impairment, and retired the T1562 family in favour of T1685/T1686; technique IDs and tactic slugs follow the bundled 19.2 dataset."
+      "value": "Official Enterprise ATT&CK 16.1 (original provenance baseline) and src/assets/data/enterprise-attack.json (collection version 20.1). v19 replaced the Defense Evasion tactic with Stealth and Defense Impairment, and retired the T1562 family in favour of T1685/T1686; technique IDs and tactic slugs follow the bundled 20.1 dataset."
     },
     {
       "name": "baseline_sha256",
@@ -700,7 +700,7 @@
     },
     {
       "name": "bundled_sha256_lf",
-      "value": "dc1639caa5501d720e280cf1cbd8fbe009884a0c9b3e6e9ed9d0c25166c3d8f4"
+      "value": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5"
     },
     {
       "name": "reference_context",

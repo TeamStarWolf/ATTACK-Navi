@@ -33,10 +33,10 @@ Unit spec files are files, not test cases; Karma prints the test-case count for 
 
 | Domain | Version | Objects | File |
 | :-- | --: | --: | :-- |
-| Enterprise ATT&CK | 19.2 | 26086 | `src/assets/data/enterprise-attack.json` |
-| ICS ATT&CK | 19.2 | 2173 | `src/assets/data/ics-attack.json` |
-| Mobile ATT&CK | 19.2 | 2635 | `src/assets/data/mobile-attack.json` |
-| CTID F3 Fraud Framework | 1.2 | 203 | `src/assets/data/f3-attack.json` |
+| Enterprise ATT&CK | 20.1 | 26699 | `src/assets/data/enterprise-attack.json` |
+| ICS ATT&CK | 20.1 | 2570 | `src/assets/data/ics-attack.json` |
+| Mobile ATT&CK | 20.1 | 2706 | `src/assets/data/mobile-attack.json` |
+| CTID F3 Fraud Framework | 1.3 | 227 | `src/assets/data/f3-attack.json` |
 
 Version is the `x_mitre_version` of the bundle's `x-mitre-collection` object.
 
@@ -196,10 +196,10 @@ Read by `scripts/check-facts.mjs`.
   "angularMajor": 22,
   "typescriptMajor": 6,
   "bundleVersions": {
-    "Enterprise ATT&CK": "19.2",
-    "ICS ATT&CK": "19.2",
-    "Mobile ATT&CK": "19.2",
-    "CTID F3 Fraud Framework": "1.2"
+    "Enterprise ATT&CK": "20.1",
+    "ICS ATT&CK": "20.1",
+    "Mobile ATT&CK": "20.1",
+    "CTID F3 Fraud Framework": "1.3"
   }
 }
 facts-json -->

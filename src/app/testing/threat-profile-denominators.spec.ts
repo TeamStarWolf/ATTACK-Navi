@@ -287,7 +287,7 @@ describe('all-groups denominators are profile-independent (P2-10 §10.4 item 15)
   });
 });
 
-// ─── C. Top-20 default: the service default and the rendered ctem line are 167 ───────
+// ─── C. Top-20 default: the service default and the rendered ctem line are 170 ───────
 describe('Top-20 default threat-relevant count on bundled Enterprise 19.2 (P2-10)', () => {
   let domain: Domain;
   beforeAll(async () => {
@@ -300,7 +300,7 @@ describe('Top-20 default threat-relevant count on bundled Enterprise 19.2 (P2-10
 
   afterEach(() => resetBrowserState());
 
-  it("the service's default profile and the rendered ctem threat-relevant line are both 167", () => {
+  it("the service's default profile and the rendered ctem threat-relevant line are both 170", () => {
     resetBrowserState();
     const dataStub = {
       domain$: new BehaviorSubject(domain), currentDomain$: new BehaviorSubject<AttackDomain>('enterprise'),
@@ -318,11 +318,11 @@ describe('Top-20 default threat-relevant count on bundled Enterprise 19.2 (P2-10
     // The service, right after construction, defaults to Top-20 by prevalence.
     const threatProfile = TestBed.inject(ThreatProfileService);
     expect(threatProfile.current.source).toEqual({ kind: 'top-groups', n: 20 });
-    expect(threatProfile.current.parentTechniqueIds.size).toBe(167);
+    expect(threatProfile.current.parentTechniqueIds.size).toBe(170);
 
     const f = TestBed.createComponent(PostureCardComponent);
     f.componentRef.setInput('scope', 'threat-relevant');
     f.detectChanges();
-    expect(cardLine(f)).toBe(167);
+    expect(cardLine(f)).toBe(170);
   });
 });
