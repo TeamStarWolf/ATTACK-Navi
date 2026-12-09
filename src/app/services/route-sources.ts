@@ -31,6 +31,7 @@ const MATRIX_LENS_SOURCES = [
   'ctid-attack-to-cve',
   'ctid-kev',
   'cisa-kev',
+  'live-defense',
   'ctid-nist-800-53',
   'ctid-cri-profile',
   'ctid-csa-ccm',

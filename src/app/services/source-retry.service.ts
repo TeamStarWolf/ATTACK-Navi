@@ -180,6 +180,7 @@ export const NO_RETRY_REASON: Readonly<Record<string, string>> = {
   'elastic-tree': 'bundled snapshot shipped with the app; reload the page to read it again',
   'splunk-tree': 'bundled snapshot shipped with the app; reload the page to read it again',
   'mdecrevoisier-sigma-tree': 'bundled snapshot shipped with the app; reload the page to read it again',
+  'live-defense': 'bundled snapshot shipped with the app; reselecting the lens or reloading the page reads it again',
   'lylat-mission-layers': 'shipped but read by no code path',
   'payloads-folder-map': 'compiled into the app',
   'offensive-tools': 'compiled into the app',

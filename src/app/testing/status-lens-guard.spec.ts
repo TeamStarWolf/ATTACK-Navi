@@ -389,7 +389,14 @@ describe('P2-14 ramps: ordinal and CVD-safe in both themes', () => {
       expect(def.project).withContext(lens).toBeDefined();
       expect(def.color).withContext(lens).toBeDefined();
     }
-    expect(HEATMAP_MODES.slice(-2).map(m => m.value)).toEqual(['proven', 'covered']);
+    // Proven immediately precedes Covered, and the posture registry block begins at index 33.
+    // The tail is no longer pinned here because a non-posture lens (live-defense) is appended
+    // after the registry block; the registry block's position is still pinned by
+    // lens-registry.spec.ts (posture@33, proven@34, covered@35), and this guard pins their order.
+    const order = HEATMAP_MODES.map(m => m.value);
+    expect(order.indexOf('posture')).toBe(33);
+    expect(order.indexOf('covered')).toBe(order.indexOf('proven') + 1);
+    expect(order.indexOf('proven')).toBe(order.indexOf('posture') + 1);
     for (const stop of [...provenLegendStops('dark').slice(1), ...coveredLegendStops('dark').slice(1)]) {
       expect(stop.ownerWords).withContext(stop.label).toBeTrue();
     }
