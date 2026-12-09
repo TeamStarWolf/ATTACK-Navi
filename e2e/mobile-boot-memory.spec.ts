@@ -12,7 +12,7 @@
 // device descriptor, run in Chromium for the CDP memory metrics) with the service
 // worker blocked, and checks:
 //   - no request to the Galeax CVE2CAPEC files or the trickest tree before a drawer opens;
-//   - all 872 technique cells render;
+//   - all 881 technique cells render;
 //   - CDP Performance.getMetrics JSHeapUsedSize, sampled every 250 ms from navigation
 //     to networkidle + 3 s, stays under 150 MB, and under 80 MB after
 //     HeapProfiler.collectGarbage (performance.memory is not used: it is unreliable);
@@ -34,7 +34,7 @@ const MB = 1024 * 1024;
 const HEAP_PEAK_LIMIT = 150 * MB;
 const HEAP_AFTER_GC_LIMIT = 80 * MB;
 const LONG_TASK_LIMIT_MS = 1000;
-const MATRIX_CELLS = 872;
+const MATRIX_CELLS = 881;
 
 const isGaleax = (url: string): boolean => url.startsWith('https://raw.githubusercontent.com/Galeax/CVE2CAPEC/');
 const isTrickest = (url: string): boolean => url.startsWith('https://api.github.com/repos/trickest/cve/');

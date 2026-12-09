@@ -610,22 +610,23 @@ test.describe('E2.3: tech= and dom= share links', () => {
 
 // E1.4 (decision D2): ATT&CK is pinned to the bundled release. MITRE's live Enterprise STIX
 // is served here as a newer release (the bundled file with its x-mitre-collection version
-// set to 20.0, as v20.0 shipped on 2026-10-13). Before E1.4 the default live mode fetched
-// it on load and swapped the matrix to it; now it is fetched only by "Check for ATT&CK
-// update", only offered, and applied for this session only.
+// bumped to 20.2 — a synthetic "next" release, as nothing newer than the bundled 20.1 has
+// shipped yet). Before E1.4 the default live mode fetched it on load and swapped the matrix
+// to it; now it is fetched only by "Check for ATT&CK update", only offered, and applied for
+// this session only.
 test.describe('E1.4: pinned ATT&CK, "Check for ATT&CK update"', () => {
   let live20 = '';
 
   test.beforeAll(() => {
     const bundle = JSON.parse(readFileSync('src/assets/data/enterprise-attack.json', 'utf8')) as { objects: Array<Record<string, unknown>> };
     const collection = bundle.objects.find(o => o['type'] === 'x-mitre-collection');
-    expect(collection?.['x_mitre_version']).toBe('19.2');
-    collection!['x_mitre_version'] = '20.0';
+    expect(collection?.['x_mitre_version']).toBe('20.1');
+    collection!['x_mitre_version'] = '20.2';
     live20 = JSON.stringify(bundle);
   });
 
   test('the version never changes by itself; a newer release is offered and applies to this session only', async ({ page }) => {
-    test.slow(); // the 20.0 copy is a full Enterprise bundle
+    test.slow(); // the 20.2 copy is a full Enterprise bundle
     await hermetic(page);
     await page.addInitScript(() => localStorage.setItem('onboarding-completed', 'true'));
     let liveRequests = 0;
@@ -638,36 +639,36 @@ test.describe('E1.4: pinned ATT&CK, "Check for ATT&CK update"', () => {
     const status = page.locator('[data-testid="attack-update"]');
     await page.goto(BASE);
     await page.locator('.cell').first().waitFor({ state: 'visible', timeout: ROUTE_TIMEOUT });
-    await expect(version).toHaveText('v19.2');
+    await expect(version).toHaveText('v20.1');
     await expect(status).toHaveAttribute('role', 'status');
     await page.waitForLoadState('networkidle');
     expect(liveRequests, 'a fresh profile loads the pinned bundle and never asks MITRE').toBe(0);
     await expect(page.locator('.source-mode-btn')).toHaveCount(0);
 
-    // The check offers 20.0 and changes nothing.
+    // The check offers 20.2 and changes nothing.
     const check = page.getByRole('button', { name: 'Check for ATT&CK update' });
     await check.click();
-    await expect(status).toContainText('ATT&CK 20.0 is available', { timeout: ROUTE_TIMEOUT });
-    await expect(status).toContainText('pinned to 19.2');
+    await expect(status).toContainText('ATT&CK 20.2 is available', { timeout: ROUTE_TIMEOUT });
+    await expect(status).toContainText('pinned to 20.1');
     expect(liveRequests).toBe(1);
-    await expect(version).toHaveText('v19.2');
+    await expect(version).toHaveText('v20.1');
 
-    // Declining keeps 19.2.
-    await status.getByRole('button', { name: 'Keep 19.2' }).click();
+    // Declining keeps 20.1.
+    await status.getByRole('button', { name: 'Keep 20.1' }).click();
     await expect(status).toHaveAttribute('data-status', 'idle');
-    await expect(version).toHaveText('v19.2');
+    await expect(version).toHaveText('v20.1');
 
     // Only the explicit choice applies it.
     await check.click();
-    await status.getByRole('button', { name: 'Use 20.0 for this session' }).click();
-    await expect(version).toHaveText('v20.0');
-    await expect(status).toContainText('Using ATT&CK 20.0 for this session only');
+    await status.getByRole('button', { name: 'Use 20.2 for this session' }).click();
+    await expect(version).toHaveText('v20.2');
+    await expect(status).toContainText('Using ATT&CK 20.2 for this session only');
     expect(liveRequests).toBe(2);
 
     // Session only: a reload starts on the pinned bundle again, without asking MITRE.
     await page.reload();
     await page.locator('.cell').first().waitFor({ state: 'visible', timeout: ROUTE_TIMEOUT });
-    await expect(version).toHaveText('v19.2');
+    await expect(version).toHaveText('v20.1');
     await page.waitForLoadState('networkidle');
     expect(liveRequests).toBe(2);
   });
