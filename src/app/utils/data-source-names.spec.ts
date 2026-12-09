@@ -47,6 +47,7 @@ describe('data-source names (E1.6)', () => {
 
   describe('over the bundled ATT&CK releases (production parser)', () => {
     const domains: Record<string, Domain> = {};
+    const rawLogSourceNames: Record<string, string[]> = {};
 
     beforeAll(async () => {
       const parser = new DataService(null as unknown as HttpClient) as unknown as {
@@ -55,15 +56,51 @@ describe('data-source names (E1.6)', () => {
       for (const d of ['enterprise', 'ics', 'mobile']) {
         const bundle = await fetch(`/assets/data/${d}-attack.json`).then(r => r.json());
         domains[d] = parser.parseBundle(bundle, d);
+        rawLogSourceNames[d] = (bundle.objects as Array<{ type: string; x_mitre_log_sources?: Array<{ name?: unknown }> }>)
+          .filter(o => o.type === 'x-mitre-data-component')
+          .flatMap(o => (o.x_mitre_log_sources ?? []).map(ls => ls?.name))
+          .filter((n): n is string => typeof n === 'string');
       }
     }, 120000);
 
-    // ATT&CK v20 replaced the x-mitre-data-source / x-mitre-data-component model
-    // (where a source such as `macos:unifiedlog` grouped components like File Access
-    // and Driver Metadata) with the log-source model, so the parser now derives each
-    // component's data-source name from v20's log sources. The invariant that matters
-    // is unchanged — no single source is spelled two ways — and the spelling
-    // canonicaliser itself is covered by the synthetic cases above.
+    // ATT&CK's v18+ log-source model names a data component's source by its first
+    // log source (x_mitre_log_sources[0].name). The deprecated x-mitre-data-source
+    // objects still ship (38 enterprise / 17 ics / 6 mobile in 20.1, all deprecated),
+    // but the parser no longer reads them for the name. The bundle spells some log
+    // sources inconsistently — a trailing space ('saas:audit ') or case ('NSM:FLow'
+    // vs 'NSM:Flow', 'macOS:unifiedlog' vs 'macos:unifiedlog') — so the parser
+    // canonicalises them (data.service.ts, "One spelling per data source"). v20.1 also
+    // reordered many components' log sources, so the first-source NAME shifts for ~20
+    // enterprise components (e.g. File Access macos:unifiedlog -> android:logcat); that
+    // reordering, not a model change, is why the earlier first-source fixtures were
+    // replaced. These cases run the canonicaliser over the real releases, and each
+    // fails if the canonicaliser is disabled.
+
+    // Surrounding-space case: "User Account Authentication"'s first log source is
+    // 'saas:audit ' (one trailing space) in all three 20.1 bundles; the parser trims
+    // it. Disable the canonicaliser and this reads 'saas:audit ' instead.
+    for (const d of ['enterprise', 'ics', 'mobile']) {
+      it(`${d}: a trailing-space source name is trimmed to its canonical spelling`, () => {
+        const uaa = domains[d].dataComponents.find(dc => dc.name === 'User Account Authentication');
+        expect(uaa).withContext(`${d} has a User Account Authentication component`).toBeTruthy();
+        expect(uaa!.dataSourceName).toBe('saas:audit');
+      });
+    }
+
+    // Case-insensitive case: the enterprise bundle carries both 'NSM:Flow'/'NSM:FLow'
+    // and 'macos:unifiedlog'/'macOS:unifiedlog' among its log sources; the distinct
+    // list the data-source filter is built from keeps one spelling each. Disable the
+    // canonicaliser and both spellings survive.
+    it('enterprise: case-variant log sources collapse to one spelling', () => {
+      const distinct = distinctDataSourceNames(rawLogSourceNames['enterprise']);
+      expect(distinct).toContain('NSM:Flow');
+      expect(distinct).not.toContain('NSM:FLow');
+      expect(distinct).toContain('macos:unifiedlog');
+      expect(distinct).not.toContain('macOS:unifiedlog');
+    });
+
+    // Invariant: across every component's (already canonical) source name, no single
+    // source is left spelled two ways.
     for (const d of ['enterprise', 'ics', 'mobile']) {
       it(`${d}: every data-source name is canonical (no source spelled two ways)`, () => {
         const names = domains[d].dataComponents.map(dc => dc.dataSourceName).filter(Boolean);

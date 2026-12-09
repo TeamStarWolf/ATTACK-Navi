@@ -51,6 +51,20 @@ All notable changes to ATT&CK-Navi are documented here.
   `QUICKSTART.md` (the drawer's Rule sources section; the GitHub rate limit no longer
   zeroes Elastic, Splunk or community Sigma) and `WORKFLOWS.md` (the detection lenses
   and the drawer) follow.
+- **Bundled ATT&CK moved to v20.1 and the CTID F3 Fraud Framework to 1.3** (from
+  19.2 / 1.2; release files from `mitre-attack/attack-stix-data` and
+  `center-for-threat-informed-defense/fight-fraud-framework`). Enterprise gains 5
+  techniques and 4 sub-techniques (706 live), ICS is +7 net (104 live; 2 newly
+  deprecated — T0807 "Command-Line Interface", T0853 "Scripting"), Mobile is +1
+  (T1476, undeprecated and renamed); groups 176 -> 178, enterprise software
+  825 -> 842, enterprise mitigations unchanged at 44. F3 1.3 removes F1025 and its
+  sub-techniques, T1585/.004, T1598 and T1660, renames F1021, F1047.001 and
+  F1047.002, and adds 23 ids; the synced `fraud-f3-matrix` layer (written against
+  F3 1.1) leaves the removed ids uncolored until the library updates and the app
+  re-syncs. MITRE dates v20.1 to 2026-10-13; the GitHub release and the
+  `x-mitre-collection` objects are dated 2026-11-05. README and `docs/FACTS.md`
+  version rows, the curated and Lylat layers, `library-sync.json`, the bundled
+  version constants and the data-currency specs all move with it.
 - **Bundled ICS and Mobile ATT&CK moved to v19.2**, matching the Enterprise
   snapshot (release files from `mitre-attack/attack-stix-data`), and the bundled
   CTID F3 snapshot moved to 1.2. ICS 19.2 adds 23 techniques (the T0843/T0846/T0873

@@ -15,7 +15,7 @@
 //   - the Navigator foreign-comment import writes marks under layer:<name>,
 //     replace-by-source.
 //
-// On the bundled Enterprise 19.2 parsed by the real DataService (fetched once
+// On the bundled Enterprise 20.1 parsed by the real DataService (fetched once
 // from /assets), with the REAL PostureService and stores and POSTURE_TODAY
 // pinned. Every surface is read per technique where it has a per-technique
 // answer (the posture state, heat=status, heat=covered, the report badge,

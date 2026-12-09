@@ -288,7 +288,7 @@ describe('all-groups denominators are profile-independent (P2-10 §10.4 item 15)
 });
 
 // ─── C. Top-20 default: the service default and the rendered ctem line are 170 ───────
-describe('Top-20 default threat-relevant count on bundled Enterprise 19.2 (P2-10)', () => {
+describe('Top-20 default threat-relevant count on bundled Enterprise 20.1 (P2-10)', () => {
   let domain: Domain;
   beforeAll(async () => {
     const bundle = await (await fetch('assets/data/enterprise-attack.json')).json();
