@@ -17,3 +17,8 @@
 id = "GHSA-vfj7-8cjw-p6xm"  # CVE-2026-93687: braces <=3.0.3 stack-exhaustion DoS on deeply nested patterns
 ignoreUntil = 2027-01-06
 reason = "No fixed release exists (3.0.3 is latest on npm, last_affected 3.0.3). braces is a dev-only transitive of karma, chokidar and stylelint/micromatch; the only input it sees is glob patterns from this repository's own config, never untrusted data. Re-check for a patched release at the ignoreUntil date."
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"  # CVE-2026-144291: glob <=14.0.5 absolute `ignore` pattern silently bypassed when the root/cwd path contains braces
+ignoreUntil = 2027-01-06
+reason = "Dev-only transitive of karma 6.4.4 (and its rimraf 3) — the only two instances of glob 7.2.3 in the lockfile. The bypass needs the `ignore` option with a brace in the root/cwd path; karma's file-list.js calls `new Glob(pattern, { cwd: '/', follow: true, nodir: true, sync: true })` with no `ignore` and a cwd fixed at '/', and rimraf 3 passes no `ignore` by default, so the vulnerable path cannot be reached. The only fixed release is glob 14.0.6, which removes the synchronous Glob API karma relies on (dropped in glob 9) and breaks `ng test` (verified: file-list.js:74 reads `.found` off `new Glob({sync:true})`, undefined in glob 14); karma 6.4.4 is the last release, so no parent bump fixes it. Moving the unit suite off Karma is the real fix. Re-check at the ignoreUntil date."
