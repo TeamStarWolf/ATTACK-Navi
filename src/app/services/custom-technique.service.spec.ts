@@ -98,14 +98,14 @@ describe('CustomTechniqueService', () => {
     expect(service.getAll().length).toBe(0);
   });
 
-  it('should update count$ after delete', (done) => {
+  it('should update count$ after delete', () => new Promise<void>((done) => {
     const created = service.create({ ...baseTechnique });
     service.delete(created.id);
     service.count$.subscribe(count => {
       expect(count).toBe(0);
       done();
     });
-  });
+  }));
 
   // --- getAll() ---
 
@@ -149,7 +149,7 @@ describe('CustomTechniqueService', () => {
 
   // --- BehaviorSubjects ---
 
-  it('should emit the updated list via techniques$', (done) => {
+  it('should emit the updated list via techniques$', () => new Promise<void>((done) => {
     service.create({ ...baseTechnique });
     service.techniques$.subscribe(list => {
       if (list.length === 1) {
@@ -157,7 +157,7 @@ describe('CustomTechniqueService', () => {
         done();
       }
     });
-  });
+  }));
 
   it('should emit the correct count via count$ after create', () => {
     service.create({ ...baseTechnique });
@@ -166,10 +166,10 @@ describe('CustomTechniqueService', () => {
     expect(lastCount).toBe(1);
   });
 
-  it('should emit count 0 via count$ when starting fresh', (done) => {
+  it('should emit count 0 via count$ when starting fresh', () => new Promise<void>((done) => {
     service.count$.subscribe(count => {
       expect(count).toBe(0);
       done();
     });
-  });
+  }));
 });

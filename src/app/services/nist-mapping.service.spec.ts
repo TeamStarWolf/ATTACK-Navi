@@ -51,7 +51,7 @@ describe('NistMappingService', () => {
     });
   }
 
-  it('loads and indexes mappings on construction', (done) => {
+  it('loads and indexes mappings on construction', () => new Promise<void>((done) => {
     service.loaded$.subscribe(loaded => {
       if (loaded) {
         const controls = service.getControlsForTechnique('T1078');
@@ -62,9 +62,9 @@ describe('NistMappingService', () => {
       }
     });
     flushFixture();
-  });
+  }));
 
-  it('skips mappings with non-complete status', (done) => {
+  it('skips mappings with non-complete status', () => new Promise<void>((done) => {
     service.loaded$.subscribe(loaded => {
       if (loaded) {
         expect(service.getControlsForTechnique('T9999')).toEqual([]);
@@ -72,9 +72,9 @@ describe('NistMappingService', () => {
       }
     });
     flushFixture();
-  });
+  }));
 
-  it('returns empty array for unknown technique', (done) => {
+  it('returns empty array for unknown technique', () => new Promise<void>((done) => {
     service.loaded$.subscribe(loaded => {
       if (loaded) {
         expect(service.getControlsForTechnique('T0000')).toEqual([]);
@@ -82,9 +82,9 @@ describe('NistMappingService', () => {
       }
     });
     flushFixture();
-  });
+  }));
 
-  it('handles HTTP error gracefully without throwing', (done) => {
+  it('handles HTTP error gracefully without throwing', () => new Promise<void>((done) => {
     // After error, subsequent queries should return empty (not throw)
     setTimeout(() => {
       expect(service.getControlsForTechnique('T9999')).toEqual([]);
@@ -92,5 +92,5 @@ describe('NistMappingService', () => {
     }, 50);
     const req = httpMock.expectOne(r => r.url.includes('nist_800_53'));
     req.error(new ProgressEvent('boom'));
-  });
+  }));
 });

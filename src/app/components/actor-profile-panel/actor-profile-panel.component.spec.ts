@@ -178,7 +178,7 @@ describe('ActorProfilePanelComponent threat profile (P2-11)', () => {
 
   function configure(): void {
     currentSource = { kind: 'top-groups', n: 20 };
-    setSource = jasmine.createSpy('setSource').and.callFake((s) => { currentSource = s; });
+    setSource = jasmine.createSpy('setSource').and.callFake((s: { kind: string; ids?: string[]; n?: number }) => { currentSource = s; });
     const domain = { name: 'Enterprise ATT&CK', groups: [group], techniques: [], campaigns: [] } as unknown as Domain;
     TestBed.configureTestingModule({
       imports: [ActorProfilePanelComponent],

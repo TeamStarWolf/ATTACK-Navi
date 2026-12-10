@@ -90,7 +90,7 @@ describe('TelemetryCoverageService', () => {
     expect(after.pct).toBeGreaterThan(0);
   });
 
-  it('emits on status$ when toggled', (done) => {
+  it('emits on status$ when toggled', () => new Promise<void>((done) => {
     const matrix = svc.buildMatrix();
     const target = matrix[0].key;
     const seen: Array<Set<string>> = [];
@@ -103,7 +103,7 @@ describe('TelemetryCoverageService', () => {
       }
     });
     svc.toggle(target);
-  });
+  }));
 
   it('survives malformed localStorage', () => {
     localStorage.setItem('attacknavi.telemetry-coverage.v1', '{not valid json');

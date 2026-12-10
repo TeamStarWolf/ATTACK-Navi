@@ -16,12 +16,12 @@ describe('SavedViewsService', () => {
 
   afterEach(() => localStorage.clear());
 
-  it('starts empty when localStorage is fresh', (done) => {
+  it('starts empty when localStorage is fresh', () => new Promise<void>((done) => {
     service.views$.subscribe(views => {
       expect(views).toEqual([]);
       done();
     });
-  });
+  }));
 
   it('saveCurrentView creates and persists a view', () => {
     const v = service.saveCurrentView('Test View', 'desc');
@@ -45,7 +45,7 @@ describe('SavedViewsService', () => {
     expect(stored.length).toBe(0);
   });
 
-  it('persisted views survive a service re-instantiation', (done) => {
+  it('persisted views survive a service re-instantiation', () => new Promise<void>((done) => {
     service.saveCurrentView('Persistent', '');
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
@@ -55,5 +55,5 @@ describe('SavedViewsService', () => {
       expect(views[0].name).toBe('Persistent');
       done();
     });
-  });
+  }));
 });

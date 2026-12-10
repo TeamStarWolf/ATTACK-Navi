@@ -19,7 +19,7 @@ describe('CriProfileService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('parses CRI Profile mappings and resolves human-readable function labels', (done) => {
+  it('parses CRI Profile mappings and resolves human-readable function labels', () => new Promise<void>((done) => {
     service.loaded$.subscribe(loaded => {
       if (loaded) {
         const ctrls = service.getControlsForTechnique('T1078');
@@ -46,9 +46,9 @@ describe('CriProfileService', () => {
         status: 'complete',
       }],
     });
-  });
+  }));
 
-  it('groups controls by category for a technique', (done) => {
+  it('groups controls by category for a technique', () => new Promise<void>((done) => {
     service.loaded$.subscribe(loaded => {
       if (loaded) {
         const grouped = service.getGroupedControls('T1078');
@@ -75,9 +75,9 @@ describe('CriProfileService', () => {
         },
       ],
     });
-  });
+  }));
 
-  it('returns empty results when load fails', (done) => {
+  it('returns empty results when load fails', () => new Promise<void>((done) => {
     let count = 0;
     service.loaded$.subscribe(() => {
       count++;
@@ -88,5 +88,5 @@ describe('CriProfileService', () => {
     });
     const req = httpMock.expectOne(r => r.url.includes('cri_profile'));
     req.error(new ProgressEvent('boom'));
-  });
+  }));
 });

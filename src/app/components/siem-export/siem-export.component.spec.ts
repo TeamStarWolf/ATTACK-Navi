@@ -148,7 +148,7 @@ describe('SiemExportComponent', () => {
     expect(component.suricataRuleCount).toBe(7);
     expect(component.fileExtension).toBe('rules');
     const passed = suricata.generateRulesForTechniques.calls.mostRecent().args[0];
-    expect(passed.map(t => t.attackId)).toEqual(['T1059', 'T1059.001']);
+    expect(passed.map((t: { attackId: string }) => t.attackId)).toEqual(['T1059', 'T1059.001']);
 
     component.onPlatformChange('zeek');
     expect(component.generatedContent).toBe('# zeek package');

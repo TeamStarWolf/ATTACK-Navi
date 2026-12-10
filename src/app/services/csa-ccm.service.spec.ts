@@ -20,7 +20,7 @@ describe('CsaCcmService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('parses mapping_objects on load', (done) => {
+  it('parses mapping_objects on load', () => new Promise<void>((done) => {
     service.loaded$.subscribe(loaded => {
       if (loaded) {
         const ctrls = service.getControlsForTechnique('T1021');
@@ -41,7 +41,7 @@ describe('CsaCcmService', () => {
         status: 'complete',
       }],
     });
-  });
+  }));
 
   it('records an HTTP error as failed, never as loaded, and exposes empty results (E1.3)', () => {
     let loaded: boolean | undefined;
