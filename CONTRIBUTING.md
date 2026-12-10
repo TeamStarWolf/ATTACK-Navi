@@ -54,7 +54,7 @@ This runs `ng serve` and opens the development server at `http://localhost:4200/
 npm test
 ```
 
-This runs `ng test` using Vitest with Chromium (via Playwright). Specs are written in the Jasmine style, which a compatibility shim (`src/testing/vitest-setup.ts`) maps onto Vitest.
+This runs `ng test` using Vitest with Chromium (via Playwright). Specs are written in the Jasmine style, which a compatibility shim (`src/testing/vitest-setup.ts`) maps onto Vitest. On a fresh clone, provision the browser first with `npx playwright install chromium` (or set `CHROME_BIN` to a local Chrome/Chromium, as CI does); otherwise the unit run has no browser to launch.
 
 ### Build for Production
 

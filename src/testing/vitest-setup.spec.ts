@@ -11,6 +11,7 @@
 // changed a Jasmine failure MESSAGE, never pass/fail); its message is restored
 // per spec as each is converted to `expect(x, msg)`. The cases below prove the
 // passthrough still fails when the wrapped matcher fails.
+import { it as vitestIt } from 'vitest';
 
 describe('jasmine->vitest compat shim', () => {
   describe('toBeTrue / toBeFalse (strict)', () => {
@@ -272,6 +273,108 @@ describe('jasmine->vitest compat shim', () => {
     it('the same createSpy still returns its configured value (second test)', () => {
       // Fails if teardown wrongly reset vi.fn() doubles.
       expect(shared()).toBe(7);
+    });
+  });
+
+  // --- Equality strictness (Jasmine 5.6.0 parity) -----------------------
+  // Jasmine's deep equality is stricter than Vitest's default on two axes the
+  // specs rely on: undefined-valued keys are significant, and object types are
+  // significant. Each matcher that compares deeply must tell those apart; the
+  // must-fail side proves the matcher is not silently loose.
+  class Point {
+    constructor(public x = 1) {}
+  }
+
+  describe('toEqual (strict: undefined keys + object type)', () => {
+    it('equal objects match; a self-equal class instance matches', () => {
+      expect({ a: 1, b: 2 }).toEqual({ a: 1, b: 2 });
+      expect(new Point(3)).toEqual(new Point(3));
+    });
+    it('a key present with value undefined is NOT equal to the key absent', () => {
+      // Vitest's default toEqual would call these equal; Jasmine (and the shim)
+      // do not.
+      expect(() => expect({ a: undefined, b: 2 }).toEqual({ b: 2 })).toThrow();
+    });
+    it('a class instance is NOT equal to a plain object with the same fields', () => {
+      expect(() => expect(new Point(1)).toEqual({ x: 1 })).toThrow();
+    });
+  });
+
+  describe('toContain (strict deep membership)', () => {
+    it('contains a deeply-equal element', () => {
+      expect([{ a: 1 }, { a: 2 }]).toContain(jasmine.objectContaining({ a: 2 }));
+    });
+    it('a member differing only by an undefined-valued key is NOT contained', () => {
+      expect(() => expect([{ b: 2 }]).toContain({ a: undefined, b: 2 })).toThrow();
+    });
+  });
+
+  describe('toHaveBeenCalledWith / toHaveBeenCalledOnceWith (strict args)', () => {
+    it('matches call args by deep equality', () => {
+      const spy = jasmine.createSpy('s');
+      spy({ a: 1 });
+      expect(spy).toHaveBeenCalledWith({ a: 1 });
+      expect(spy).toHaveBeenCalledOnceWith({ a: 1 });
+    });
+    it('args differing only by an undefined-valued key do NOT match', () => {
+      const spy = jasmine.createSpy('s');
+      spy({ b: 2 });
+      expect(() => expect(spy).toHaveBeenCalledWith({ a: undefined, b: 2 })).toThrow();
+      expect(() => expect(spy).toHaveBeenCalledOnceWith({ a: undefined, b: 2 })).toThrow();
+    });
+  });
+
+  describe('jasmine.objectContaining (strict, key-present)', () => {
+    it('matches when every sample key is present and strictly equal, folding nested matchers', () => {
+      expect(jasmine.objectContaining({ a: 1 }).asymmetricMatch({ a: 1, b: 2 })).toBe(true);
+      expect(jasmine.objectContaining({ a: jasmine.any(Number) }).asymmetricMatch({ a: 5 })).toBe(true);
+    });
+    it('a sample key with value undefined requires the key to be PRESENT', () => {
+      // Vitest's built-in objectContaining({a: undefined}) matches {b: 2}; this
+      // one does not.
+      expect(jasmine.objectContaining({ a: undefined }).asymmetricMatch({ b: 2 })).toBe(false);
+    });
+    it('compares sample values by object type', () => {
+      expect(jasmine.objectContaining({ p: { x: 1 } }).asymmetricMatch({ p: new Point(1) })).toBe(false);
+    });
+  });
+
+  describe('toThrowError (Jasmine whole-message match)', () => {
+    it('a string argument matches the WHOLE message, and RegExp tests it', () => {
+      expect(() => {
+        throw new Error('Invalid JSON');
+      }).toThrowError('Invalid JSON');
+      expect(() => {
+        throw new Error('no group with id or attackId');
+      }).toThrowError(/attackId/);
+    });
+    it('a string that is only a SUBSTRING of the message does NOT match', () => {
+      // Vitest's toThrow('Invalid') would pass on 'Invalid JSON payload';
+      // Jasmine's toThrowError (and the shim) require the whole message.
+      expect(() =>
+        expect(() => {
+          throw new Error('Invalid JSON payload');
+        }).toThrowError('Invalid JSON'),
+      ).toThrow();
+    });
+    it('a function that does not throw fails toThrowError', () => {
+      expect(() => expect(() => undefined).toThrowError('x')).toThrow();
+    });
+  });
+
+  // --- No-assertion gate ------------------------------------------------
+  // karma.conf.js on the base commit set `failSpecWithNoExpectations: true`, so
+  // a spec that ran no expectation FAILED. vitest-base.config.mts restores it
+  // via `test.expect.requireAssertions`. This entry is the permanent guard: its
+  // body runs NO expectation, so the gate makes it throw; `it.fails` inverts,
+  // so it passes ONLY while the gate is active. If the gate ever regresses,
+  // this entry fails loudly.
+  describe('no-assertion gate (requireAssertions)', () => {
+    // The builder's injected global `it` has no `.fails` modifier; the `it`
+    // imported from 'vitest' does, and registers into the current suite the
+    // same way, so use it just for this guard.
+    vitestIt.fails('a test that asserts nothing is failed by the gate', () => {
+      // intentionally empty — no expect() call.
     });
   });
 });

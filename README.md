@@ -152,12 +152,14 @@ npm start
 ### Tests
 
 ```bash
-npx ng test --watch=false --browsers=ChromiumHeadless
+# Provision a browser for the unit tests first (unless CHROME_BIN already points
+# at a local Chrome/Chromium — see below):
 npx playwright install chromium
+npx ng test --watch=false --browsers=ChromiumHeadless
 npx playwright test
 ```
 
-Unit specs run under Vitest (the `@angular/build:unit-test` builder, Chromium via Playwright); a small compatibility shim provides the Jasmine APIs the specs still use. They sit next to the code they test as `*.spec.ts` files under `src/`. Locally, the Playwright suite in `e2e/` starts `ng serve` on port 4200, or reuses one that is already running. `e2e/visual.spec.ts` compares screenshots against baselines captured on Windows; those tests are skipped when `CI` is set, and `npm run test:visual:update` regenerates the baselines. The proxy has its own tests: run `npm run proxy:install` once, then `npm test --prefix server`.
+Unit specs run under Vitest (the `@angular/build:unit-test` builder, Chromium via Playwright); a small compatibility shim provides the Jasmine APIs the specs still use. The runner launches the Chromium that `npx playwright install chromium` downloads, or — if `CHROME_BIN` is set — the binary it names; CI sets `CHROME_BIN` to the runner's system Chrome, so it needs no separate browser-install step. They sit next to the code they test as `*.spec.ts` files under `src/`. Locally, the Playwright suite in `e2e/` starts `ng serve` on port 4200, or reuses one that is already running. `e2e/visual.spec.ts` compares screenshots against baselines captured on Windows; those tests are skipped when `CI` is set, and `npm run test:visual:update` regenerates the baselines. The proxy has its own tests: run `npm run proxy:install` once, then `npm test --prefix server`.
 
 ### Build
 

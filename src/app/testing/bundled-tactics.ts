@@ -3,8 +3,9 @@
 //
 // Spec helper: the tactic vocabulary of every STIX bundle shipped under
 // src/assets/data, read from the real files the app loads in bundled mode.
-// Karma serves src/assets at /assets, so the bundles are fetched once per
-// run and shared by every spec that imports this module.
+// The unit-test builder's Vite server serves src/assets at /assets (the specs
+// fetch the bundles by their relative `assets/...` path), so the bundles are
+// fetched once per run and shared by every spec that imports this module.
 
 export interface BundledTactic {
   shortname: string;

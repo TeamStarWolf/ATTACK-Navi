@@ -25,8 +25,39 @@
 //    Jasmine they keep their return values and history until reconfigured).
 //  - A second `spyOn` of the same member THROWS, as Jasmine does.
 import { afterEach, expect, vi } from 'vitest';
+import { equals as vitestDeepEquals, iterableEquality, typeEquality } from '@vitest/expect';
 
 type AnyFn = (...args: any[]) => any;
+
+// Jasmine 5.6.0 deep equality is stricter than Vitest's default `toEqual`/
+// `this.equals` on two axes the specs depend on: a key whose value is undefined
+// is significant (`{a: undefined, b: 2}` does NOT equal `{b: 2}`) and object
+// TYPE is significant (a class instance does NOT equal a plain object with the
+// same fields). Vitest exposes exactly those two as its *strict* tester (the
+// 4th `strictCheck` argument of `equals`, i.e. `toStrictEqual` semantics), so
+// every equality-bearing matcher in the shim routes through strict equality to
+// keep Jasmine pass/fail. Strict is ALSO strict on array sparseness (a hole vs
+// an explicit undefined), where Jasmine is lenient; no spec compares a sparse
+// array (the full suite stays green), and if one ever did it would surface as a
+// failure to report, never a silently loosened assertion.
+//   - Inside a matcher: `this.equals(a, b, strictTesters(this), true)`.
+//   - Outside one (jasmine.objectContaining): the module-level `equals` with
+//     the same testers and strictCheck true; it still honours nested asymmetric
+//     matchers natively.
+//
+// The `strictCheck` flag alone covers undefined-valued keys. OBJECT TYPE is a
+// separate concern that `toStrictEqual` enforces through a `typeEquality`
+// custom tester, so that tester (plus `iterableEquality`, which Vitest's own
+// toEqual already uses for Map/Set) is added here. `sparseArrayEquality` is
+// deliberately NOT added: it is the piece of toStrictEqual that makes a hole
+// differ from an explicit undefined, which is exactly where Jasmine is lenient.
+// Net effect vs Vitest's default toEqual: +undefined-key and +object-type
+// strictness, nothing else — precisely the two axes Jasmine 5.6.0 adds.
+const STRICT = true;
+const JASMINE_TESTERS: any[] = [iterableEquality, typeEquality];
+function strictTesters(self: { customTesters?: any[] }): any[] {
+  return [...(self.customTesters ?? []), ...JASMINE_TESTERS];
+}
 
 // --- Custom matchers ------------------------------------------------------
 expect.extend({
@@ -42,9 +73,76 @@ expect.extend({
       message: () => `expected ${this.utils.printReceived(received)} to be false`,
     };
   },
+  // Jasmine's toEqual distinguishes undefined-valued keys and object types;
+  // Vitest's default toEqual ignores both. Route the ~1,400 toEqual assertions
+  // through the strict tester so they keep Jasmine 5.6.0 pass/fail. (See the
+  // STRICT note above.)
+  toEqual(received: unknown, expected: unknown) {
+    const pass = this.equals(received, expected, strictTesters(this), STRICT);
+    return {
+      pass,
+      message: () =>
+        `expected ${this.utils.printReceived(received)} to${this.isNot ? ' not' : ''} deeply equal ` +
+        this.utils.printExpected(expected),
+    };
+  },
+  // Jasmine's toHaveBeenCalledWith (58 calls) uses Jasmine deep equality over
+  // the call args, honouring asymmetric matchers; Vitest's built-in uses the
+  // loose tester. Override so an argument object with an undefined-valued key or
+  // a distinct type is told apart, as Jasmine does.
+  toHaveBeenCalledWith(received: any, ...expected: unknown[]) {
+    const calls: unknown[][] = received?.mock?.calls ?? [];
+    const pass = calls.some((c) => this.equals(c, expected, strictTesters(this), STRICT));
+    return {
+      pass,
+      message: () =>
+        `expected spy to have been called with ${this.utils.printExpected(expected)}; ` +
+        (calls.length ? `calls: ${this.utils.printReceived(calls)}` : 'it was never called'),
+    };
+  },
+  // Jasmine 5.6.0 `toThrowError(string)` requires the WHOLE message to equal the
+  // string — a substring fails (measured). Vitest's `toThrow(string)` is a
+  // substring match, so without this the 3 full-string specs in
+  // layers.service.spec.ts would silently accept a shorter message. A RegExp
+  // tests the message, an Error subclass matches by instanceof, and no argument
+  // matches any throw — covering the 3 regex specs too. (toThrow is left as
+  // Vitest's built-in: no production spec passes it a string, and the only
+  // rejects.toThrow is in this shim's own spec.)
+  toThrowError(received: unknown, expected?: unknown) {
+    if (typeof received !== 'function') {
+      return {
+        pass: false,
+        message: () => `expected a function that throws, got ${this.utils.printReceived(received)}`,
+      };
+    }
+    let threw = false;
+    let error: unknown;
+    try {
+      (received as () => unknown)();
+    } catch (e) {
+      threw = true;
+      error = e;
+    }
+    if (!threw) {
+      return { pass: false, message: () => `expected the function to throw` };
+    }
+    const msg = error instanceof Error ? error.message : String(error);
+    let pass: boolean;
+    if (expected === undefined) pass = true;
+    else if (typeof expected === 'string') pass = msg === expected; // Jasmine: whole-message match
+    else if (expected instanceof RegExp) pass = expected.test(msg);
+    else if (typeof expected === 'function') pass = error instanceof (expected as AnyFn);
+    else pass = this.equals(error, expected, strictTesters(this), STRICT);
+    return {
+      pass,
+      message: () =>
+        `expected the thrown message ${this.utils.printReceived(msg)} to${this.isNot ? ' not' : ''} match ` +
+        this.utils.printExpected(expected),
+    };
+  },
   toHaveBeenCalledOnceWith(received: any, ...expected: unknown[]) {
     const calls: unknown[][] = received?.mock?.calls ?? [];
-    const pass = calls.length === 1 && this.equals(calls[0], expected);
+    const pass = calls.length === 1 && this.equals(calls[0], expected, strictTesters(this), STRICT);
     return {
       pass,
       message: () =>
@@ -78,7 +176,7 @@ expect.extend({
     const matchOne = (candidate: unknown) =>
       expected && typeof (expected as { asymmetricMatch?: unknown }).asymmetricMatch === 'function'
         ? (expected as { asymmetricMatch: (o: unknown) => boolean }).asymmetricMatch(candidate)
-        : this.equals(candidate, expected);
+        : this.equals(candidate, expected, strictTesters(this), STRICT);
     const result = (pass: boolean) => ({
       pass,
       message: () =>
@@ -290,7 +388,23 @@ let defaultTimeoutInterval = 5000;
 (globalThis as any).jasmine = {
   createSpy,
   createSpyObj,
-  objectContaining: (o: Record<string, unknown>) => expect.objectContaining(o),
+  // Jasmine's objectContaining requires each sample key to be PRESENT in the
+  // actual object and its value to be Jasmine-equal; Vitest's built-in treats a
+  // sample value of `undefined` as matching an absent key (`objectContaining({a:
+  // undefined})` matches `{}`) and compares values with the loose tester. This
+  // version requires the key to be present and compares strictly, while still
+  // honouring nested asymmetric matchers (jasmine.any, etc.), which the
+  // module-level `equals` folds in natively.
+  objectContaining: (o: Record<string, unknown>) => ({
+    asymmetricMatch: (actual: unknown) =>
+      actual != null &&
+      typeof actual === 'object' &&
+      Object.keys(o).every(
+        (k) => k in (actual as object) && vitestDeepEquals(o[k], (actual as Record<string, unknown>)[k], JASMINE_TESTERS, STRICT),
+      ),
+    toString: () => 'ObjectContaining',
+    toAsymmetricMatcher: () => `ObjectContaining ${JSON.stringify(o)}`,
+  }),
   arrayContaining: (a: unknown[]) => expect.arrayContaining(a),
   stringMatching: (s: string | RegExp) => expect.stringMatching(s),
   stringContaining: (s: string) => expect.stringContaining(s),

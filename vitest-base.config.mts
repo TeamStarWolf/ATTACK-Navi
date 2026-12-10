@@ -15,6 +15,20 @@ import { defineConfig } from 'vitest/config';
 // ("Rolldown doesn't have an option to support Zone.js/async-await, so we need
 // to support es2016"). Guarded by src/testing/async-downlevel.probe.spec.ts.
 export default defineConfig({
+  test: {
+    // Restore Karma's `failSpecWithNoExpectations: true` (karma.conf.js on the
+    // base commit): a test that runs NO expectation FAILS, rather than passing
+    // silently. Honoured by @angular/build:unit-test, which loads this file as
+    // Vitest's base config and merges its `test` block (vitest/.../plugins.js
+    // reads `config.test` and mergeConfig's it in). Per Vitest's docs this is
+    // the same as calling `expect.hasAssertions()` at the start of every test.
+    // Guarded permanently by the "no-assertion gate" case in
+    // src/testing/vitest-setup.spec.ts (it.fails — a zero-expectation test that
+    // only "passes" because the gate makes it throw).
+    expect: {
+      requireAssertions: true,
+    },
+  },
   optimizeDeps: {
     rolldownOptions: {
       transform: {
