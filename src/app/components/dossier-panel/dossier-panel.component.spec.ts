@@ -83,9 +83,9 @@ describe('DossierPanelComponent', () => {
     onDemandLoaded$ = new Subject<boolean>();
     dossierService.onDemandLoaded.and.returnValue(onDemandLoaded$);
     dossierService.load.and.returnValue(of(loaded));
-    dossierService.reevaluate.and.callFake(d => d);
-    dossierService.recomputeF3.and.callFake(d => ({ ...d, f3: { techniques: [{ id: 'T1190', name: 'Exploit', url: '' }] } }));
-    dossierService.recomputeEnrichment.and.callFake(d => d);
+    dossierService.reevaluate.and.callFake((d: CveDossier) => d);
+    dossierService.recomputeF3.and.callFake((d: CveDossier) => ({ ...d, f3: { techniques: [{ id: 'T1190', name: 'Exploit', url: '' }] } }));
+    dossierService.recomputeEnrichment.and.callFake((d: CveDossier) => d);
 
     cveService = Object.assign(
       jasmine.createSpyObj<CveService>('CveService', ['loadKev', 'getCachedCve', 'fetchCve']),
@@ -168,7 +168,7 @@ describe('DossierPanelComponent', () => {
 
   it('re-evaluates the verdict when the KEV catalogue lands and shows the new outcome', () => {
     setup(CVE);
-    dossierService.reevaluate.and.callFake(d => ({
+    dossierService.reevaluate.and.callFake((d: CveDossier) => ({
       ...d,
       isKev: true,
       kevDueDate: '2026-02-01',

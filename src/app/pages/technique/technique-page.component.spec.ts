@@ -423,8 +423,22 @@ describe('AppComponent on the technique page (P2-18, S15)', () => {
       filterService.selectedTechnique$.pipe(take(1)).subscribe(t => (now = t));
       return now as Technique | null;
     };
+    // The drawer is an @defer (on immediate) block, so it arrives through a
+    // dynamic import. The Karma/esbuild test build inlines that dependency and
+    // the drawer is present after one change-detection pass; the Vite test
+    // runner serves it as a real dynamic import that resolves on later
+    // microtasks. Wait for the trigger, bounded, the same way
+    // app.component.spec.ts does — not whenStable(), because the boot's data
+    // requests stay pending on the testing backend and it never settles.
+    const settleSidebar = async () => {
+      for (let i = 0; i < 100 && !sidebar(); i++) {
+        await new Promise<void>((r) => setTimeout(r, 20));
+        fixture.detectChanges();
+      }
+    };
 
     await nav(() => router.navigateByUrl('/matrix'));
+    await settleSidebar();
     expect(sidebar()).not.toBeNull();
     await nav(() => router.navigateByUrl('/technique/enterprise/T1078'));
     filterService.selectTechnique(technique);
@@ -433,6 +447,7 @@ describe('AppComponent on the technique page (P2-18, S15)', () => {
 
     // Open in matrix: the selection travels with the navigation and the drawer opens on it.
     await nav(() => router.navigate(['/matrix'], { state: { keepTechniqueSelection: true } }));
+    await settleSidebar();
     expect(sidebar()).not.toBeNull();
     expect(selectedNow()).toBe(technique);
     expect((fixture.nativeElement as HTMLElement).querySelector('.sidebar.open .attack-id')?.textContent).toBe('T1078');

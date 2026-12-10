@@ -110,15 +110,15 @@ describe('LibraryService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('exposes the library via library$ observable', (done) => {
+  it('exposes the library via library$ observable', () => new Promise<void>((done) => {
     service.library$.subscribe(data => {
       expect(data.assets.length).toBe(5);
       expect(data.counts.tool).toBe(3);
       done();
     });
-  });
+  }));
 
-  it('falls back to EMPTY data on HTTP failure', (done) => {
+  it('falls back to EMPTY data on HTTP failure', () => new Promise<void>((done) => {
     // New service instance for the failure case
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -135,7 +135,7 @@ describe('LibraryService', () => {
       failHttp.verify();
       done();
     });
-  });
+  }));
 
   describe('getAssetsForTactic', () => {
     it('returns assets that include the given tactic slug', () => {

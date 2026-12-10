@@ -15,14 +15,14 @@ describe('ControlsService', () => {
   afterEach(() => localStorage.clear());
 
   describe('CRUD lifecycle', () => {
-    it('starts with empty controls list', (done) => {
+    it('starts with empty controls list', () => new Promise<void>((done) => {
       service.controls$.subscribe(controls => {
         expect(controls).toEqual([]);
         done();
       });
-    });
+    }));
 
-    it('addControl appends a new control with auto-generated id', (done) => {
+    it('addControl appends a new control with auto-generated id', () => new Promise<void>((done) => {
       service.addControl({
         name: 'EDR Block',
         description: 'Block suspicious binaries',
@@ -37,7 +37,7 @@ describe('ControlsService', () => {
         expect(controls[0].id).toBeTruthy();
         done();
       });
-    });
+    }));
 
     it('updateControl mutates the matching id', () => {
       service.addControl({ name: 'X', description: '', framework: 'NIST', category: 'EDR', status: 'planned', techniqueIds: [] } as any);

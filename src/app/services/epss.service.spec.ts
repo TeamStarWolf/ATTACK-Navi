@@ -20,15 +20,15 @@ describe('EpssService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('returns immediately when all CVEs are cached or input is empty', (done) => {
+  it('returns immediately when all CVEs are cached or input is empty', () => new Promise<void>((done) => {
     service.fetchScores([]).subscribe(map => {
       expect(map.size).toBe(0);
       done();
     });
     httpMock.expectNone(() => true); // no HTTP call
-  });
+  }));
 
-  it('fetches scores for uncached CVEs and caches them', (done) => {
+  it('fetches scores for uncached CVEs and caches them', () => new Promise<void>((done) => {
     service.fetchScores(['CVE-2024-0001', 'CVE-2024-0002']).subscribe(map => {
       expect(map.size).toBe(2);
       expect(map.get('CVE-2024-0001')!.epss).toBe(0.42);
@@ -47,7 +47,7 @@ describe('EpssService', () => {
         { cve: 'CVE-2024-0002', epss: '0.18', percentile: '0.50', date: '2026-04-17' },
       ],
     });
-  });
+  }));
 
   // E1.3: the data-health EPSS entry used to be a hard-coded of(true). It is now a real
   // check against the API, and its outcome is the 'epss' SourceRecord.

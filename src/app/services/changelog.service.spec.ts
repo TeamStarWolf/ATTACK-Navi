@@ -19,7 +19,7 @@ describe('ChangelogService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('starts with empty releases list before HTTP completes', (done) => {
+  it('starts with empty releases list before HTTP completes', () => new Promise<void>((done) => {
     let firstEmission = true;
     service.releases$.subscribe(rs => {
       if (firstEmission) {
@@ -30,9 +30,9 @@ describe('ChangelogService', () => {
     });
     // Drain the in-flight request so verify() doesn't complain
     httpMock.expectOne(r => r.url.includes('releases')).flush([]);
-  });
+  }));
 
-  it('loads releases from MITRE GitHub on construction', (done) => {
+  it('loads releases from MITRE GitHub on construction', () => new Promise<void>((done) => {
     service.releases$.subscribe(rs => {
       if (rs.length > 0) {
         expect(rs[0].tag).toBe('ATT&CK-v17.1');
@@ -50,9 +50,9 @@ describe('ChangelogService', () => {
         html_url: 'https://github.com/mitre-attack/attack-stix-data/releases/tag/v17.1',
       },
     ]);
-  });
+  }));
 
-  it('handles HTTP error without throwing', (done) => {
+  it('handles HTTP error without throwing', () => new Promise<void>((done) => {
     setTimeout(() => {
       // No assertion beyond "didn't throw" — releases$ stays empty
       service.releases$.subscribe(rs => {
@@ -62,5 +62,5 @@ describe('ChangelogService', () => {
     }, 50);
     const req = httpMock.expectOne(r => r.url.includes('releases'));
     req.error(new ProgressEvent('boom'));
-  });
+  }));
 });

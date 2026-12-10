@@ -32,7 +32,7 @@ describe('CustomMitigationService', () => {
     expect(service.all.length).toBe(1);
   });
 
-  it('update() mutates by id and refreshes updatedAt', (done) => {
+  it('update() mutates by id and refreshes updatedAt', () => new Promise<void>((done) => {
     const cm = service.create({
       name: 'Original',
       description: '',
@@ -48,7 +48,7 @@ describe('CustomMitigationService', () => {
       expect(after.updatedAt).not.toBe(originalUpdated);
       done();
     }, 10);
-  });
+  }));
 
   it('delete() removes by id', () => {
     const cm = service.create({

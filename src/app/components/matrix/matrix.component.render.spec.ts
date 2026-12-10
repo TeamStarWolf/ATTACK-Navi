@@ -384,7 +384,7 @@ describe('MatrixComponent (rendered, My marks and Threat gaps, P2-17)', () => {
     const error = spyOn(console, 'error').and.callThrough();
     const warn = spyOn(console, 'warn').and.callThrough();
     ng0101 = () => [...error.calls.allArgs(), ...warn.calls.allArgs()]
-      .filter(args => args.some(a => String((a as { message?: unknown })?.message ?? a).includes('NG0101')));
+      .filter((args: unknown[]) => args.some((a: unknown) => String((a as { message?: unknown })?.message ?? a).includes('NG0101')));
   });
 
   afterEach(() => {
