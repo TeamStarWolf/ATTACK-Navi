@@ -362,13 +362,6 @@ describe('jasmine->vitest compat shim', () => {
     });
   });
 
-  // --- No-assertion gate ------------------------------------------------
-  // karma.conf.js on the base commit set `failSpecWithNoExpectations: true`, so
-  // a spec that ran no expectation FAILED. vitest-base.config.mts restores it
-  // via `test.expect.requireAssertions`. This entry is the permanent guard: its
-  // body runs NO expectation, so the gate makes it throw; `it.fails` inverts,
-  // so it passes ONLY while the gate is active. If the gate ever regresses,
-  // this entry fails loudly.
   // --- Equality: collections, buffers, and the stricter-than-Jasmine pins ---
   describe('toEqual — Set / Map (strict members, order-insensitive)', () => {
     it('Sets and Maps match regardless of insertion order', () => {
@@ -450,6 +443,39 @@ describe('jasmine->vitest compat shim', () => {
     it('an Error is not a different Error subclass with the same message', () => {
       expect(() => expect(new Error('m')).toEqual(new TypeError('m'))).toThrow();
       expect(new Error('m')).toEqual(new Error('m')); // same class, same message: equal
+    });
+  });
+
+  describe('toEqual — Set/Map subclass, Map keys, invalid Date (round-4 fixes)', () => {
+    class MySet extends Set {}
+    class MyMap extends Map {}
+    const mkMyMap = () => {
+      const m = new MyMap();
+      m.set(1, 'a');
+      return m;
+    };
+    it('a Set/Map subclass is NOT equal to the base type with the same contents', () => {
+      expect(() => expect(new MySet(['a'])).toEqual(new Set(['a']))).toThrow();
+      expect(() => expect(mkMyMap()).toEqual(new Map([[1, 'a']]))).toThrow();
+    });
+    it('same-subclass instances with the same contents stay equal', () => {
+      expect(new MySet(['a'])).toEqual(new MySet(['a']));
+      expect(mkMyMap()).toEqual(mkMyMap());
+    });
+    it('Map object keys are matched by identity, not deep equality', () => {
+      const k = { id: 1 };
+      expect(new Map([[k, 'v']])).toEqual(new Map([[k, 'v']])); // same key object: equal
+      // distinct but deep-equal key objects: NOT equal (Jasmine looks keys up by identity)
+      expect(() => expect(new Map([[{ id: 1 }, 'v']])).toEqual(new Map([[{ id: 1 }, 'v']]))).toThrow();
+    });
+    it('an asymmetric matcher used AS a Map key still matches', () => {
+      // must be preserved when keys are compared by identity
+      const sample = new Map<unknown, string>([[jasmine.objectContaining({ id: 1 }), 'v']]);
+      expect(new Map<unknown, string>([[{ id: 1, extra: 9 }, 'v']])).toEqual(sample);
+    });
+    it('two invalid Dates are NOT equal; equal valid Dates are', () => {
+      expect(new Date(1e12)).toEqual(new Date(1e12));
+      expect(() => expect(new Date(NaN)).toEqual(new Date(NaN))).toThrow();
     });
   });
 

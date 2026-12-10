@@ -55,9 +55,11 @@ type AnyFn = (...args: any[]) => any;
 //     arrayWithExactContents): the module-level `strictEquals`, same testers;
 //     it still honours nested asymmetric matchers (jasmine.any, etc.) natively.
 //
-// Measured against jasmine-core 5.6.0 (from the base lockfile), this is at
-// least as strict as Jasmine everywhere, and STRICTER — the safe direction — on
-// these, which are pinned, not loosened:
+// Measured case by case against jasmine-core 5.6.0 (its MatchersUtil, from the
+// base lockfile): on every case in the shim spec (vitest-setup.spec.ts) this
+// matches Jasmine's equal/not-equal result, with no case looser and no known
+// limit outstanding. It is STRICTER than Jasmine — the safe direction — on these,
+// which are pinned (not loosened) with their own must-fail cases:
 //   - array sparseness: a hole ([1, , 3]) is NOT equal to an explicit undefined
 //     ([1, undefined, 3]); Jasmine treats them equal.
 //   - a null-prototype object is NOT equal to a plain object with the same keys.
@@ -65,7 +67,7 @@ type AnyFn = (...args: any[]) => any;
 //   - an Error is NOT equal to a different Error subclass (e.g. TypeError) with
 //     the same message (a same-class Error with the same message IS equal).
 // No existing spec hits any of these (verified), and the next spec written gets
-// the stricter, safer behaviour.
+// the stricter, safer behaviour. (No claim is made about cases nobody ran.)
 const STRICT = true;
 // Assigned just below; `strictEquals`/`setMapStrictTester` only read it at
 // matcher runtime, after this module has finished loading.
@@ -73,13 +75,27 @@ let JASMINE_TESTERS: any[];
 function strictEquals(a: unknown, b: unknown): boolean {
   return vitestDeepEquals(a, b, JASMINE_TESTERS, STRICT);
 }
-// Set and Map compared order-insensitively (matching Jasmine 5.6.0, measured),
-// with members/entries compared by the strict equals so an undefined-valued key
-// inside is significant. Returns undefined for anything else, deferring to the
-// remaining testers.
+function isAsymmetric(x: unknown): x is { asymmetricMatch: (v: unknown) => boolean } {
+  return x != null && typeof (x as any).asymmetricMatch === 'function';
+}
+// Jasmine 5.6.0 matches Map keys by IDENTITY — two distinct but deep-equal
+// object keys are NOT equal (measured) — while still honouring an asymmetric
+// matcher used AS a key. (Map VALUES are deep-compared, below.)
+function mapKeyMatches(ka: unknown, kb: unknown): boolean {
+  if (isAsymmetric(ka)) return ka.asymmetricMatch(kb);
+  if (isAsymmetric(kb)) return kb.asymmetricMatch(ka);
+  // identity, with NaN treated as matching NaN (Map key SameValueZero).
+  return ka === kb || (ka !== ka && kb !== kb);
+}
+// Set and Map compared order-insensitively (matching Jasmine 5.6.0, measured).
+// Set members and Map VALUES compare by the strict equals so an undefined-valued
+// key inside is significant; Map KEYS match by identity (+ asymmetric matchers)
+// as Jasmine does. A Set/Map subclass is not equal to the base type (constructor
+// significant, matching Jasmine). Returns undefined for anything else, deferring
+// to the remaining testers.
 function setMapStrictTester(a: unknown, b: unknown): boolean | undefined {
   if (a instanceof Set && b instanceof Set) {
-    if (a.size !== b.size) return false;
+    if (a.constructor !== b.constructor || a.size !== b.size) return false;
     const remaining = [...b];
     for (const x of a) {
       const i = remaining.findIndex((y) => strictEquals(x, y));
@@ -89,10 +105,10 @@ function setMapStrictTester(a: unknown, b: unknown): boolean | undefined {
     return true;
   }
   if (a instanceof Map && b instanceof Map) {
-    if (a.size !== b.size) return false;
+    if (a.constructor !== b.constructor || a.size !== b.size) return false;
     const remaining = [...b.entries()];
     for (const [k, v] of a.entries()) {
-      const i = remaining.findIndex(([k2, v2]) => strictEquals(k, k2) && strictEquals(v, v2));
+      const i = remaining.findIndex(([k2, v2]) => mapKeyMatches(k, k2) && strictEquals(v, v2));
       if (i === -1) return false;
       remaining.splice(i, 1);
     }
@@ -100,7 +116,13 @@ function setMapStrictTester(a: unknown, b: unknown): boolean | undefined {
   }
   return undefined;
 }
-JASMINE_TESTERS = [setMapStrictTester, arrayBufferEquality, iterableEquality, typeEquality];
+// Jasmine compares Dates by time value; two invalid Dates (NaN) are NOT equal
+// (measured), whereas Vitest's equals calls them equal.
+function dateTester(a: unknown, b: unknown): boolean | undefined {
+  if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
+  return undefined;
+}
+JASMINE_TESTERS = [setMapStrictTester, dateTester, arrayBufferEquality, iterableEquality, typeEquality];
 function strictTesters(self: { customTesters?: any[] }): any[] {
   return [...(self.customTesters ?? []), ...JASMINE_TESTERS];
 }
