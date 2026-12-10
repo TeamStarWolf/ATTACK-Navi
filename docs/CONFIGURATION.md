@@ -461,7 +461,7 @@ The repository includes a GitHub Actions workflow at `.github/workflows/deploy.y
 1. Checks out the repository
 2. Sets up Node.js 26 with npm cache
 3. Runs `npm ci` to install dependencies
-4. Runs the unit suite (`npx ng test --no-watch --browsers=ChromeHeadless`); a failing suite blocks the deploy
+4. Runs the unit suite (`npx ng test --no-watch --browsers=ChromiumHeadless`); a failing suite blocks the deploy
 5. Builds with `npx ng build --base-href /ATTACK-Navi/`
 6. Uploads the `dist/mitre-mitigation-navigator/browser` directory as a Pages artifact
 7. Deploys to the `github-pages` environment

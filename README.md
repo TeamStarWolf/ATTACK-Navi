@@ -152,12 +152,12 @@ npm start
 ### Tests
 
 ```bash
-npx ng test --watch=false --browsers=ChromeHeadless
+npx ng test --watch=false --browsers=ChromiumHeadless
 npx playwright install chromium
 npx playwright test
 ```
 
-Unit specs use Karma and Jasmine and sit next to the code they test as `*.spec.ts` files under `src/`. Locally, the Playwright suite in `e2e/` starts `ng serve` on port 4200, or reuses one that is already running. `e2e/visual.spec.ts` compares screenshots against baselines captured on Windows; those tests are skipped when `CI` is set, and `npm run test:visual:update` regenerates the baselines. The proxy has its own tests: run `npm run proxy:install` once, then `npm test --prefix server`.
+Unit specs run under Vitest (the `@angular/build:unit-test` builder, Chromium via Playwright); a small compatibility shim provides the Jasmine APIs the specs still use. They sit next to the code they test as `*.spec.ts` files under `src/`. Locally, the Playwright suite in `e2e/` starts `ng serve` on port 4200, or reuses one that is already running. `e2e/visual.spec.ts` compares screenshots against baselines captured on Windows; those tests are skipped when `CI` is set, and `npm run test:visual:update` regenerates the baselines. The proxy has its own tests: run `npm run proxy:install` once, then `npm test --prefix server`.
 
 ### Build
 
@@ -172,7 +172,7 @@ Production builds register the Angular service worker configured in `ngsw-config
 | `npm start` | `ng serve` |
 | `npm run build` | `ng build` (production configuration) |
 | `npm run watch` | `ng build --watch --configuration development` |
-| `npm test` | `ng test` (Karma, watch mode) |
+| `npm test` | `ng test` (Vitest, watch mode) |
 | `npm run e2e` | `playwright test` |
 | `npm run test:visual` | `playwright test e2e/visual.spec.ts` |
 | `npm run test:visual:update` | The visual tests with `--update-snapshots` |

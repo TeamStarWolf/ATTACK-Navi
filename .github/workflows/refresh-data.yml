@@ -181,7 +181,7 @@ jobs:
         run: npm ci
       - name: Unit tests against the refreshed bundles
         if: steps.diff.outputs.changed == 'true'
-        run: npx ng test --no-watch --browsers=ChromeHeadless
+        run: npx ng test --no-watch --browsers=ChromiumHeadless
       - name: Production build against the refreshed bundles
         if: steps.diff.outputs.changed == 'true'
         run: npx ng build --configuration production

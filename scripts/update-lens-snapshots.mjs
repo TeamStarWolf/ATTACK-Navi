@@ -4,7 +4,7 @@
 // Regenerates src/app/testing/__snapshots__/lens-snapshots.json, the committed
 // score maps of the 36 heatmap lenses (see src/app/testing/lens-snapshots.spec.ts).
 //
-// Karma specs run in the browser and cannot write files, so the spec logs one
+// Vitest browser specs run in the browser and cannot write files, so the spec logs one
 // machine-readable line per lens whose map differs from the snapshot:
 //   [lens-snapshot] <mode> <json>
 // This script runs only that spec, collects those lines, merges them into the
@@ -24,7 +24,7 @@
 // lens-snapshots.spec.ts recomputes the same hashes at spec time.
 //
 // Usage: node scripts/update-lens-snapshots.mjs
-// Runs `npx ng test` for the one spec (ChromeHeadless); exits non-zero if the
+// Runs `npx ng test` for the one spec (ChromiumHeadless); exits non-zero if the
 // test run produced no snapshot lines and the snapshot file is incomplete.
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -43,7 +43,7 @@ const EXPECTED_MODES = 36;
 const REGISTRY_MODES = new Set(['posture', 'status', 'controls', 'proven', 'covered']);
 
 // One fixed command line (no user input is interpolated); a shell resolves npx on Windows.
-const run = spawnSync(`npx ng test --watch=false --browsers=ChromeHeadless --include=${SPEC}`, {
+const run = spawnSync(`npx ng test --watch=false --browsers=ChromiumHeadless --include=${SPEC}`, {
   encoding: 'utf8',
   shell: true,
   maxBuffer: 256 * 1024 * 1024,

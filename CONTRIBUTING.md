@@ -54,7 +54,7 @@ This runs `ng serve` and opens the development server at `http://localhost:4200/
 npm test
 ```
 
-This runs `ng test` using Karma with Chrome. Tests use Jasmine for assertions.
+This runs `ng test` using Vitest with Chromium (via Playwright). Specs are written in the Jasmine style, which a compatibility shim (`src/testing/vitest-setup.ts`) maps onto Vitest.
 
 ### Build for Production
 
@@ -351,7 +351,7 @@ A new mode ships with a spec update; `heatmap-modes.spec.ts` already guards the 
 3. The legend shows your label, question, rung and stops.
 4. Tooltips display the data.
 5. The URL hash updates to `heat=my-mode` and survives a shared-link reload.
-6. `npx tsc --noEmit -p tsconfig.app.json` and `npx ng test --watch=false --browsers=ChromeHeadless` are green.
+6. `npx tsc --noEmit -p tsconfig.app.json` and `npx ng test --watch=false --browsers=ChromiumHeadless` are green.
 
 ---
 

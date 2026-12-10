@@ -32,7 +32,7 @@ jobs:
       # Unit tests gate the deploy (fast + reliable). End-to-end tests run in a
       # separate, non-blocking workflow (.github/workflows/e2e.yml) so a flaky
       # browser run on a constrained runner never blocks shipping docs/UI fixes.
-      - run: npx ng test --no-watch --browsers=ChromeHeadless
+      - run: npx ng test --no-watch --browsers=ChromiumHeadless
       - run: npx ng build --base-href /ATTACK-Navi/
       # Losslessly minify the built JSON data assets (the ATT&CK STIX bundles
       # ship pretty-printed; enterprise-attack.json alone is ~55 MB). Build

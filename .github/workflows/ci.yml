@@ -109,9 +109,18 @@ jobs:
       # so the provisional structural pin cannot drift. Its own tests run first.
       - run: node --test scripts/check-lylat-contract.test.mjs
       - run: node scripts/check-lylat-contract.mjs
-      # --code-coverage writes coverage/attack-navi/coverage-summary.json
-      # (karma.conf.js json-summary reporter) for the branch gate below.
-      - run: npx ng test --no-watch --browsers=ChromeHeadless --code-coverage
+      # Report the browser the unit suite will launch, so a missing-browser
+      # failure on the runner is diagnosable from the log (the Vitest Playwright
+      # provider uses $CHROME_BIN as the executable when set, else its own
+      # downloaded Chromium).
+      - run: |
+          echo "CHROME_BIN=${CHROME_BIN:-<unset>}"
+          if [ -n "${CHROME_BIN:-}" ]; then "$CHROME_BIN" --version || true; fi
+          node -e "try { const { chromium } = require('@playwright/test'); console.log('playwright chromium executablePath:', chromium.executablePath()); } catch (e) { console.log('playwright chromium resolve error:', e.message); }" || true
+      # --coverage writes coverage/mitre-mitigation-navigator/coverage-summary.json
+      # (Vitest istanbul json-summary reporter) for the branch gate below. This is
+      # the identical unit-test command as deploy.yml and refresh-data.yml, plus --coverage.
+      - run: npx ng test --no-watch --browsers=ChromiumHeadless --coverage
       # Rung derivation and the D16 breadth guard must stay at 100% branch
       # coverage (Phase 2 epic E2.1). The gate's own tests run first; one of
       # them feeds it a 99% summary and expects exit 1.
