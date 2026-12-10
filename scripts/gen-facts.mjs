@@ -384,7 +384,7 @@ export function renderFacts(f) {
     L.push(`| Truth-vocabulary allow directives | ${f.truthVocab.allows} | inline allow comments in those files, each with its reason |`);
   }
   L.push('');
-  L.push('Unit spec files are files, not test cases; Karma prints the test-case count for the commit it ran.', '');
+  L.push('Unit spec files are files, not test cases; Vitest prints the test-case count for the commit it ran.', '');
 
   L.push('## Bundled ATT&CK and F3 snapshots', '');
   L.push('| Domain | Version | Objects | File |', '| :-- | --: | --: | :-- |');

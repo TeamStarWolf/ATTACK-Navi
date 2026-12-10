@@ -38,7 +38,7 @@ Three-phase effort so the app opens on a repo-wide view and lets you traverse ev
 ## How to pick up work
 
 1. Read `AGENTS.md`, check current branch/remotes and `git status --short`, then use `npm ci` for the committed lockfile if needed.
-2. `npm start` to run the dev server; verify with `npx tsc --noEmit -p tsconfig.app.json` and `npx ng test --watch=false --browsers=ChromeHeadless`.
+2. `npm start` to run the dev server; verify with `npx tsc --noEmit -p tsconfig.app.json` and `npx ng test --watch=false --browsers=ChromiumHeadless`.
 3. Follow `AGENTS.md` for conventions and the "adding a heatmap mode" checklist.
 4. Before pushing a doc change, run `node scripts/gen-facts.mjs --check`, `node scripts/check-facts.mjs` and `node --test scripts/check-facts.test.mjs`.
 5. Branch from synced main, implement, test, and only open a PR if the user asks.

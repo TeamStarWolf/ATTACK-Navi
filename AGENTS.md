@@ -38,7 +38,7 @@ ATT&CK-Navi is a **browser-based MITRE ATT&CK analyst workbench** — an Angular
 npm ci               # install from the committed lockfile (never `npm install`, which rewrites it)
 npm start            # ng serve — dev server (default :4200)
 npx tsc --noEmit -p tsconfig.app.json          # fast typecheck
-npx ng test --watch=false --browsers=ChromeHeadless   # unit suite (the full count Karma prints must stay green)
+npx ng test --watch=false --browsers=ChromiumHeadless   # unit suite (the full count Vitest prints must stay green)
 npm run build        # production build
 npm run e2e          # Playwright e2e (in /e2e); test:visual for visual snapshots
 node scripts/validate-threat-model-citations.mjs      # after editing the STRIDE model: every file:line citation must resolve

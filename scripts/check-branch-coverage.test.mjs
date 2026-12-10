@@ -23,7 +23,7 @@ const pctEntry = (covered, total) => ({
   branches: { total, covered, skipped: 0, pct: total === 0 ? 100 : Math.round((covered / total) * 10000) / 100 },
 });
 
-/** A synthetic json-summary keyed the way karma-coverage keys it on the given platform. */
+/** A synthetic json-summary keyed the way istanbul keys it on the given platform. */
 function summary(prefix, sep, branches) {
   const out = { total: pctEntry(1, 1) };
   for (const f of FILES) out[prefix + f.split('/').join(sep)] = branches;

@@ -3,9 +3,9 @@
 // https://github.com/TeamStarWolf/ATTACK-Navi - MIT License
 //
 // Per-file branch-coverage gate (Phase 2 design P2-01; epic E2.1 "100% branch
-// coverage of rung derivation"). Reads the json-summary that Karma writes when
-// `ng test --code-coverage` runs (karma.conf.js, coverageReporter) and fails
-// unless every named file reaches 100% branches.
+// coverage of rung derivation"). Reads the json-summary that Vitest's istanbul
+// coverage provider writes when `ng test --coverage` runs (the @angular/build
+// unit-test builder) and fails unless every named file reaches 100% branches.
 //
 //   node scripts/check-branch-coverage.mjs FILE...
 //   node scripts/check-branch-coverage.mjs --summary PATH FILE...
@@ -22,7 +22,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const DEFAULT_SUMMARY = 'coverage/attack-navi/coverage-summary.json';
+export const DEFAULT_SUMMARY = 'coverage/mitre-mitigation-navigator/coverage-summary.json';
 
 /** Forward slashes, no leading './', and lower case when the path has a drive letter. */
 export function normalisePath(p) {

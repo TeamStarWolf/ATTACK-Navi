@@ -91,30 +91,29 @@
           "builder": "@angular/build:extract-i18n"
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "karmaConfig": "karma.conf.js",
+            "buildTarget": "mitre-mitigation-navigator:build",
+            "runner": "vitest",
+            "runnerConfig": "vitest-base.config.mts",
+            "browsers": [
+              "chromium"
+            ],
+            "headless": true,
+            "tsConfig": "tsconfig.spec.json",
             "polyfills": [
               "zone.js",
               "zone.js/testing"
             ],
-            "tsConfig": "tsconfig.spec.json",
-            "inlineStyleLanguage": "scss",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              },
-              {
-                "glob": "**/*",
-                "input": "src/assets",
-                "output": "assets"
-              }
+            "setupFiles": [
+              "src/testing/zone-vitest-patch.ts",
+              "src/testing/vitest-setup.ts"
             ],
-            "styles": [
-              "src/styles.scss"
-            ],
-            "scripts": []
+            "coverageReporters": [
+              "text-summary",
+              "json-summary",
+              "html"
+            ]
           }
         }
       }
