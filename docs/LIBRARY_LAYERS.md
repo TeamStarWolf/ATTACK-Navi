@@ -1,7 +1,7 @@
 <!-- ATTACK-Navi - Copyright (c) 2026 TeamStarWolf - MIT License -->
 # Library Layers Guide
 
-**Library layers** are curated MITRE ATT&CK Navigator overlays bundled with ATT&CK-Navi. Select one from the **Library Layers** picker in the matrix controls and the workbench colors each technique cell by that layer's score, letting you see a theme, a data-driven frequency, or a specific adversary's documented behavior projected onto the ATT&CK matrix. This build ships **201 layers**.
+**Library layers** are curated MITRE ATT&CK Navigator overlays bundled with ATT&CK-Navi. Select one from the **Library Layers** picker in the matrix controls and the workbench colors each technique cell by that layer's score, letting you see a theme, a data-driven frequency, or a specific adversary's documented behavior projected onto the ATT&CK matrix. This build ships **203 layers**.
 
 Counts below are distinct technique IDs in each layer, not technique/tactic rows or machine counts. The inventory is checked against the [bundled manifest](../src/assets/data/library-layers/index.json); the bundled layers target the bundled Enterprise ATT&CK v20.1 snapshot. Every other Navigator layer the TeamStarWolf library publishes is synced in beside them (see [Synced from the library](#synced-from-the-library)).
 
@@ -116,7 +116,7 @@ Coverage from the Lylat Labs themed training missions (a companion training-rang
 
 ## Synced from the library
 
-These 164 layers come from the TeamStarWolf library's published Navigator set and its other Navigator folders, copied by `node scripts/sync-library-layers.mjs` (source address and sha256 of each in [library-sync.json](../src/assets/data/library-layers/library-sync.json)). They target ATT&CK v20 while the bundled data is v20.1, so an id the bundled data does not know is kept in the layer and listed in the lock; it has no cell to color until the ATT&CK data is refreshed. Layers in the ICS, Mobile and F3 domains color those matrices; ATLAS layers have no bundled matrix. Last synced 2026-11-14.
+These 166 layers come from the TeamStarWolf library's published Navigator set and its other Navigator folders, copied by `node scripts/sync-library-layers.mjs` (source address and sha256 of each in [library-sync.json](../src/assets/data/library-layers/library-sync.json)). They target ATT&CK v20 while the bundled data is v20.1, so an id the bundled data does not know is kept in the layer and listed in the lock; it has no cell to color until the ATT&CK data is refreshed. Layers in the ICS, Mobile and F3 domains color those matrices; ATLAS layers have no bundled matrix. Last synced 2026-12-10.
 
 ### Case studies (synced)
 
@@ -244,6 +244,8 @@ These 164 layers come from the TeamStarWolf library's published Navigator set an
 | The Zero-Day Trade and Its Fallout | 75 | Techniques behind the zero-day trade's fallout: Operation Aurora's drive-by and spearphishing entry, the Equation and Hacking Team firmware persistence, and the SMB worm spread... |
 | The Zero-Day Trade and Its Fallout (ICS) | 5 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 | Thirty Days of Exposure Checks (KEV, October to November 2026) Case Study | 12 | Techniques from a month of KEV listings checked in the lab: public-facing exploitation, privilege escalation, web shells, the Mark-of-the-Web bypass and the follow-on mining. |
+| Water and Wastewater Networks (Enterprise) | 21 | The IT-side techniques behind attacks on water and wastewater utilities: default and brute-forced passwords on internet-exposed PLCs and HMIs, VNC and remote-access tools... |
+| Water and Wastewater Networks (ICS) | 32 | Curated case-study layer, not an official MITRE mapping. ICS ATT&CK layer. |
 
 ### Threat actors (synced)
 
@@ -320,7 +322,7 @@ These 164 layers come from the TeamStarWolf library's published Navigator set an
 
 | Layer | Techniques | Notes |
 |---|---|---|
-| F3 Matrix | 123 | Knowledge base of tactics, techniques, and procedures used by financial fraud actors, see ctid.mitre.org/fraud. F3 fraud layer. 6 ids not in the bundled data (library-sync.json). |
+| F3 Matrix | 153 | Knowledge base of tactics, techniques, and procedures used by financial fraud actors, see ctid.mitre.org/fightfraud/. F3 fraud layer. |
 
 9 library layers were not added because a layer with the same name or the same rows is already listed; library-sync.json names each one and the copy kept.
 

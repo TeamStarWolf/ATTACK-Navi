@@ -377,7 +377,7 @@ describe('MatrixControlsComponent', () => {
     });
 
     describe('grouped picker', () => {
-      const SRC = 'https://teamstarwolf.com/navigator/';
+      const SRC = 'https://library.teamstarwolf.com/navigator/';
       const GROUPED: LibraryLayerMeta[] = [
         { file: 'web-application-attacks.json', name: 'TeamStarWolf - Web Application Attacks', description: 'curated', group: 'Curated themes' },
         { file: 'group-apt29.json', name: 'TeamStarWolf - Threat Group: APT29 (G0016)', description: 'group', group: 'Threat groups' },

@@ -174,7 +174,7 @@ describe('LibraryLayerService', () => {
     const synced = {
       file: 'study-log4shell-cve-2021-44228.json', name: 'TeamStarWolf - Log4Shell (CVE-2021-44228) Case Study',
       description: 'study', blurb: 'short', group: 'Case studies',
-      source: 'https://teamstarwolf.com/navigator/library-layers/log4shell-cve-2021-44228.json',
+      source: 'https://library.teamstarwolf.com/navigator/library-layers/log4shell-cve-2021-44228.json',
     };
     flushManifest([{ ...MANIFEST[0], group: 'Curated themes' }, synced]);
     expect(service.manifest[1].group).toBe('Case studies');
