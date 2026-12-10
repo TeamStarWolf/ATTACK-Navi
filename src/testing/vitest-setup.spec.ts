@@ -369,12 +369,112 @@ describe('jasmine->vitest compat shim', () => {
   // body runs NO expectation, so the gate makes it throw; `it.fails` inverts,
   // so it passes ONLY while the gate is active. If the gate ever regresses,
   // this entry fails loudly.
+  // --- Equality: collections, buffers, and the stricter-than-Jasmine pins ---
+  describe('toEqual — Set / Map (strict members, order-insensitive)', () => {
+    it('Sets and Maps match regardless of insertion order', () => {
+      expect(new Set(['a', 'b'])).toEqual(new Set(['b', 'a']));
+      expect(new Map([[1, 'a'], [2, 'b']])).toEqual(new Map([[2, 'b'], [1, 'a']]));
+    });
+    it('a Set member differing only by an undefined-valued key is NOT equal', () => {
+      // iterableEquality recurses without the strict flag; the Set/Map tester
+      // restores it.
+      expect(() => expect(new Set([{ a: undefined, b: 1 }])).toEqual(new Set([{ b: 1 }]))).toThrow();
+    });
+    it('a Map value differing only by an undefined-valued key is NOT equal', () => {
+      expect(() => expect(new Map([[1, { a: undefined }]])).toEqual(new Map([[1, {}]]))).toThrow();
+    });
+  });
+
+  describe('toEqual — ArrayBuffer', () => {
+    it('equal bytes match; different bytes do not', () => {
+      expect(new Uint8Array([1, 2, 3]).buffer).toEqual(new Uint8Array([1, 2, 3]).buffer);
+      expect(() =>
+        expect(new Uint8Array([1, 2, 3]).buffer).toEqual(new Uint8Array([1, 2, 4]).buffer),
+      ).toThrow();
+    });
+  });
+
+  describe('jasmine.arrayContaining / arrayWithExactContents (strict)', () => {
+    it('arrayContaining matches a deeply-equal element and folds nested matchers', () => {
+      expect([{ a: 1 }, { a: 2 }]).toEqual(jasmine.arrayContaining([{ a: 2 }]));
+      expect([5, 6]).toEqual(jasmine.arrayContaining([jasmine.any(Number)]));
+    });
+    it('arrayContaining does NOT match on an undefined-valued-key or type difference', () => {
+      expect(jasmine.arrayContaining([{ a: undefined, b: 2 }]).asymmetricMatch([{ b: 2 }])).toBe(false);
+      expect(jasmine.arrayContaining([new Point(1)]).asymmetricMatch([{ x: 1 }])).toBe(false);
+    });
+    it('arrayWithExactContents compares by object type', () => {
+      expect(jasmine.arrayWithExactContents([{ x: 1 }]).asymmetricMatch([new Point(1)])).toBe(false);
+      expect(jasmine.arrayWithExactContents([{ x: 1 }]).asymmetricMatch([{ x: 1 }])).toBe(true);
+    });
+  });
+
+  describe('object type under toContain and toHaveBeenCalledWith', () => {
+    it('toContain tells a class instance from a plain object', () => {
+      expect(() => expect([{ x: 1 }]).toContain(new Point(1))).toThrow();
+    });
+    it('toHaveBeenCalledWith tells a class instance from a plain object', () => {
+      const spy = jasmine.createSpy('s');
+      spy({ x: 1 });
+      expect(() => expect(spy).toHaveBeenCalledWith(new Point(1))).toThrow();
+    });
+  });
+
+  describe('.not forms', () => {
+    it('not.toEqual fails for equal objects and passes for unequal', () => {
+      expect(() => expect({ a: 1 }).not.toEqual({ a: 1 })).toThrow();
+      expect({ a: 1 }).not.toEqual({ a: 2 });
+    });
+    it('not.toHaveBeenCalledWith fails when the spy was called with those args', () => {
+      const spy = jasmine.createSpy('s');
+      spy({ a: 1 });
+      expect(() => expect(spy).not.toHaveBeenCalledWith({ a: 1 })).toThrow();
+      expect(spy).not.toHaveBeenCalledWith({ a: 2 });
+    });
+  });
+
+  describe('stricter-than-Jasmine pins (measured against jasmine-core 5.6.0)', () => {
+    // These are EQUAL in Jasmine 5.6.0 but the shim treats them as NOT equal —
+    // the safe direction. Pinned here so a future change that loosens them is
+    // caught; do not "fix" these to match Jasmine's leniency.
+    it('a sparse hole is not an explicit undefined', () => {
+      expect(() => expect([1, , 3]).toEqual([1, undefined, 3])).toThrow();
+    });
+    it('a null-prototype object is not a plain object', () => {
+      expect(() => expect(Object.assign(Object.create(null), { a: 1 })).toEqual({ a: 1 })).toThrow();
+    });
+    it('a boxed Number/String is not its primitive', () => {
+      expect(() => expect(new Number(5)).toEqual(5 as unknown as Number)).toThrow();
+      expect(() => expect(new String('x')).toEqual('x' as unknown as String)).toThrow();
+    });
+    it('an Error is not a different Error subclass with the same message', () => {
+      expect(() => expect(new Error('m')).toEqual(new TypeError('m'))).toThrow();
+      expect(new Error('m')).toEqual(new Error('m')); // same class, same message: equal
+    });
+  });
+
+  // --- No-assertion gate ------------------------------------------------
+  // karma.conf.js on the base commit set `failSpecWithNoExpectations: true`, so
+  // a spec that ran no expectation FAILED. vitest-base.config.mts restores it
+  // via `test.expect.requireAssertions`. These entries are the permanent guard:
+  // each body runs NO expectation, so the gate makes it throw; `it.fails`
+  // inverts, so each passes ONLY while the gate is active. If the gate ever
+  // regresses, they fail loudly.
   describe('no-assertion gate (requireAssertions)', () => {
     // The builder's injected global `it` has no `.fails` modifier; the `it`
     // imported from 'vitest' does, and registers into the current suite the
-    // same way, so use it just for this guard.
-    vitestIt.fails('a test that asserts nothing is failed by the gate', () => {
+    // same way, so use it just for these guards.
+    vitestIt.fails('an empty test is failed by the gate', () => {
       // intentionally empty — no expect() call.
+    });
+    vitestIt.fails('a test whose only expectation is skipped by a condition is failed', () => {
+      const shouldAssert = false;
+      if (shouldAssert) {
+        expect(1).toBe(1);
+      }
+    });
+    vitestIt.fails('an async test that makes no expectation is failed', async () => {
+      await Promise.resolve();
     });
   });
 });

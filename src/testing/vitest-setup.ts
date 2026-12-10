@@ -25,7 +25,12 @@
 //    Jasmine they keep their return values and history until reconfigured).
 //  - A second `spyOn` of the same member THROWS, as Jasmine does.
 import { afterEach, expect, vi } from 'vitest';
-import { equals as vitestDeepEquals, iterableEquality, typeEquality } from '@vitest/expect';
+import {
+  equals as vitestDeepEquals,
+  iterableEquality,
+  typeEquality,
+  arrayBufferEquality,
+} from '@vitest/expect';
 
 type AnyFn = (...args: any[]) => any;
 
@@ -33,28 +38,69 @@ type AnyFn = (...args: any[]) => any;
 // `this.equals` on two axes the specs depend on: a key whose value is undefined
 // is significant (`{a: undefined, b: 2}` does NOT equal `{b: 2}`) and object
 // TYPE is significant (a class instance does NOT equal a plain object with the
-// same fields). Vitest exposes exactly those two as its *strict* tester (the
-// 4th `strictCheck` argument of `equals`, i.e. `toStrictEqual` semantics), so
-// every equality-bearing matcher in the shim routes through strict equality to
-// keep Jasmine pass/fail. Strict is ALSO strict on array sparseness (a hole vs
-// an explicit undefined), where Jasmine is lenient; no spec compares a sparse
-// array (the full suite stays green), and if one ever did it would surface as a
-// failure to report, never a silently loosened assertion.
+// same fields). So every equality-bearing matcher in the shim compares with
+// `strictCheck` on (which covers undefined-valued keys) plus these custom
+// testers:
+//   - `typeEquality` — object type, which `toStrictEqual` enforces this way and
+//     `strictCheck` alone does not.
+//   - a Set/Map tester (below) — `iterableEquality` recurses into Set members
+//     and Map entries WITHOUT the strict flag, so without this a member/entry
+//     that differs only by an undefined-valued key would be called equal.
+//   - `arrayBufferEquality` — two ArrayBuffers with different bytes compare
+//     equal without it.
+//   - `iterableEquality` — other iterables (Vitest's own toEqual uses it too).
+// `sparseArrayEquality` is deliberately NOT added.
 //   - Inside a matcher: `this.equals(a, b, strictTesters(this), true)`.
-//   - Outside one (jasmine.objectContaining): the module-level `equals` with
-//     the same testers and strictCheck true; it still honours nested asymmetric
-//     matchers natively.
+//   - Outside one (jasmine.objectContaining/arrayContaining/
+//     arrayWithExactContents): the module-level `strictEquals`, same testers;
+//     it still honours nested asymmetric matchers (jasmine.any, etc.) natively.
 //
-// The `strictCheck` flag alone covers undefined-valued keys. OBJECT TYPE is a
-// separate concern that `toStrictEqual` enforces through a `typeEquality`
-// custom tester, so that tester (plus `iterableEquality`, which Vitest's own
-// toEqual already uses for Map/Set) is added here. `sparseArrayEquality` is
-// deliberately NOT added: it is the piece of toStrictEqual that makes a hole
-// differ from an explicit undefined, which is exactly where Jasmine is lenient.
-// Net effect vs Vitest's default toEqual: +undefined-key and +object-type
-// strictness, nothing else — precisely the two axes Jasmine 5.6.0 adds.
+// Measured against jasmine-core 5.6.0 (from the base lockfile), this is at
+// least as strict as Jasmine everywhere, and STRICTER — the safe direction — on
+// these, which are pinned, not loosened:
+//   - array sparseness: a hole ([1, , 3]) is NOT equal to an explicit undefined
+//     ([1, undefined, 3]); Jasmine treats them equal.
+//   - a null-prototype object is NOT equal to a plain object with the same keys.
+//   - a boxed `new Number(5)`/`new String('x')` is NOT equal to its primitive.
+//   - an Error is NOT equal to a different Error subclass (e.g. TypeError) with
+//     the same message (a same-class Error with the same message IS equal).
+// No existing spec hits any of these (verified), and the next spec written gets
+// the stricter, safer behaviour.
 const STRICT = true;
-const JASMINE_TESTERS: any[] = [iterableEquality, typeEquality];
+// Assigned just below; `strictEquals`/`setMapStrictTester` only read it at
+// matcher runtime, after this module has finished loading.
+let JASMINE_TESTERS: any[];
+function strictEquals(a: unknown, b: unknown): boolean {
+  return vitestDeepEquals(a, b, JASMINE_TESTERS, STRICT);
+}
+// Set and Map compared order-insensitively (matching Jasmine 5.6.0, measured),
+// with members/entries compared by the strict equals so an undefined-valued key
+// inside is significant. Returns undefined for anything else, deferring to the
+// remaining testers.
+function setMapStrictTester(a: unknown, b: unknown): boolean | undefined {
+  if (a instanceof Set && b instanceof Set) {
+    if (a.size !== b.size) return false;
+    const remaining = [...b];
+    for (const x of a) {
+      const i = remaining.findIndex((y) => strictEquals(x, y));
+      if (i === -1) return false;
+      remaining.splice(i, 1);
+    }
+    return true;
+  }
+  if (a instanceof Map && b instanceof Map) {
+    if (a.size !== b.size) return false;
+    const remaining = [...b.entries()];
+    for (const [k, v] of a.entries()) {
+      const i = remaining.findIndex(([k2, v2]) => strictEquals(k, k2) && strictEquals(v, v2));
+      if (i === -1) return false;
+      remaining.splice(i, 1);
+    }
+    return true;
+  }
+  return undefined;
+}
+JASMINE_TESTERS = [setMapStrictTester, arrayBufferEquality, iterableEquality, typeEquality];
 function strictTesters(self: { customTesters?: any[] }): any[] {
   return [...(self.customTesters ?? []), ...JASMINE_TESTERS];
 }
@@ -366,23 +412,6 @@ const createSpyObj = (
 };
 
 // --- jasmine namespace (asymmetric matchers, clock) -----------------------
-/** Order-insensitive deep equality, enough for arrayWithExactContents on test data. */
-function deepEqual(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  if (typeof a !== typeof b) return false;
-  if (a && b && typeof a === 'object') {
-    if (Array.isArray(a) || Array.isArray(b)) {
-      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-      return a.every((x, i) => deepEqual(x, (b as unknown[])[i]));
-    }
-    const ka = Object.keys(a as object);
-    const kb = Object.keys(b as object);
-    if (ka.length !== kb.length) return false;
-    return ka.every((k) => deepEqual((a as any)[k], (b as any)[k]));
-  }
-  return false;
-}
-
 let clockInstalled = false;
 let defaultTimeoutInterval = 5000;
 (globalThis as any).jasmine = {
@@ -400,24 +429,36 @@ let defaultTimeoutInterval = 5000;
       actual != null &&
       typeof actual === 'object' &&
       Object.keys(o).every(
-        (k) => k in (actual as object) && vitestDeepEquals(o[k], (actual as Record<string, unknown>)[k], JASMINE_TESTERS, STRICT),
+        (k) => k in (actual as object) && strictEquals(o[k], (actual as Record<string, unknown>)[k]),
       ),
     toString: () => 'ObjectContaining',
     toAsymmetricMatcher: () => `ObjectContaining ${JSON.stringify(o)}`,
   }),
-  arrayContaining: (a: unknown[]) => expect.arrayContaining(a),
+  // Jasmine's arrayContaining matches when the actual array holds each sample
+  // element (by Jasmine deep equality, honouring nested matchers); Vitest's
+  // built-in compares with the loose tester. Use the strict equals so an
+  // element differing only by an undefined-valued key or object type is told
+  // apart, as Jasmine does.
+  arrayContaining: (sample: unknown[]) => ({
+    asymmetricMatch: (actual: unknown) =>
+      Array.isArray(actual) && sample.every((s) => actual.some((a) => strictEquals(s, a))),
+    toString: () => 'ArrayContaining',
+    toAsymmetricMatcher: () => `ArrayContaining ${JSON.stringify(sample)}`,
+  }),
   stringMatching: (s: string | RegExp) => expect.stringMatching(s),
   stringContaining: (s: string) => expect.stringContaining(s),
   any: (ctor: unknown) => expect.any(ctor),
   anything: () => expect.anything(),
   isSpy: (value: unknown) => vi.isMockFunction(value),
-  // Matches an array holding EXACTLY the sample's elements, in any order.
+  // Matches an array holding EXACTLY the sample's elements, in any order,
+  // compared by the strict equals (so object type and undefined-valued keys are
+  // significant, as in Jasmine).
   arrayWithExactContents: (sample: unknown[]) => ({
     asymmetricMatch: (other: unknown) => {
       if (!Array.isArray(other) || other.length !== sample.length) return false;
       const remaining = [...other];
       for (const s of sample) {
-        const i = remaining.findIndex((o) => deepEqual(o, s));
+        const i = remaining.findIndex((o) => strictEquals(o, s));
         if (i === -1) return false;
         remaining.splice(i, 1);
       }
