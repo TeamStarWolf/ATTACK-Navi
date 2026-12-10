@@ -26,6 +26,7 @@ import { Technique } from '../../models/technique';
 import { FilterService, SortMode, HeatmapMode } from '../../services/filter.service';
 import { resolveTacticEntry, techniqueBelongsToColumn } from '../../services/attack-tactics';
 import { MatrixControlService, type LegacyLensReadout } from '../../services/matrix-control.service';
+import { OnboardingService } from '../../services/onboarding.service';
 import { ImplementationService, ImplStatus } from '../../services/implementation.service';
 import { CveService } from '../../services/cve.service';
 import { DocumentationService } from '../../services/documentation.service';
@@ -334,6 +335,7 @@ export class MatrixComponent implements OnInit, OnChanges, OnDestroy, AfterViewC
    * never ThreatProfileService (Addendum note 2).
    */
   private readonly threatWeight = inject(THREAT_WEIGHT_PROVIDER);
+  private readonly onboarding = inject(OnboardingService);
   /**
    * The Threat gaps threshold: the 75th percentile of the profile's non-zero
    * weights, at least 1 (models/posture/gap.ts). Tracks the provider's
@@ -407,6 +409,10 @@ export class MatrixComponent implements OnInit, OnChanges, OnDestroy, AfterViewC
 
   @HostListener('document:keydown.escape')
   onEsc(): void {
+    // The welcome overlay owns Escape while it is open (closed by the global
+    // keyboard listener, HotkeysService); the matrix grid stands down so the
+    // same keypress does not clear the selected technique or cell focus.
+    if (this.onboarding.isOpen) return;
     if (this.selectedTechIds.size > 0) {
       this.clearSelection();
     } else {

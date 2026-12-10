@@ -3,15 +3,18 @@
 import { Injectable, NgZone, inject } from '@angular/core';
 import { CommandPaletteService } from './command-palette.service';
 import { HelpOverlayService } from './help-overlay.service';
+import { OnboardingService } from './onboarding.service';
 import { FilterService } from './filter.service';
 import { PanelNavService } from './panel-nav.service';
 import { MatrixControlService } from './matrix-control.service';
 
 /**
  * The single global keyboard listener (D8). Rules, in order:
- *   1. Escape closes the topmost overlay (palette → help), else deselects
- *      the technique. The matrix grid handles its own Escape (cell focus,
- *      multi-select) before this listener sees the event.
+ *   1. Escape closes the topmost overlay (welcome overlay → palette → help),
+ *      else deselects the technique. The welcome overlay is above everything
+ *      (z-index 9999), so it goes first and that one keypress closes nothing
+ *      beneath it. The matrix grid handles its own Escape (cell focus,
+ *      multi-select), and stands down while the welcome overlay is open.
  *   2. Modifier combos work even while an input has focus.
  *   3. Single-key shortcuts are ignored while typing.
  * The display list lives in models/shortcuts.ts — keep the two in sync.
@@ -20,6 +23,7 @@ import { MatrixControlService } from './matrix-control.service';
 export class HotkeysService {
   private readonly palette = inject(CommandPaletteService);
   private readonly help = inject(HelpOverlayService);
+  private readonly onboarding = inject(OnboardingService);
   private readonly filterService = inject(FilterService);
   private readonly panelNav = inject(PanelNavService);
   private readonly matrixControl = inject(MatrixControlService);
@@ -38,6 +42,15 @@ export class HotkeysService {
     // 1) Escape chain — before the input guard so it also works from the
     // palette's own search field.
     if (event.key === 'Escape') {
+      if (this.onboarding.isOpen) {
+        // Topmost layer: close only the welcome overlay. stopImmediatePropagation
+        // suppresses the matrix grid's own document Escape listener (registered
+        // after this one) so the selected technique is not also cleared.
+        this.onboarding.close();
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
       if (this.palette.isOpen) {
         this.palette.close();
         event.preventDefault();

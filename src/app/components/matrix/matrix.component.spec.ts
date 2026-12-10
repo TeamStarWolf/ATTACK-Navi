@@ -17,6 +17,7 @@ import { LibraryLayerService, LibraryLayerMeta } from '../../services/library-la
 import { UserLayerService } from '../../services/user-layer.service';
 import { SettingsService } from '../../services/settings.service';
 import { MatrixControlService } from '../../services/matrix-control.service';
+import { OnboardingService } from '../../services/onboarding.service';
 
 // ── fixtures ────────────────────────────────────────────────────────────────
 
@@ -219,6 +220,19 @@ describe('MatrixComponent', () => {
     // FilterService is a root singleton inside this TestBed; put the mode back so
     // the next spec starts from the real default.
     filterService.setHeatmapMode(DEFAULT_HEATMAP_MODE);
+  });
+
+  // The welcome overlay owns Escape while it is open; the matrix grid stands
+  // down so the same keypress does not clear the selected technique.
+  it('onEsc stands down while the welcome overlay is open, and deselects once it is closed', () => {
+    const onboarding = TestBed.inject(OnboardingService);
+    const spy = spyOn(filterService, 'selectTechnique');
+    onboarding.register(() => {}); // the overlay is on screen
+    component.onEsc();
+    expect(spy).not.toHaveBeenCalled();
+    onboarding.markClosed();
+    component.onEsc();
+    expect(spy).toHaveBeenCalledWith(null);
   });
 
   // E1.5 (D4): the matrix starts on Prevalence (heat=frequency), not Reference depth.
