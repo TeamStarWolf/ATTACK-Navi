@@ -4,6 +4,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { OnboardingComponent } from './onboarding.component';
 import { FilterService } from '../../services/filter.service';
 import { StartPresetService } from '../../services/start-preset.service';
+import { OnboardingService } from '../../services/onboarding.service';
 import { START_PRESETS } from '../../models/start-presets';
 import { textContrast } from '../../testing/contrast';
 import { defaultRailSections } from '../nav-rail/nav-rail.component';
@@ -94,6 +95,67 @@ describe('OnboardingComponent', () => {
       expect(component.currentStep).toBe(0);
       component.prevStep(); // undershoot
       expect(component.currentStep).toBe(0);
+    });
+  });
+
+  // The welcome overlay is the topmost layer, so Escape is handled by the one
+  // global keyboard listener (HotkeysService), which calls OnboardingService.close()
+  // — routed here to dismiss(). Closing returns focus to wherever it was before the
+  // overlay opened, or to the matrix landmark on first visit. (HotkeysService's own
+  // spec proves one Escape closes only the overlay and nothing beneath it.)
+  describe('global close via OnboardingService, and focus return', () => {
+    let svc: OnboardingService;
+    beforeEach(() => {
+      svc = TestBed.inject(OnboardingService);
+    });
+
+    const nextButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('.btn-primary') as HTMLButtonElement;
+
+    it('registers as the open overlay while visible, and unregisters when closed', () => {
+      fixture.detectChanges(); // ngOnInit registers the close handler
+      expect(svc.isOpen).toBe(true);
+      component.dismiss();
+      expect(svc.isOpen).toBe(false);
+      expect(component.visible).toBe(false);
+    });
+
+    it('the global close returns focus to the element that held it when the overlay opened', () => {
+      const prior = document.createElement('button');
+      document.body.appendChild(prior);
+      prior.focus();
+      fixture.detectChanges(); // ngOnInit captures `prior` and registers
+      nextButton().focus(); // focus moves INTO the overlay
+      expect(document.activeElement).toBe(nextButton());
+      svc.close(); // the Escape path: HotkeysService -> OnboardingService.close -> dismiss
+      expect(component.visible).toBe(false);
+      expect(document.activeElement).toBe(prior);
+      prior.remove();
+    });
+
+    it('on first visit (nothing held focus), the global close lands focus on the matrix landmark', () => {
+      const landmark = document.createElement('div');
+      landmark.id = 'matrix-content';
+      landmark.tabIndex = 0;
+      document.body.appendChild(landmark);
+      (document.activeElement as HTMLElement | null)?.blur(); // body holds focus
+      fixture.detectChanges(); // ngOnInit: no prior focus, so the landmark is used
+      nextButton().focus(); // focus inside the overlay
+      svc.close();
+      expect(component.visible).toBe(false);
+      expect(document.activeElement).toBe(landmark);
+      landmark.remove();
+    });
+
+    it('dismiss() is a no-op when the overlay is already closed', () => {
+      component.visible = false;
+      const prior = document.createElement('button');
+      document.body.appendChild(prior);
+      prior.focus();
+      component.dismiss();
+      expect(component.visible).toBe(false);
+      expect(document.activeElement).toBe(prior); // focus untouched
+      prior.remove();
     });
   });
 
