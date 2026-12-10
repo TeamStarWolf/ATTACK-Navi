@@ -286,9 +286,12 @@ expect.extend({
   toHaveBeenCalledBefore(received: any, other: any) {
     const a: number[] = received?.mock?.invocationCallOrder ?? [];
     const b: number[] = other?.mock?.invocationCallOrder ?? [];
-    // Jasmine: both must have been called, and received's FIRST call precedes
-    // other's first call.
-    const pass = a.length > 0 && b.length > 0 && Math.min(...a) < Math.min(...b);
+    // Jasmine 5.6.0: both must have been called, and received's LATEST call
+    // precedes other's FIRST call — i.e. no interleaving (jasmine.js, toHave-
+    // BeenCalledBefore: `latest1stSpyCall < first2ndSpyCall`). Comparing first
+    // call to first call would pass an interleaved `a(); b(); a();`, weakening
+    // the ordering assertions in technique-page.component.spec.ts.
+    const pass = a.length > 0 && b.length > 0 && Math.max(...a) < Math.min(...b);
     return {
       pass,
       message: () => `expected the first spy to have been called before the second spy`,

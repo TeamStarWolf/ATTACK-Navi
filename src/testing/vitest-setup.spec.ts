@@ -479,6 +479,25 @@ describe('jasmine->vitest compat shim', () => {
     });
   });
 
+  describe('toHaveBeenCalledBefore (no interleaving, Jasmine 5.6.0)', () => {
+    it('passes when every call to the first spy precedes the first call to the second', () => {
+      const first = jasmine.createSpy('first');
+      const second = jasmine.createSpy('second');
+      first();
+      first();
+      second();
+      expect(first).toHaveBeenCalledBefore(second);
+    });
+    it('FAILS when the calls are interleaved (a late first-spy call after the second spy)', () => {
+      const first = jasmine.createSpy('first');
+      const second = jasmine.createSpy('second');
+      first();
+      second();
+      first(); // interleaved — Jasmine rejects this; min-vs-min would wrongly pass
+      expect(() => expect(first).toHaveBeenCalledBefore(second)).toThrow();
+    });
+  });
+
   // --- No-assertion gate ------------------------------------------------
   // karma.conf.js on the base commit set `failSpecWithNoExpectations: true`, so
   // a spec that ran no expectation FAILED. vitest-base.config.mts restores it
