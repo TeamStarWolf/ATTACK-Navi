@@ -277,7 +277,7 @@ describe('UserLayerService', () => {
     expect(service.safeColor(null)).toBe('');
   });
 
-  // ── IndexedDB persistence (real IndexedDB in ChromeHeadless) ───────────────
+  // ── IndexedDB persistence (real IndexedDB in ChromiumHeadless) ─────────────
 
   it('saveLayer persists the layer and the list exposes its metadata', async () => {
     const { layer } = service.convert(v45Layer());

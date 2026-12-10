@@ -444,6 +444,16 @@ describe('jasmine->vitest compat shim', () => {
       expect(() => expect(new Error('m')).toEqual(new TypeError('m'))).toThrow();
       expect(new Error('m')).toEqual(new Error('m')); // same class, same message: equal
     });
+    it('two Maps with different keys but all-undefined values are not equal', () => {
+      // Jasmine reads a missing key's value as undefined and matches it against
+      // the present undefined, so it calls these equal; the shim requires the
+      // key to exist (identity), the safe direction.
+      expect(() =>
+        expect(new Map([['a', undefined]])).toEqual(new Map([['b', undefined]])),
+      ).toThrow();
+      // a real (non-undefined) value is told apart by key as before
+      expect(new Map([['a', 1]])).not.toEqual(new Map([['b', 1]]));
+    });
   });
 
   describe('toEqual — Set/Map subclass, Map keys, invalid Date (round-4 fixes)', () => {

@@ -66,6 +66,10 @@ type AnyFn = (...args: any[]) => any;
 //   - a boxed `new Number(5)`/`new String('x')` is NOT equal to its primitive.
 //   - an Error is NOT equal to a different Error subclass (e.g. TypeError) with
 //     the same message (a same-class Error with the same message IS equal).
+//   - two Maps whose keys differ but whose values are all `undefined`
+//     (Map{'a' => undefined} vs Map{'b' => undefined}) are NOT equal; Jasmine
+//     reads a missing key's value as `undefined` and so matches it against the
+//     present `undefined`, calling them equal.
 // No existing spec hits any of these (verified), and the next spec written gets
 // the stricter, safer behaviour. (No claim is made about cases nobody ran.)
 const STRICT = true;
