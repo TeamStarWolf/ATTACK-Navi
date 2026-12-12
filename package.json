@@ -70,7 +70,7 @@
     "@playwright/test": "^1.65.0",
     "@types/tinycolor2": "^1.4.6",
     "@vitest/browser-playwright": "^4.1.12",
-    "@vitest/coverage-istanbul": "^4.1.12",
+    "@vitest/coverage-istanbul": "^5.1.2",
     "axe-core": "4.14.1",
     "http-server": "~14.1.1",
     "istanbul-lib-instrument": "^6.0.3",
