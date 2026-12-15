@@ -39,7 +39,7 @@ describe('Drawer uniformity: one section pattern and one row pattern', () => {
   let cmp: SidebarComponent;
   const host = () => fixture.nativeElement as HTMLElement;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     resetBrowserState();
     domain = parseFixtureDomain();
     TestBed.configureTestingModule({
@@ -61,6 +61,15 @@ describe('Drawer uniformity: one section pattern and one row pattern', () => {
     fill(cmp);
     cmp.collapsedSections.clear();
     (cmp as unknown as { cdr: { markForCheck(): void } }).cdr.markForCheck();
+    fixture.detectChanges();
+    // The self-hosted faces are served to the test page now (the stylesheet was fetched
+    // from Google before, so no web font ever loaded here). A header's line box depends on
+    // whether its title's font has loaded: at the 414px fixture width a near-boundary title
+    // wraps in the fallback and fits once Inter swaps in. Force a layout to start the loads,
+    // then wait for them, so the getBoundingClientRect() height read below measures final
+    // metrics, not a mid-swap line box. The getComputedStyle checks do not depend on this.
+    host().getBoundingClientRect();
+    await (document as unknown as { fonts?: { ready?: Promise<unknown> } }).fonts?.ready;
     fixture.detectChanges();
   });
 
