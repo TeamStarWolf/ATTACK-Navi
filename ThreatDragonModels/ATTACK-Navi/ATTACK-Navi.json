@@ -2137,7 +2137,7 @@
                   "status": "Open",
                   "severity": "Medium",
                   "type": "Information disclosure",
-                  "description": "The hosted build (deploy.yml builds with --base-href /ATTACK-Navi/ and uploads dist to Pages) serves src/index.html, which has no <meta http-equiv=\"Content-Security-Policy\">. GitHub Pages cannot set response headers, so the only CSP in the repo (nginx-security-headers.conf, included by nginx.conf) never reaches Pages users. There is also no require-trusted-types-for and no framing control. If any script injection succeeds on the hosted site, nothing limits it. It can read the in-memory OpenCTI token and MISP key used in direct mode, TAXII Basic credentials, the NVD key in sessionStorage, and all localStorage and IndexedDB work product, and it can send them to any origin. The page also pulls a third-party stylesheet from fonts.googleapis.com without SRI. Google Fonts are also loaded from fonts.googleapis.com without Subresource Integrity. Evidence: src/index.html:1-19 (no CSP meta; Google Fonts link at :7-8); .github/workflows/deploy.yml:36-39; nginx-security-headers.conf:14 (CSP exists only for the nginx image); README.md:222; src/index.html:1-19 (no CSP meta; line 8 Google Fonts stylesheet); angular.json:50,66 (service worker and hashing configured, no CSP option); .github/workflows/deploy.yml:36-39,52-53 (dist deployed to Pages as-is); README.md:182-183 (tokens kept in browser memory in direct mode)",
+                  "description": "The hosted build (deploy.yml builds with --base-href /ATTACK-Navi/ and uploads dist to Pages) serves src/index.html, which has no <meta http-equiv=\"Content-Security-Policy\">. GitHub Pages cannot set response headers, so the only CSP in the repo (nginx-security-headers.conf, included by nginx.conf) never reaches Pages users. There is also no require-trusted-types-for and no framing control. If any script injection succeeds on the hosted site, nothing limits it. It can read the in-memory OpenCTI token and MISP key used in direct mode, TAXII Basic credentials, the NVD key in sessionStorage, and all localStorage and IndexedDB work product, and it can send them to any origin. (The page previously pulled a third-party font stylesheet from fonts.googleapis.com without SRI; the web fonts are self-hosted as of PR #317, so that external font fetch no longer happens.) Evidence: src/index.html:1-19 (no CSP meta); .github/workflows/deploy.yml:36-39; nginx-security-headers.conf:14 (CSP exists only for the nginx image); README.md:222; angular.json:50,66 (service worker and hashing configured, no CSP option); .github/workflows/deploy.yml:36-39,52-53 (dist deployed to Pages as-is); README.md:182-183 (tokens kept in browser memory in direct mode)",
                   "mitigation": "Add a meta CSP to src/index.html: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; a connect-src allowlist covering only the upstream hosts actually fetched; require-trusted-types-for 'script'. frame-ancestors cannot be set by meta, so document that the Pages site can be framed, or use the nginx/Helm deployment for credentialed use. The attackText pipe (src/app/pipes/attack-text.pipe.ts:18-56) reduces the injection surface, but it is not a CSP.",
                   "modelType": "STRIDE",
                   "new": false,
@@ -2181,7 +2181,7 @@
             "data": {
               "type": "tm.BoundaryBox",
               "name": "Public internet",
-              "description": "Untrusted transport and third-party publishers: raw.githubusercontent.com, api.github.com, gitlab.com, Google Fonts, NVD, FIRST, CISA, and any MISP, OpenCTI or TAXII server exposed publicly. Content crossing this boundary is parsed by the SPA, cached in IndexedDB and the SW cache, and trusted without signatures.",
+              "description": "Untrusted transport and third-party publishers: raw.githubusercontent.com, api.github.com, gitlab.com, NVD, FIRST, CISA, and any MISP, OpenCTI or TAXII server exposed publicly. Content crossing this boundary is parsed by the SPA, cached in IndexedDB and the SW cache, and trusted without signatures.",
               "isTrustBoundary": true,
               "hasOpenThreats": false
             }
@@ -2294,7 +2294,7 @@
             "data": {
               "type": "tm.Actor",
               "name": "Upstream data publishers",
-              "description": "Public content hosts the SPA fetches at runtime with no integrity check beyond JSON parsing: MITRE ATT&CK STIX and CTID F3 on raw.githubusercontent.com, the MISP galaxy, CTID/Sigma/Elastic/Splunk/Red Canary content, api.github.com tree listings, the ExploitDB CSV on gitlab.com, the ATT&CK releases API, and Google Fonts.",
+              "description": "Public content hosts the SPA fetches at runtime with no integrity check beyond JSON parsing: MITRE ATT&CK STIX and CTID F3 on raw.githubusercontent.com, the MISP galaxy, CTID/Sigma/Elastic/Splunk/Red Canary content, api.github.com tree listings, the ExploitDB CSV on gitlab.com, and the ATT&CK releases API.",
               "outOfScope": false,
               "reasonOutOfScope": "",
               "hasOpenThreats": true,

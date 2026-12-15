@@ -5,8 +5,9 @@
    app used to fetch, with the font files committed under this folder so the
    build makes no network request and two builds of one commit are identical.
    Families, weights and the latin / latin-ext subsets match what was served.
-   Inter: SIL OFL 1.1 (inter/OFL.txt). IBM Plex Mono: SIL OFL 1.1
-   (ibm-plex-mono/OFL.txt). Roboto: Apache-2.0 (roboto/LICENSE.txt). */
+   All three are under the SIL Open Font License 1.1: Inter (inter/OFL.txt),
+   IBM Plex Mono (ibm-plex-mono/OFL.txt), Roboto (roboto/OFL.txt). The licence
+   texts are Google's own copies from google/fonts at commit 99c71a0. */
 
 @font-face {
   font-family: 'Inter';

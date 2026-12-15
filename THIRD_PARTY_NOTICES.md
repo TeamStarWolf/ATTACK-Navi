@@ -170,13 +170,13 @@ The library inventory (`src/assets/library.json`), the library and mission layer
 
 ### 1.11 Web fonts (self-hosted)
 
-The web fonts are bundled under `src/assets/fonts/` (woff2 files, the latin and latin-ext subsets) and loaded from `src/assets/fonts/fonts.css`; the build fetches nothing from Google. Each family's license file sits beside its fonts.
+The web fonts are bundled under `src/assets/fonts/` (woff2 files, the latin and latin-ext subsets) and loaded from `src/assets/fonts/fonts.css`; the build fetches nothing from Google. The woff2 are Google Fonts' own builds (byte-identical to what `fonts.gstatic.com` serves), and each family's license file beside the fonts is Google's copy, taken from `google/fonts` at commit `99c71a05dd6b9e1224bd42d3ecef52ad91f72f65`. All three are under the SIL Open Font License 1.1.
 
 | Family | Files | License |
 |---|---|---|
-| Inter | `src/assets/fonts/inter/` | SIL Open Font License 1.1 (`inter/OFL.txt`), © The Inter Project Authors (https://github.com/rsms/inter) |
-| IBM Plex Mono | `src/assets/fonts/ibm-plex-mono/` | SIL Open Font License 1.1 (`ibm-plex-mono/OFL.txt`), © 2017 IBM Corp. with Reserved Font Name "Plex" (https://github.com/IBM/plex) |
-| Roboto | `src/assets/fonts/roboto/` | Apache License 2.0 (`roboto/LICENSE.txt`, full text in Appendix A), © Google (https://github.com/googlefonts/roboto) |
+| Inter | `src/assets/fonts/inter/` | SIL Open Font License 1.1 (`inter/OFL.txt`), © 2020 The Inter Project Authors (https://github.com/rsms/inter); from google/fonts `ofl/inter` |
+| IBM Plex Mono | `src/assets/fonts/ibm-plex-mono/` | SIL Open Font License 1.1 (`ibm-plex-mono/OFL.txt`), © 2017 IBM Corp. with Reserved Font Name "Plex" (https://github.com/IBM/plex); from google/fonts `ofl/ibmplexmono` |
+| Roboto | `src/assets/fonts/roboto/` | SIL Open Font License 1.1 (`roboto/OFL.txt`), © 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic); from google/fonts `ofl/roboto` |
 
 ## 2. Content fetched at runtime
 

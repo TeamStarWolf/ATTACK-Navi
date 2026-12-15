@@ -18,7 +18,8 @@ from a network capture of the production build.
 On a cold load of `#/` → `#/matrix`, with no user action, the captured live-mode build
 issued **33 GitHub requests — 27 `raw.githubusercontent.com` + 6 unauthenticated
 `api.github.com`** — plus
-`d3fend.mitre.org/api/technique/all.json` and 3 Google Fonts. The data-source **mode
+`d3fend.mitre.org/api/technique/all.json` and 3 Google Fonts (self-hosted since PR #317;
+0 external font requests today — see the note under "Other external on boot"). The data-source **mode
 does not change this**: the live-ATT&CK, cross-framework, enrichment and detection
 layers load on boot regardless; only `enterprise-attack.json` differs (fetched live, or
 served from the IndexedDB cache). The toolbar shows `v19.2` (bundled) at ~2.5 s and
@@ -114,6 +115,12 @@ above), leaving 3.
 - `www.cisa.gov/.../known_exploited_vulnerabilities.json` — CISA KEV feed (non-GitHub), the
   boot-phase **fallback** for the GitHub KEV mirror (see below); it appears on boot only when
   that mirror failed or timed out.
+
+> **Changed since this capture (self-hosted fonts, PR #317, 2026-12-15):** the three
+> `fonts.gstatic.com` requests are gone. The web fonts are now bundled under
+> `src/assets/fonts/` and served with the app (same origin), so a present-day boot makes
+> no request to `fonts.gstatic.com` or `fonts.googleapis.com`. The headline "3 Google
+> Fonts" above is the capture's; the external font count on `main` today is 0.
 
 ### KEV fallback / retry (a failure path, not route or revisit behaviour)
 `cve.service.ts` loads KEV once on boot, and `loadKev()` is a no-op afterwards (`cve.service.ts:108`).
