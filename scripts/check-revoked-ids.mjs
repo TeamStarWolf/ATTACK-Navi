@@ -2,27 +2,33 @@
 // ATTACK-Navi - Copyright (c) 2026 TeamStarWolf
 // https://github.com/TeamStarWolf/ATTACK-Navi - MIT License
 //
-// Fails when a bundled or synced library layer names a technique id that the
-// bundled ATT&CK data has revoked or deprecated, and the row was not remapped
-// to the id that replaced it.
+// Backstop for the technique ids in every layer the build ships: the published
+// and bundled library layers (src/assets/data/library-layers) and the per-mission
+// Lylat layers (src/assets/data/lylat-mission-layers). It fails when
 //
-// A revoked or deprecated id is not "unknown": the bundle still carries the
-// retired object, so `sync-library-layers.mjs --check` (which only flags ids the
-// bundle does not know at all) and the live-id currency guard both let it pass,
-// and the matrix silently has no live cell to colour for that row. This check
-// closes that gap across every layer the build ships: the published and bundled
-// library layers (src/assets/data/library-layers) and the per-mission Lylat
-// layers served for manual import (src/assets/data/lylat-mission-layers).
+//   * a .json in those folders that is not one of the manifests is not a valid
+//     Navigator layer (so a layer broken enough to hide its rows cannot pass);
+//   * any layer names an id the bundled data has REVOKED or DEPRECATED — the
+//     retired object survives in the bundle, so the id still resolves and nothing
+//     else fails on it, yet the matrix has no live cell to colour;
+//   * an UNPINNED layer (a bundled library layer or a mission layer) names an id
+//     the bundle does not know at all.
 //
-// It reuses the sync's own bundle index and per-layer resolver, so "revoked or
-// deprecated" means exactly what the sync and the app mean by it (MITRE's
-// `revoked` / `x_mitre_deprecated` flags, with the `revoked-by` chain giving the
-// successor). ATLAS layers and other domains with no bundled matrix are left
-// unchecked, as they are by the sync.
+// What covers what, so the gates do not overlap by accident:
+//   - sync-library-layers.mjs --check pins the 166 SYNCED library layers by
+//     sha256 and records each unknown id in library-sync.json; those files target
+//     the library's ATT&CK version and may carry ids this bundle lacks, so their
+//     unknown ids are tolerated-and-logged there, not failed here.
+//   - The 37 bundled library layers and the 35 mission layers are pinned by no
+//     hash anywhere, so this is the only check that reads them: it fails on an
+//     unknown id in them, as well as on a retired id or a broken file in any of
+//     them.
+//   - Retired/deprecated ids fail in EVERY layer, synced included: the bundle
+//     knows the id and its successor, so the row can and must be remapped.
 //
-// This check only reports; it does not remap a row. The fix for a flagged row is
-// to change its techniqueID to the successor id (or drop it when there is none),
-// which is a separate, reviewed change.
+// ATLAS ids (AML.*) and domains with no bundled matrix have no live set to check
+// against; their rows are counted and reported as not checked, not failed. This
+// check only reports — it remaps no row and edits no layer.
 //
 //   node scripts/check-revoked-ids.mjs              check this repository
 //   node scripts/check-revoked-ids.mjs --root DIR   check DIR instead
@@ -32,13 +38,31 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadBundles, resolveLayer, validateLayer } from './sync-library-layers.mjs';
 
-/** Directories whose *.json files are ATT&CK Navigator layers the build ships. */
-export const LAYER_DIRS = ['src/assets/data/library-layers', 'src/assets/data/lylat-mission-layers'];
+export const LIBRARY_DIR = 'src/assets/data/library-layers';
+export const MISSION_DIR = 'src/assets/data/lylat-mission-layers';
+export const LAYER_DIRS = [LIBRARY_DIR, MISSION_DIR];
+export const SYNC_LOCK = `${LIBRARY_DIR}/library-sync.json`;
 
 /** Manifests that sit beside the layers but are not layers themselves. */
 const NOT_A_LAYER = new Set(['index.json', 'library-sync.json']);
 
-/** Every shipped layer file, as `{ dir, name }`, in a stable order. */
+/**
+ * The library-layers files pinned by sha256 in library-sync.json (the synced set).
+ * The sync's own --check records and checks their unknown ids, so this check does
+ * not also fail on them. Returns an empty set when there is no lock (e.g. a test
+ * fixture), which makes every layer count as unpinned.
+ */
+export function syncedFiles(root) {
+  const p = join(root, SYNC_LOCK);
+  if (!existsSync(p)) return new Set();
+  try {
+    return new Set((JSON.parse(readFileSync(p, 'utf8')).files ?? []).map((f) => f.file));
+  } catch {
+    return new Set();
+  }
+}
+
+/** Every .json under the layer folders that is not a manifest, as `{ dir, name }`. */
 export function layerFiles(root) {
   const out = [];
   for (const dir of LAYER_DIRS) {
@@ -52,41 +76,64 @@ export function layerFiles(root) {
 }
 
 /**
- * Rows across all shipped layers whose techniqueID the bundled data has revoked
- * or deprecated. Each hit is `{ file, domain, id, successor }`, with `successor`
- * the replacement id from the `revoked-by` chain, or null when ATT&CK recorded
- * none. A file that does not parse as a layer (a manifest) is skipped.
+ * Scan the shipped layers. Returns:
+ *   invalid:          [{ file, problem }]  a .json that is not a valid layer
+ *   retired:          [{ file, domain, id, successor }]  revoked/deprecated id, any layer
+ *   unknownUnpinned:  [{ file, domain, id }]  unknown id on a bundled or mission layer
+ *   layers, rowsChecked, rowsUnchecked      counts (unchecked = ATLAS / no bundled matrix)
  */
-export function scanRevoked(root, bundles = loadBundles(root)) {
-  const files = layerFiles(root);
-  const hits = [];
+export function scanRevoked(root, bundles = loadBundles(root), synced = syncedFiles(root)) {
+  const invalid = [];
+  const retired = [];
+  const unknownUnpinned = [];
   let layers = 0;
-  let rows = 0;
-  for (const { dir, name } of files) {
-    const layer = JSON.parse(readFileSync(join(root, dir, name), 'utf8'));
-    if (validateLayer(layer).length) continue; // a manifest, not a layer
+  let rowsChecked = 0;
+  let rowsUnchecked = 0;
+  for (const { dir, name } of layerFiles(root)) {
+    const file = `${dir}/${name}`;
+    let layer;
+    try {
+      layer = JSON.parse(readFileSync(join(root, dir, name), 'utf8'));
+    } catch (e) {
+      invalid.push({ file, problem: `invalid JSON: ${e.message}` });
+      continue;
+    }
+    const problems = validateLayer(layer);
+    if (problems.length) {
+      invalid.push({ file, problem: problems[0] });
+      continue;
+    }
     layers += 1;
-    rows += layer.techniques.length;
-    const { retired } = resolveLayer(layer, bundles);
-    if (!retired) continue;
-    for (const { id, successor } of retired) hits.push({ file: `${dir}/${name}`, domain: layer.domain, id, successor });
+    const found = resolveLayer(layer, bundles);
+    const unchecked = found.unchecked ?? 0;
+    rowsUnchecked += unchecked;
+    rowsChecked += layer.techniques.length - unchecked;
+    for (const { id, successor } of found.retired ?? []) retired.push({ file, domain: layer.domain, id, successor });
+    const pinned = dir === LIBRARY_DIR && synced.has(name);
+    if (!pinned) for (const id of found.unknown ?? []) unknownUnpinned.push({ file, domain: layer.domain, id });
   }
-  return { files: layers, rows, hits };
+  return { layers, rowsChecked, rowsUnchecked, invalid, retired, unknownUnpinned };
 }
 
-function main(argv) {
+export function main(argv) {
   const at = argv.indexOf('--root');
   const root = at >= 0 ? resolve(argv[at + 1]) : resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const { files, rows, hits } = scanRevoked(root);
-  if (hits.length) {
-    for (const h of hits) {
+  const { layers, rowsChecked, rowsUnchecked, invalid, retired, unknownUnpinned } = scanRevoked(root);
+  if (invalid.length || retired.length || unknownUnpinned.length) {
+    for (const { file, problem } of invalid) {
+      console.error(`check-revoked-ids: ${file} is not a valid layer (${problem}); every .json in the layer folders except the manifests must be a layer`);
+    }
+    for (const h of retired) {
       const fix = h.successor ? `remap to ${h.successor}` : 'no successor in the bundle: drop the row or map it by hand';
       console.error(`check-revoked-ids: ${h.file} names ${h.id} (${h.domain}), which the bundled data has revoked or deprecated — ${fix}`);
     }
-    console.error(`check-revoked-ids: ${hits.length} row(s) name a revoked or deprecated id across ${files} layers; remap each (not in this check's scope) or the matrix cannot colour them`);
+    for (const h of unknownUnpinned) {
+      console.error(`check-revoked-ids: ${h.file} names ${h.id} (${h.domain}), which the bundled data does not know — fix the id or remove the row (this layer is not pinned in library-sync.json)`);
+    }
+    console.error(`check-revoked-ids: ${invalid.length} invalid file(s), ${retired.length} revoked/deprecated row(s), ${unknownUnpinned.length} unknown-id row(s) on unpinned layers`);
     return 1;
   }
-  console.log(`check-revoked-ids: ${rows} rows across ${files} layers; none names a revoked or deprecated technique id`);
+  console.log(`check-revoked-ids: ${layers} layers, ${rowsChecked} rows checked, ${rowsUnchecked} rows not checked (ATLAS ids / domains with no bundled matrix); none names a revoked or deprecated id, and no unpinned layer names an id the bundle does not know`);
   return 0;
 }
 
