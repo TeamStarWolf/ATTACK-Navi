@@ -217,10 +217,16 @@ export class OnboardingComponent implements OnInit, OnDestroy, AfterViewChecked 
     const last = focusable[focusable.length - 1];
     const active = document.activeElement;
     const outside = !root.contains(active);
-    if (event.shiftKey && (active === first || outside)) {
+    // The dialog surface itself (root, tabindex=-1) holds focus right after a
+    // step change recovers it. root contains itself, so it is neither `first`
+    // nor `outside`; treat it as a boundary in both directions so Tab/Shift+Tab
+    // wrap into the controls rather than leaving the dialog for the browser's
+    // own chrome (the inert background offers nothing in between to land on).
+    const atRoot = active === root;
+    if (event.shiftKey && (active === first || atRoot || outside)) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && (active === last || outside)) {
+    } else if (!event.shiftKey && (active === last || atRoot || outside)) {
       event.preventDefault();
       first.focus();
     }

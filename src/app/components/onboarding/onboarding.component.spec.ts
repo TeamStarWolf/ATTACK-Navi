@@ -230,6 +230,43 @@ describe('OnboardingComponent', () => {
       outside.remove();
     });
 
+    // After a step change the recovery lands focus on the dialog surface (root).
+    // From there the trap must still wrap in both directions — the inert background
+    // offers nothing to land on, so without this the press leaves for browser chrome.
+    const focusDialogSurfaceViaStepChange = (dlg: HTMLElement): void => {
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      outside.focus();
+      component.nextStep();
+      fixture.detectChanges(); // recovery focuses the dialog root (the surface)
+      outside.remove();
+      expect(document.activeElement).toBe(dlg); // on the surface, not a control
+    };
+
+    it('Shift+Tab from the dialog surface (after a step change) wraps to the last control', () => {
+      fixture.detectChanges();
+      const dlg = card();
+      focusDialogSurfaceViaStepChange(dlg);
+      const focusable = Array.from(dlg.querySelectorAll<HTMLElement>(FOCUSABLE));
+      const last = focusable[focusable.length - 1];
+      dlg.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }),
+      );
+      // Fails if `active === root` is dropped from the backward-wrap condition:
+      // the surface matches neither first nor outside, so focus stays on the surface.
+      expect(document.activeElement).toBe(last);
+    });
+
+    it('Tab from the dialog surface (after a step change) moves to the first control', () => {
+      fixture.detectChanges();
+      const dlg = card();
+      focusDialogSurfaceViaStepChange(dlg);
+      const first = dlg.querySelector<HTMLElement>(FOCUSABLE)!;
+      dlg.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+      // Fails if `active === root` is dropped from the forward-wrap condition.
+      expect(document.activeElement).toBe(first);
+    });
+
     it('closes only this overlay on Escape — no document-level listener also fires', () => {
       fixture.detectChanges();
       const sentinel = jasmine.createSpy('document-escape'); // stands in for any doc-level Escape listener
