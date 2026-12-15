@@ -159,6 +159,75 @@ describe('OnboardingComponent', () => {
     });
   });
 
+  // The welcome overlay is a modal dialog (matching the lens definition card): it
+  // names itself from its heading, moves focus inside on open, traps Tab, makes the
+  // page behind inert, and owns Escape locally — so the one keypress closes only
+  // this overlay and reaches no document-level Escape listener beneath it.
+  describe('modal dialog behaviour', () => {
+    const FOCUSABLE =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const card = (): HTMLElement => fixture.nativeElement.querySelector('.onboarding-card') as HTMLElement;
+
+    it('is a named modal dialog (role, aria-modal, labelled by the visible step heading)', () => {
+      fixture.detectChanges();
+      const dlg = card();
+      expect(dlg.getAttribute('role')).toBe('dialog');
+      expect(dlg.getAttribute('aria-modal')).toBe('true');
+      const labelId = dlg.getAttribute('aria-labelledby');
+      expect(labelId).toBe('onboarding-title');
+      const heading = fixture.nativeElement.querySelector('#' + labelId) as HTMLElement | null;
+      expect((heading?.textContent ?? '').trim().length).toBeGreaterThan(0);
+    });
+
+    it('moves focus into the dialog when it opens', () => {
+      fixture.detectChanges(); // ngOnInit + ngAfterViewChecked move focus in
+      // Fails if the focus-in call (moveFocusIn) is removed: focus would stay outside.
+      expect(card().contains(document.activeElement)).toBe(true);
+    });
+
+    it('Tab from the last control wraps back to the first (focus trap)', () => {
+      fixture.detectChanges();
+      const dlg = card();
+      const focusable = Array.from(dlg.querySelectorAll<HTMLElement>(FOCUSABLE));
+      expect(focusable.length).toBeGreaterThan(1);
+      const first = focusable[0];
+      focusable[focusable.length - 1].focus();
+      dlg.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+      // Fails if the Tab trap is removed: focus would stay on the last control.
+      expect(document.activeElement).toBe(first);
+    });
+
+    it('closes only this overlay on Escape — no document-level listener also fires', () => {
+      fixture.detectChanges();
+      const sentinel = jasmine.createSpy('document-escape'); // stands in for any doc-level Escape listener
+      document.addEventListener('keydown', sentinel);
+      const inner = card().querySelector('button') as HTMLElement; // a control inside the trapped dialog
+      inner.focus();
+      inner.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      document.removeEventListener('keydown', sentinel);
+      expect(component.visible).toBe(false); // the overlay closed
+      // Fails if onKeydown stops calling stopPropagation(): a second (document-level)
+      // listener would then act on the same Escape.
+      expect(sentinel).not.toHaveBeenCalled();
+    });
+
+    it('finishing with Get Started returns focus (it was dropped on <body> before)', () => {
+      const landmark = document.createElement('div');
+      landmark.id = 'matrix-content';
+      landmark.tabIndex = 0;
+      document.body.appendChild(landmark);
+      (document.activeElement as HTMLElement | null)?.blur(); // first visit: nothing held focus
+      fixture.detectChanges();
+      (fixture.nativeElement.querySelector('.btn-primary') as HTMLElement).focus(); // focus inside the overlay
+      component.getStarted();
+      expect(component.visible).toBe(false);
+      // Fails if getStarted stops calling restoreFocus(): focus would stay on the
+      // removed button / fall to <body>.
+      expect(document.activeElement).toBe(landmark);
+      landmark.remove();
+    });
+  });
+
   // Plan E1.5, light-mode leak 1: the onboarding titles were a fixed near-white
   // (#f0f4f8) that vanished on the light card (1.0:1). Every text node of every
   // step now reads at 4.5:1 or better in both themes.
