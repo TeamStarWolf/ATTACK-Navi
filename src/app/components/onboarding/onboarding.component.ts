@@ -93,11 +93,22 @@ export class OnboardingComponent implements OnInit, OnDestroy, AfterViewChecked 
     // palette and the help overlay load on `immediate`, after this overlay's
     // ngOnInit) render in. The sweep is idempotent, so this only adds newcomers.
     this.setBackgroundInert(true);
+    const root = this.dialogRef?.nativeElement;
+    if (!root) return;
     // Move focus into the dialog once, the first time it renders. Resets when the
     // overlay closes so a later re-open traps focus again.
-    if (this.focusMovedIn || !this.dialogRef) return;
-    this.focusMovedIn = true;
-    this.moveFocusIn();
+    if (!this.focusMovedIn) {
+      this.focusMovedIn = true;
+      this.moveFocusIn();
+      return;
+    }
+    // A step change recreates the step content: Next, Back and the dots that held
+    // focus live in the per-step @if branches, so Angular destroys the focused
+    // control and focus drops to <body> — outside the dialog, where its keydown
+    // handler no longer sees keys and Shift+Tab can reach the skip link behind it.
+    // Pull focus back onto the dialog surface; Tab then reaches the new step's
+    // controls. (Guarded, so this is a no-op while focus is already inside.)
+    if (!root.contains(document.activeElement)) root.focus();
   }
 
   ngOnDestroy(): void {
@@ -120,10 +131,16 @@ export class OnboardingComponent implements OnInit, OnDestroy, AfterViewChecked 
    */
   private setBackgroundInert(on: boolean): void {
     if (on) {
-      const parent = this.host.nativeElement.parentElement;
-      if (!parent) return;
-      for (const el of Array.from(parent.children)) {
-        if (el === this.host.nativeElement || !(el instanceof HTMLElement)) continue;
+      const host = this.host.nativeElement;
+      const targets: Element[] = host.parentElement ? Array.from(host.parentElement.children) : [];
+      // The skip link lives in index.html as a body-level sibling of <app-root> —
+      // outside this overlay's parent, so the sibling sweep above never reaches it.
+      // It is a focusable <a> above the overlay (z-index 10000 vs 9999), so a
+      // keyboard user could still land on it; inert it too, and restore it on close.
+      const skip = document.querySelector('.skip-link');
+      if (skip) targets.push(skip);
+      for (const el of targets) {
+        if (el === host || !(el instanceof HTMLElement)) continue;
         // Idempotent, and never claim a sibling that was already inert on its own.
         if (el.hasAttribute('inert') || this.inerted.includes(el)) continue;
         el.setAttribute('inert', '');
@@ -236,6 +253,12 @@ export class OnboardingComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.restoreFocus();
   }
 
+  // openPanel and chooseRole navigate to another workspace, which replaces the
+  // routed view. getStarted() still closes the overlay and lifts the inert
+  // background, but the focus it restores targets the matrix landmark the
+  // navigation is about to destroy — so on these paths the destination route
+  // owns focus, not this overlay. Focus return is asserted only for the
+  // non-navigating closes (Escape, ×, backdrop, and Get Started on the last step).
   openPanel(panel: string): void {
     this.panelNav.open(panel);
     this.getStarted();

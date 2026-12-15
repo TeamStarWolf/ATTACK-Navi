@@ -197,6 +197,39 @@ describe('OnboardingComponent', () => {
       expect(document.activeElement).toBe(first);
     });
 
+    it('Shift+Tab from the first control wraps to the last (focus trap)', () => {
+      fixture.detectChanges();
+      const dlg = card();
+      const focusable = Array.from(dlg.querySelectorAll<HTMLElement>(FOCUSABLE));
+      expect(focusable.length).toBeGreaterThan(1);
+      const last = focusable[focusable.length - 1];
+      focusable[0].focus();
+      dlg.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }),
+      );
+      // Fails if the Shift+Tab branch (last.focus()) is removed: focus stays on the first control.
+      expect(document.activeElement).toBe(last);
+    });
+
+    it('a step change that drops focus outside the dialog pulls it back inside', () => {
+      fixture.detectChanges(); // open: focus moves in
+      const dlg = card();
+      // In a real browser, advancing a step destroys the focused Next/Back button
+      // and focus falls to <body>; the headless test env instead re-homes focus
+      // onto the replacement control, so stand in for the dropped state directly
+      // by moving focus to an element outside the dialog before the step change.
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      outside.focus();
+      expect(dlg.contains(document.activeElement)).toBe(false);
+      component.nextStep();
+      fixture.detectChanges(); // ngAfterViewChecked sees focus outside and recovers it
+      // Fails if the step-change refocus (ngAfterViewChecked's root.focus()) is removed:
+      // focus would stay on the outside element.
+      expect(dlg.contains(document.activeElement)).toBe(true);
+      outside.remove();
+    });
+
     it('closes only this overlay on Escape — no document-level listener also fires', () => {
       fixture.detectChanges();
       const sentinel = jasmine.createSpy('document-escape'); // stands in for any doc-level Escape listener
@@ -225,6 +258,67 @@ describe('OnboardingComponent', () => {
       // removed button / fall to <body>.
       expect(document.activeElement).toBe(landmark);
       landmark.remove();
+    });
+  });
+
+  // While the overlay is open the rest of the page is inert (not Tab-reachable,
+  // hidden from assistive tech), and that is lifted on every close path. This
+  // covers the host's own siblings and the index.html skip link, which is a
+  // body-level sibling of <app-root> — outside the overlay's parent.
+  describe('the background is inert only while the overlay is open', () => {
+    let sibling: HTMLElement;
+
+    beforeEach(() => {
+      sibling = document.createElement('div');
+      const host = fixture.nativeElement as HTMLElement;
+      host.parentElement!.insertBefore(sibling, host); // a sibling of the overlay host
+      fixture.detectChanges(); // open → the inert sweep runs
+    });
+
+    afterEach(() => sibling.remove());
+
+    it('inerts a sibling while open (fails if setBackgroundInert stops setting inert)', () => {
+      expect(sibling.hasAttribute('inert')).toBe(true);
+    });
+
+    it('lifts inert on dismiss', () => {
+      component.dismiss();
+      expect(sibling.hasAttribute('inert')).toBe(false);
+    });
+
+    it('lifts inert on getStarted', () => {
+      component.getStarted();
+      expect(sibling.hasAttribute('inert')).toBe(false);
+    });
+
+    it('lifts inert when the overlay is destroyed (ngOnDestroy)', () => {
+      fixture.destroy();
+      expect(sibling.hasAttribute('inert')).toBe(false);
+    });
+
+    it('inerts the skip link, which lives outside the overlay’s parent (index.html, body-level)', () => {
+      // Reparent the host under a wrapper so the skip link is NOT a sibling of the
+      // host — exactly as in the app, where <app-onboarding> sits inside <app-root>
+      // and the skip link is a body-level sibling of <app-root>. The generic sibling
+      // sweep then covers only the wrapper's children, so the skip link proves the
+      // dedicated body-level branch.
+      const host = fixture.nativeElement as HTMLElement;
+      const wrapper = document.createElement('div');
+      document.body.appendChild(wrapper);
+      wrapper.appendChild(host); // host.parentElement is now the wrapper
+      const skip = document.createElement('a');
+      skip.className = 'skip-link';
+      skip.href = '#matrix-content';
+      document.body.appendChild(skip); // body-level, outside the wrapper
+      fixture.detectChanges(); // re-sweep
+
+      // Fails if the dedicated skip-link branch is removed: nothing else reaches it.
+      expect(skip.hasAttribute('inert')).toBe(true);
+      component.dismiss();
+      expect(skip.hasAttribute('inert')).toBe(false);
+
+      skip.remove();
+      wrapper.remove();
     });
   });
 

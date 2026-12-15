@@ -16,23 +16,37 @@ import { MatrixControlService } from './matrix-control.service';
 describe('HotkeysService — Escape chain with the welcome overlay', () => {
   let service: HotkeysService;
   let onboarding: { isOpen: boolean; close: jasmine.Spy };
-  let palette: { isOpen: boolean; close: jasmine.Spy };
-  let help: { isOpen: boolean; close: jasmine.Spy };
+  let palette: { isOpen: boolean; close: jasmine.Spy; open: jasmine.Spy; toggle: jasmine.Spy };
+  let help: { isOpen: boolean; close: jasmine.Spy; toggle: jasmine.Spy };
   let filterService: { selectTechnique: jasmine.Spy; clearAll: jasmine.Spy };
+  let panelNav: { open: jasmine.Spy; toggle: jasmine.Spy };
+  let matrixControl: { expandAll: jasmine.Spy };
 
-  const esc = (): void =>
+  const onKeydown = (init: KeyboardEventInit): void =>
     (service as unknown as { onKeydown(e: KeyboardEvent): void }).onKeydown(
-      new KeyboardEvent('keydown', { key: 'Escape' }),
+      new KeyboardEvent('keydown', init),
     );
+  const esc = (): void => onKeydown({ key: 'Escape' });
 
   beforeEach(() => {
     onboarding = { isOpen: false, close: jasmine.createSpy('onboarding.close') };
-    palette = { isOpen: false, close: jasmine.createSpy('palette.close') };
-    help = { isOpen: false, close: jasmine.createSpy('help.close') };
+    palette = {
+      isOpen: false,
+      close: jasmine.createSpy('palette.close'),
+      open: jasmine.createSpy('palette.open'),
+      toggle: jasmine.createSpy('palette.toggle'),
+    };
+    help = {
+      isOpen: false,
+      close: jasmine.createSpy('help.close'),
+      toggle: jasmine.createSpy('help.toggle'),
+    };
     filterService = {
       selectTechnique: jasmine.createSpy('selectTechnique'),
       clearAll: jasmine.createSpy('clearAll'),
     };
+    panelNav = { open: jasmine.createSpy('panelNav.open'), toggle: jasmine.createSpy('panelNav.toggle') };
+    matrixControl = { expandAll: jasmine.createSpy('matrixControl.expandAll') };
     TestBed.configureTestingModule({
       providers: [
         HotkeysService,
@@ -40,8 +54,8 @@ describe('HotkeysService — Escape chain with the welcome overlay', () => {
         { provide: CommandPaletteService, useValue: palette },
         { provide: HelpOverlayService, useValue: help },
         { provide: FilterService, useValue: filterService },
-        { provide: PanelNavService, useValue: { open: jasmine.createSpy(), toggle: jasmine.createSpy() } },
-        { provide: MatrixControlService, useValue: { expandAll: jasmine.createSpy() } },
+        { provide: PanelNavService, useValue: panelNav },
+        { provide: MatrixControlService, useValue: matrixControl },
       ],
     });
     service = TestBed.inject(HotkeysService);
@@ -81,5 +95,43 @@ describe('HotkeysService — Escape chain with the welcome overlay', () => {
     expect(filterService.selectTechnique).not.toHaveBeenCalled();
     esc(); // second: overlay gone, deselect as usual
     expect(filterService.selectTechnique).toHaveBeenCalledOnceWith(null);
+  });
+
+  // While the welcome overlay is open it is modal: the only shortcut that acts is
+  // its Escape close path. No other global shortcut fires — so nothing opens a
+  // palette or help layer behind the (inert) overlay.
+  describe('while the welcome overlay is open, no other global shortcut acts', () => {
+    beforeEach(() => (onboarding.isOpen = true));
+
+    it('Ctrl+K does not open the palette', () => {
+      onKeydown({ key: 'k', ctrlKey: true });
+      expect(palette.open).not.toHaveBeenCalled();
+    });
+
+    it('Ctrl+Shift+F does not toggle the palette', () => {
+      onKeydown({ key: 'f', ctrlKey: true, shiftKey: true });
+      expect(palette.toggle).not.toHaveBeenCalled();
+    });
+
+    it('Ctrl+E does not expand the matrix', () => {
+      onKeydown({ key: 'e', ctrlKey: true });
+      expect(matrixControl.expandAll).not.toHaveBeenCalled();
+    });
+
+    it('? does not open the help overlay', () => {
+      onKeydown({ key: '?' });
+      expect(help.toggle).not.toHaveBeenCalled();
+    });
+
+    it('single-key navigation (m) does not switch workspace', () => {
+      onKeydown({ key: 'm' });
+      expect(panelNav.open).not.toHaveBeenCalled();
+    });
+
+    it('once the overlay closes, shortcuts work again (Ctrl+K opens the palette)', () => {
+      onboarding.isOpen = false;
+      onKeydown({ key: 'k', ctrlKey: true });
+      expect(palette.open).toHaveBeenCalledTimes(1);
+    });
   });
 });
