@@ -49,6 +49,17 @@ jobs:
       # one of them edits a synced copy and expects the check to fail.
       - run: node --test scripts/sync-library-layers.test.mjs
       - run: node scripts/sync-library-layers.mjs --check
+      # Backstop for the ids in every shipped layer. A row naming a RETIRED id
+      # (revoked or deprecated) still resolves, so the sync's --check above (which
+      # covers unknown ids on the 166 SYNCED files only) and the live-id guard both
+      # miss it: this fails on a retired id in ANY layer. UNKNOWN ids (absent from
+      # the bundle) are logged in library-sync.json for the synced files, so here
+      # they fail only on the unpinned bundled and mission layers, which nothing
+      # else reads. A non-layer .json in those folders fails too, and the ATLAS
+      # rows it cannot check are reported as not-checked. Its own test runs first;
+      # it plants ids in both folders and a broken file and expects the failures.
+      - run: node --test scripts/check-revoked-ids.test.mjs
+      - run: node scripts/check-revoked-ids.mjs
       # Every file or folder under src/assets/data is read by app code or listed
       # as served for manual import (post-Phase-1 QA R7: no asset ships unread).
       - run: node --test scripts/check-data-assets.test.mjs
