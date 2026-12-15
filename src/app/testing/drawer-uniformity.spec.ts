@@ -33,13 +33,39 @@ const ALL_SECTIONS = [
 /** Cast a fixture literal to the field's type. */
 const as = <T>(v: unknown): T => v as T;
 
+/**
+ * Load the self-hosted font faces into the test page the way index.html does for the app.
+ * The unit-test harness serves /assets/fonts/ but, unlike the running app, does not pull in
+ * index.html — which is the only place fonts.css is linked — so by default the test page has
+ * no @font-face rules and the drawer renders in the runner's fallback font. Inject fonts.css
+ * once, then load and await the header title face (Inter) so the height measurements below
+ * see the metrics the app ships, not a fallback that wraps a near-boundary title at 414px.
+ */
+async function loadDrawerFonts(): Promise<void> {
+  const fonts = (document as unknown as { fonts: { load(f: string): Promise<unknown>; ready: Promise<unknown> } }).fonts;
+  if (!document.querySelector('link[data-drawer-fonts]')) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'assets/fonts/fonts.css';
+    link.setAttribute('data-drawer-fonts', '');
+    document.head.appendChild(link);
+    await new Promise<void>(resolve => {
+      link.onload = () => resolve();
+      link.onerror = () => resolve();
+      setTimeout(resolve, 3000);
+    });
+  }
+  await Promise.all([fonts.load("400 10px 'Inter'"), fonts.load("700 10px 'Inter'")]);
+  await fonts.ready;
+}
+
 describe('Drawer uniformity: one section pattern and one row pattern', () => {
   let domain: Domain;
   let fixture: ComponentFixture<SidebarComponent>;
   let cmp: SidebarComponent;
   const host = () => fixture.nativeElement as HTMLElement;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     resetBrowserState();
     domain = parseFixtureDomain();
     TestBed.configureTestingModule({
@@ -62,9 +88,18 @@ describe('Drawer uniformity: one section pattern and one row pattern', () => {
     cmp.collapsedSections.clear();
     (cmp as unknown as { cdr: { markForCheck(): void } }).cdr.markForCheck();
     fixture.detectChanges();
+    // Give the test page the app's self-hosted faces (the harness does not use index.html,
+    // where they are linked), so the height read in the uniformity test below measures the
+    // app's metrics and not the runner's fallback. getComputedStyle checks are unaffected.
+    await loadDrawerFonts();
+    fixture.detectChanges();
   });
 
   afterEach(() => resetBrowserState());
+
+  // The Vitest runner shares one document across specs, so drop the stylesheet
+  // link loadDrawerFonts() injected rather than leave it for later specs.
+  afterAll(() => document.querySelector('link[data-drawer-fonts]')?.remove());
 
   /** One minimal row for every section the fixture domain has no data for. */
   function fill(c: SidebarComponent): void {
@@ -144,6 +179,12 @@ describe('Drawer uniformity: one section pattern and one row pattern', () => {
 
   it('every header and every card computes the same style', () => {
     const hs = headers();
+    // The faces must be loaded, or the height read below measures the runner's fallback
+    // font. A bare document.fonts.check() will not do — it returns true when NO face
+    // matches — so assert that a loaded Inter FontFace is actually present.
+    const interLoaded = [...(document as unknown as { fonts: Iterable<{ family: string; status: string }> }).fonts]
+      .some(f => f.family.includes('Inter') && f.status === 'loaded');
+    expect(interLoaded, 'an Inter face must be loaded before measuring header heights').toBe(true);
     const hk = (h: HTMLElement) => {
       const s = getComputedStyle(h);
       return [s.fontSize, s.fontWeight, s.letterSpacing, s.textTransform, s.paddingTop, s.paddingLeft, s.borderBottomWidth,

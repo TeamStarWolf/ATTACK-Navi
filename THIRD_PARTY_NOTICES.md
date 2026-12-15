@@ -168,6 +168,16 @@ Lucide icons that derive from the Feather project (the list is in the Lucide LIC
 
 The library inventory (`src/assets/library.json`), the library and mission layers (`src/assets/data/library-layers/`, `src/assets/data/lylat-mission-layers/`), the CWE exploitation anchor (`src/assets/data/cwe-exploitation-anchor.json`), and the curated tables in the services marked with a `PROVENANCE` comment (Zeek, Suricata and YARA templates, Wazuh, IR playbooks, offensive tools, C2, BloodHound, Azure identity, event logging, IOC feed associations, PayloadsAllTheThings mapping, compliance mapper) are this project's own work under the MIT License. They reference ATT&CK identifiers and names, which remain ATT&CK content under section 1.1. None of them is an official MITRE mapping.
 
+### 1.11 Web fonts (self-hosted)
+
+The web fonts are bundled under `src/assets/fonts/` (12 woff2 files, 322.2 KiB) and loaded from `src/assets/fonts/fonts.css`; the build fetches nothing from Google. The subsets match what Google served for the weights the app requested: the latin and latin-ext subsets for all three families, plus the greek (18,908 bytes) and cyrillic (18,780 bytes) subsets for Inter, whose interface labels and bundled ATT&CK data use Greek and Cyrillic letters. Each `@font-face` keeps Google's `unicode-range`, so a subset is fetched only when a page renders a character it covers. The woff2 are Google Fonts' own builds (byte-identical to what `fonts.gstatic.com` serves), and each family's license file beside the fonts is Google's copy, taken from `google/fonts` at commit `99c71a05dd6b9e1224bd42d3ecef52ad91f72f65`. All three are under the SIL Open Font License 1.1.
+
+| Family | Files | License |
+|---|---|---|
+| Inter | `src/assets/fonts/inter/` | SIL Open Font License 1.1 (`inter/OFL.txt`), © 2020 The Inter Project Authors (https://github.com/rsms/inter); from google/fonts `ofl/inter` |
+| IBM Plex Mono | `src/assets/fonts/ibm-plex-mono/` | SIL Open Font License 1.1 (`ibm-plex-mono/OFL.txt`), © 2017 IBM Corp. with Reserved Font Name "Plex" (https://github.com/IBM/plex); from google/fonts `ofl/ibmplexmono` |
+| Roboto | `src/assets/fonts/roboto/` | SIL Open Font License 1.1 (`roboto/OFL.txt`), © 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic); from google/fonts `ofl/roboto` |
+
 ## 2. Content fetched at runtime
 
 The application also loads data from the services below while it runs. That data is not stored in this repository or in the build; it remains subject to each source's own terms, which the user of a deployment accepts by using it.
@@ -195,7 +205,6 @@ The application also loads data from the services below while it runs. That data
 | swisskyrepo/PayloadsAllTheThings | github.com/swisskyrepo/PayloadsAllTheThings | MIT License |
 | mukul975/Anthropic-Cybersecurity-Skills Navigator layer | raw.githubusercontent.com/mukul975 | Apache License 2.0 |
 | Exploit Database mirror | gitlab.com/exploit-database/exploitdb | Exploit-DB's own terms |
-| Google Fonts stylesheets | fonts.googleapis.com, fonts.gstatic.com | Each font family's license as listed on fonts.google.com; served by Google |
 | User-configured MISP, OpenCTI and TAXII servers | operator-defined | The operator's own agreements with those services |
 
 ## 3. Trademarks
