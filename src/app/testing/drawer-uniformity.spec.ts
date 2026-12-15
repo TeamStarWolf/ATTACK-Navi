@@ -97,6 +97,10 @@ describe('Drawer uniformity: one section pattern and one row pattern', () => {
 
   afterEach(() => resetBrowserState());
 
+  // The Vitest runner shares one document across specs, so drop the stylesheet
+  // link loadDrawerFonts() injected rather than leave it for later specs.
+  afterAll(() => document.querySelector('link[data-drawer-fonts]')?.remove());
+
   /** One minimal row for every section the fixture domain has no data for. */
   function fill(c: SidebarComponent): void {
     c.activeUserLayer = as({ name: 'Imported layer' });

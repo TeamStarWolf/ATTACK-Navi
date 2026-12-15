@@ -4,10 +4,31 @@
    Self-hosted web fonts. Generated from the Google Fonts css2 stylesheets the
    app used to fetch, with the font files committed under this folder so the
    build makes no network request and two builds of one commit are identical.
-   Families, weights and the latin / latin-ext subsets match what was served.
+   Families, weights and subsets match what was served: latin and latin-ext for
+   all three, plus greek and cyrillic for Inter (its interface labels and ATT&CK
+   data use those). Each @font-face keeps Google's unicode-range, so a subset
+   loads only when a page shows a character in it.
    All three are under the SIL Open Font License 1.1: Inter (inter/OFL.txt),
    IBM Plex Mono (ibm-plex-mono/OFL.txt), Roboto (roboto/OFL.txt). The licence
    texts are Google's own copies from google/fonts at commit 99c71a0. */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('inter/inter-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('inter/inter-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
 
 @font-face {
   font-family: 'Inter';

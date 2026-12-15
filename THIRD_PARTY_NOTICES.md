@@ -170,7 +170,7 @@ The library inventory (`src/assets/library.json`), the library and mission layer
 
 ### 1.11 Web fonts (self-hosted)
 
-The web fonts are bundled under `src/assets/fonts/` (woff2 files, the latin and latin-ext subsets) and loaded from `src/assets/fonts/fonts.css`; the build fetches nothing from Google. The woff2 are Google Fonts' own builds (byte-identical to what `fonts.gstatic.com` serves), and each family's license file beside the fonts is Google's copy, taken from `google/fonts` at commit `99c71a05dd6b9e1224bd42d3ecef52ad91f72f65`. All three are under the SIL Open Font License 1.1.
+The web fonts are bundled under `src/assets/fonts/` (12 woff2 files, 322.2 KiB) and loaded from `src/assets/fonts/fonts.css`; the build fetches nothing from Google. The subsets match what Google served for the weights the app requested: the latin and latin-ext subsets for all three families, plus the greek (18,908 bytes) and cyrillic (18,780 bytes) subsets for Inter, whose interface labels and bundled ATT&CK data use Greek and Cyrillic letters. Each `@font-face` keeps Google's `unicode-range`, so a subset is fetched only when a page renders a character it covers. The woff2 are Google Fonts' own builds (byte-identical to what `fonts.gstatic.com` serves), and each family's license file beside the fonts is Google's copy, taken from `google/fonts` at commit `99c71a05dd6b9e1224bd42d3ecef52ad91f72f65`. All three are under the SIL Open Font License 1.1.
 
 | Family | Files | License |
 |---|---|---|
