@@ -3,7 +3,10 @@
 @use './styles/tokens';
 @use './styles/workspace';
 @use './styles/upgrade-foundation';
-@import 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap';
+// Web fonts are self-hosted: src/assets/fonts/fonts.css (loaded from index.html)
+// carries the @font-face rules and the committed woff2 files, so the build makes
+// no network request. Keep the Inter / IBM Plex Mono / Roboto families, weights
+// and fallbacks in step with that file.
 
 /* ── Clean Professional (v0.10 makeover) ─────────────────────────────────
    Zinc-neutral palette in both themes. DARK is a refined zinc-dark (no more

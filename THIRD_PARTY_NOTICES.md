@@ -168,6 +168,16 @@ Lucide icons that derive from the Feather project (the list is in the Lucide LIC
 
 The library inventory (`src/assets/library.json`), the library and mission layers (`src/assets/data/library-layers/`, `src/assets/data/lylat-mission-layers/`), the CWE exploitation anchor (`src/assets/data/cwe-exploitation-anchor.json`), and the curated tables in the services marked with a `PROVENANCE` comment (Zeek, Suricata and YARA templates, Wazuh, IR playbooks, offensive tools, C2, BloodHound, Azure identity, event logging, IOC feed associations, PayloadsAllTheThings mapping, compliance mapper) are this project's own work under the MIT License. They reference ATT&CK identifiers and names, which remain ATT&CK content under section 1.1. None of them is an official MITRE mapping.
 
+### 1.11 Web fonts (self-hosted)
+
+The web fonts are bundled under `src/assets/fonts/` (woff2 files, the latin and latin-ext subsets) and loaded from `src/assets/fonts/fonts.css`; the build fetches nothing from Google. Each family's license file sits beside its fonts.
+
+| Family | Files | License |
+|---|---|---|
+| Inter | `src/assets/fonts/inter/` | SIL Open Font License 1.1 (`inter/OFL.txt`), © The Inter Project Authors (https://github.com/rsms/inter) |
+| IBM Plex Mono | `src/assets/fonts/ibm-plex-mono/` | SIL Open Font License 1.1 (`ibm-plex-mono/OFL.txt`), © 2017 IBM Corp. with Reserved Font Name "Plex" (https://github.com/IBM/plex) |
+| Roboto | `src/assets/fonts/roboto/` | Apache License 2.0 (`roboto/LICENSE.txt`, full text in Appendix A), © Google (https://github.com/googlefonts/roboto) |
+
 ## 2. Content fetched at runtime
 
 The application also loads data from the services below while it runs. That data is not stored in this repository or in the build; it remains subject to each source's own terms, which the user of a deployment accepts by using it.
@@ -195,7 +205,6 @@ The application also loads data from the services below while it runs. That data
 | swisskyrepo/PayloadsAllTheThings | github.com/swisskyrepo/PayloadsAllTheThings | MIT License |
 | mukul975/Anthropic-Cybersecurity-Skills Navigator layer | raw.githubusercontent.com/mukul975 | Apache License 2.0 |
 | Exploit Database mirror | gitlab.com/exploit-database/exploitdb | Exploit-DB's own terms |
-| Google Fonts stylesheets | fonts.googleapis.com, fonts.gstatic.com | Each font family's license as listed on fonts.google.com; served by Google |
 | User-configured MISP, OpenCTI and TAXII servers | operator-defined | The operator's own agreements with those services |
 
 ## 3. Trademarks
