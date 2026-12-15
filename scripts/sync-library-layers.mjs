@@ -3,7 +3,7 @@
 // https://github.com/TeamStarWolf/ATTACK-Navi - MIT License
 //
 // Keeps the Library Layers picker in step with the TeamStarWolf library: every
-// ATT&CK Navigator layer the library publishes under https://teamstarwolf.com/navigator/
+// ATT&CK Navigator layer the library publishes under https://library.teamstarwolf.com/navigator/
 // becomes a library layer here, grouped, with its source address and sha256 in a
 // lock file.
 //
@@ -44,7 +44,7 @@ import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const SITE = 'https://teamstarwolf.com/navigator/';
+export const SITE = 'https://library.teamstarwolf.com/navigator/';
 export const TREE = 'https://api.github.com/repos/TeamStarWolf/TeamStarWolf/git/trees/main?recursive=1';
 export const LAYER_DIR = 'src/assets/data/library-layers';
 export const INDEX = 'index.json';
