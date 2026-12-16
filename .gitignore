@@ -64,6 +64,7 @@ src/assets/data/nvd/
 __screenshots__/
 /.vitest-attachments
 
-# Token-value check: the sass-compiled stylesheet is a fresh build artifact that
+# Token-value check: the sass-compiled stylesheets are fresh build artifacts that
 # `npm run check-tokens` compiles and reads, never committed.
 /scripts/.token-check.compiled.css
+/scripts/.token-check.bar.compiled.css

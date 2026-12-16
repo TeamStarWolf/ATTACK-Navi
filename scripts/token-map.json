@@ -2,10 +2,10 @@
   "site": "navi",
   "canonicalCopy": "tokens.css",
   "canonicalSha256": "c56aa8ed22219ff51c4073a00acb415dddd25f3314aa2e2ba49df8e27ff144ad",
-  "styles": [".token-check.compiled.css"],
+  "styles": [".token-check.compiled.css", ".token-check.bar.compiled.css"],
   "siteThemes": {
     "dark": {
-      "selectors": [":root", "body.teamstarwolf-mode"],
+      "selectors": [":root", "body.teamstarwolf-mode", ":host"],
       "map": {
         "--bg-base": "--bg",
         "--bg-elevated": "--bg-2",
@@ -27,11 +27,20 @@
         "--t-18": "--t-18",
         "--t-22": "--t-22",
         "--t-28": "--t-28",
-        "--t-36": "--t-36"
+        "--t-36": "--t-36",
+        "--tsw-bg": "--bg-2",
+        "--tsw-border": "--line",
+        "--tsw-link": "--fg-2",
+        "--tsw-link-hover": "--fg",
+        "--tsw-caret": "--muted",
+        "--tsw-panel-border": "--line-2",
+        "--tsw-panel-shadow": "--shadow",
+        "--tsw-hover-bg": "--bg-3",
+        "--tsw-focus": "--accent"
       }
     },
     "light": {
-      "selectors": [":root", "body.light-mode", "body.teamstarwolf-light-mode"],
+      "selectors": [":root", "body.light-mode", "body.teamstarwolf-light-mode", ":host-context(body.light-mode)"],
       "map": {
         "--bg-base": "--bg",
         "--bg-elevated": "--bg-2",
@@ -53,12 +62,21 @@
         "--t-18": "--t-18",
         "--t-22": "--t-22",
         "--t-28": "--t-28",
-        "--t-36": "--t-36"
+        "--t-36": "--t-36",
+        "--tsw-bg": "--bg-2",
+        "--tsw-border": "--line",
+        "--tsw-link": "--fg-2",
+        "--tsw-link-hover": "--fg",
+        "--tsw-caret": "--muted",
+        "--tsw-panel-border": "--line-2",
+        "--tsw-panel-shadow": "--shadow",
+        "--tsw-hover-bg": "--bg-3",
+        "--tsw-focus": "--accent"
       }
     }
   },
   "notUsed": [
-    "--grey", "--glass", "--hi", "--shadow",
+    "--grey", "--glass", "--hi",
     "--stage-bg", "--stage-fg", "--stage-muted", "--stage-grid", "--stage-link", "--stage-link-hover",
     "--wolf-hi", "--wolf-1", "--wolf-2", "--k-campaign"
   ],
