@@ -36,7 +36,16 @@
         "--tsw-panel-border": "--line-2",
         "--tsw-panel-shadow": "--shadow",
         "--tsw-hover-bg": "--bg-3",
-        "--tsw-focus": "--accent"
+        "--tsw-focus": "--accent",
+        "--bg-app": "--bg",
+        "--bg-raised": "--bg-2",
+        "--text-primary": "--fg",
+        "--border-subtle": "--line",
+        "--border-default": "--line-2",
+        "--border-strong": "--line-2",
+        "--accent-hover": "--signal",
+        "--warning": "--amber",
+        "--info": "--accent"
       }
     },
     "light": {
@@ -71,7 +80,14 @@
         "--tsw-panel-border": "--line-2",
         "--tsw-panel-shadow": "--shadow",
         "--tsw-hover-bg": "--bg-3",
-        "--tsw-focus": "--accent"
+        "--tsw-focus": "--accent",
+        "--bg-app": "--bg",
+        "--bg-raised": "--bg-2",
+        "--text-primary": "--fg",
+        "--border-subtle": "--line",
+        "--border-default": "--line-2",
+        "--border-strong": "--line-2",
+        "--info": "--accent"
       }
     }
   },
