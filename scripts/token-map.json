@@ -1,0 +1,87 @@
+{
+  "site": "navi",
+  "canonicalCopy": "tokens.css",
+  "canonicalSha256": "c56aa8ed22219ff51c4073a00acb415dddd25f3314aa2e2ba49df8e27ff144ad",
+  "styles": [".token-check.compiled.css"],
+  "siteThemes": {
+    "dark": {
+      "selectors": [":root", "body.teamstarwolf-mode"],
+      "map": {
+        "--bg-base": "--bg",
+        "--bg-elevated": "--bg-2",
+        "--bg-panel-strong": "--bg-3",
+        "--text-main": "--fg",
+        "--text-muted": "--fg-2",
+        "--text-faint": "--muted",
+        "--line-soft": "--line",
+        "--line-strong": "--line-2",
+        "--accent": "--accent",
+        "--accent-strong": "--signal",
+        "--accent-green": "--green",
+        "--accent-warm": "--amber",
+        "--accent-red": "--red",
+        "--t-12": "--t-12",
+        "--t-13": "--t-13",
+        "--t-14": "--t-14",
+        "--t-16": "--t-16",
+        "--t-18": "--t-18",
+        "--t-22": "--t-22",
+        "--t-28": "--t-28",
+        "--t-36": "--t-36"
+      }
+    },
+    "light": {
+      "selectors": [":root", "body.light-mode", "body.teamstarwolf-light-mode"],
+      "map": {
+        "--bg-base": "--bg",
+        "--bg-elevated": "--bg-2",
+        "--bg-panel-strong": "--bg-3",
+        "--text-main": "--fg",
+        "--text-muted": "--fg-2",
+        "--text-faint": "--muted",
+        "--line-soft": "--line",
+        "--line-strong": "--line-2",
+        "--accent": "--accent",
+        "--accent-strong": "--signal",
+        "--accent-green": "--green",
+        "--accent-warm": "--amber",
+        "--accent-red": "--red",
+        "--t-12": "--t-12",
+        "--t-13": "--t-13",
+        "--t-14": "--t-14",
+        "--t-16": "--t-16",
+        "--t-18": "--t-18",
+        "--t-22": "--t-22",
+        "--t-28": "--t-28",
+        "--t-36": "--t-36"
+      }
+    }
+  },
+  "notUsed": [
+    "--grey", "--glass", "--hi", "--shadow",
+    "--stage-bg", "--stage-fg", "--stage-muted", "--stage-grid", "--stage-link", "--stage-link-hover",
+    "--wolf-hi", "--wolf-1", "--wolf-2", "--k-campaign"
+  ],
+  "exceptions": [
+    { "token": "--t-12", "theme": "dark",  "value": "12px", "reason": "Navi 12px, canonical --t-12 0.75rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-13", "theme": "dark",  "value": "13px", "reason": "Navi 13px, canonical --t-13 0.8125rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-14", "theme": "dark",  "value": "14px", "reason": "Navi 14px, canonical --t-14 0.875rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-16", "theme": "dark",  "value": "16px", "reason": "Navi 16px, canonical --t-16 1rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-18", "theme": "dark",  "value": "18px", "reason": "Navi 18px, canonical --t-18 1.125rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-22", "theme": "dark",  "value": "22px", "reason": "Navi 22px, canonical --t-22 1.375rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-28", "theme": "dark",  "value": "28px", "reason": "Navi 28px, canonical --t-28 1.75rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-36", "theme": "dark",  "value": "36px", "reason": "Navi 36px, canonical --t-36 2.25rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-12", "theme": "light", "value": "12px", "reason": "Navi 12px, canonical --t-12 0.75rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-13", "theme": "light", "value": "13px", "reason": "Navi 13px, canonical --t-13 0.8125rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-14", "theme": "light", "value": "14px", "reason": "Navi 14px, canonical --t-14 0.875rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-16", "theme": "light", "value": "16px", "reason": "Navi 16px, canonical --t-16 1rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-18", "theme": "light", "value": "18px", "reason": "Navi 18px, canonical --t-18 1.125rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-22", "theme": "light", "value": "22px", "reason": "Navi 22px, canonical --t-22 1.375rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-28", "theme": "light", "value": "28px", "reason": "Navi 28px, canonical --t-28 1.75rem; reported 2026-12-16, not yet decided" },
+    { "token": "--t-36", "theme": "light", "value": "36px", "reason": "Navi 36px, canonical --t-36 2.25rem; reported 2026-12-16, not yet decided" },
+    { "token": "--accent-strong", "theme": "light", "value": "#4c1d95", "reason": "Navi #4c1d95, canonical --signal #6d28d9 (styles.scss commit 460a683, PR #301); reported 2026-12-16, not yet decided" },
+    { "token": "--accent-green", "theme": "light", "value": "#166534", "reason": "Navi #166534, canonical --green #1f7a3c (styles.scss commit 460a683, PR #301); reported 2026-12-16, not yet decided" },
+    { "token": "--accent-warm", "theme": "light", "value": "#9a3412", "reason": "Navi #9a3412, canonical --amber #9a6208 (styles.scss commit 460a683, PR #301); reported 2026-12-16, not yet decided" },
+    { "token": "--accent-red", "theme": "light", "value": "#b91c1c", "reason": "Navi #b91c1c, canonical --red #c0392b (styles.scss commit 460a683, PR #301); reported 2026-12-16, not yet decided" }
+  ]
+}

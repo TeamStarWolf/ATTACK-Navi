@@ -6,3 +6,10 @@ src/assets/platform-nav.json text eol=lf
 # Keep GitHub Actions workflow files LF. e2e.yml was the only CRLF text file on
 # main; it was normalised to LF in the Node-26 change. Pin it so it cannot return.
 .github/workflows/*.yml text eol=lf
+
+# The token-value check (scripts/token-check.mjs) is a byte-exact vendored copy of
+# the platform's canonical token set. Pin both to LF so core.autocrlf cannot make
+# the committed blobs differ from the canonical bytes (check-tokens.mjs git blob
+# d59cd034; tokens.css sha256 c56aa8ed…); the check self-verifies tokens.css's sha.
+scripts/check-tokens.mjs text eol=lf
+scripts/tokens.css text eol=lf
