@@ -45,7 +45,14 @@
         "--border-strong": "--line-2",
         "--accent-hover": "--signal",
         "--warning": "--amber",
-        "--info": "--accent"
+        "--info": "--accent",
+        "--bg-surface": "--bg-2",
+        "--text-secondary": "--fg-2",
+        "--accent-blue": "--accent",
+        "--accent-purple": "--accent",
+        "--accent-orange": "--amber",
+        "--success": "--green",
+        "--danger": "--red"
       }
     },
     "light": {
@@ -87,7 +94,13 @@
         "--border-subtle": "--line",
         "--border-default": "--line-2",
         "--border-strong": "--line-2",
-        "--info": "--accent"
+        "--info": "--accent",
+        "--bg-surface": "--bg-2",
+        "--text-secondary": "--fg-2",
+        "--accent-blue": "--accent",
+        "--accent-purple": "--signal",
+        "--bg-panel": "--bg-2",
+        "--shell-gradient": "--bg"
       }
     }
   },
