@@ -107,6 +107,12 @@ jobs:
       # tests run first; they plant a raw literal and assert it is detected.
       - run: node --test scripts/check-style-tokens.test.mjs
       - run: node scripts/check-style-tokens.mjs
+      # Token-value parity (cross-site unification): the two TeamStarWolf palettes
+      # must hold the platform's canonical token values. Compiles src/styles.scss
+      # with the build's own sass (the flat checker can't read SCSS), then compares
+      # mapped tokens against the vendored canonical tokens.css, then self-tests.
+      # Vendored script/tokens are byte-exact; the map records every difference.
+      - run: npm run check-tokens
       # Seam check (Phase 2 design P2-08, §4.2): no file outside PostureService
       # may join a mitigation-to-technique map with the implementation store
       # unless it is on the generated allow-list with a reason and the PR or

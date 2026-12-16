@@ -63,3 +63,7 @@ src/assets/data/nvd/
 # Vitest browser output (failure screenshots + per-run attachments)
 __screenshots__/
 /.vitest-attachments
+
+# Token-value check: the sass-compiled stylesheet is a fresh build artifact that
+# `npm run check-tokens` compiles and reads, never committed.
+/scripts/.token-check.compiled.css
