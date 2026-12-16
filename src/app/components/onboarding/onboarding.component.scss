@@ -5,8 +5,12 @@
   inset: 0;
   z-index: 9999;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  // Scroll (rather than clip) when the card is taller than the viewport — e.g.
+  // the role step on a short/narrow screen. The card centres with `margin: auto`
+  // instead of `align-items`/`justify-content: center`, because auto margins keep
+  // the top of an over-tall item reachable while centred margins would clip it.
+  overflow-y: auto;
+  padding: 24px 0;
   background: rgb(0 0 0 / 65%);
   backdrop-filter: blur(6px);
   animation: fadeIn 0.25s ease;
@@ -21,6 +25,7 @@
   position: relative;
   width: 460px;
   max-width: 92vw;
+  margin: auto;
   background: var(--bg-panel-strong);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;

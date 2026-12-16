@@ -2,13 +2,15 @@
      https://github.com/TeamStarWolf/ATTACK-Navi - MIT License -->
 @if (visible) {
   <div class="onboarding-overlay" (click)="dismiss()">
-    <div class="onboarding-card" (click)="$event.stopPropagation()">
+    <div #dialog class="onboarding-card" role="dialog" aria-modal="true"
+         aria-labelledby="onboarding-title" tabindex="-1"
+         (click)="$event.stopPropagation()" (keydown)="onKeydown($event)">
 
       <!-- Step 1: Welcome -->
       @if (currentStep === 0) {
         <div class="step-content">
           <div class="step-icon">&#x1F6E1;</div>
-          <h2 class="step-title">Welcome to ATT&amp;CK-Navi</h2>
+          <h2 id="onboarding-title" class="step-title">Welcome to ATT&amp;CK-Navi</h2>
           <p class="step-desc">The left rail groups the workspaces into three sections: Threat &amp; Exposure (Matrix, Exposure, Intel), Response (Detect, Coverage) and Reference (Dashboard, Reports, Library, Status). Help and Settings sit at the bottom of the rail. Every page has its own URL, so bookmarks and back/forward just work.</p>
           <p class="step-desc">Press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to search techniques, actors, CVEs — or jump straight to any page by name. Press <kbd>?</kbd> for all shortcuts.</p>
           <button class="btn-primary" (click)="nextStep()">Next</button>
@@ -19,7 +21,7 @@
       @if (currentStep === 1) {
         <div class="step-content">
           <div class="step-icon">&#x1F5B1;</div>
-          <h2 class="step-title">Click a Technique</h2>
+          <h2 id="onboarding-title" class="step-title">Click a Technique</h2>
           <p class="step-desc">Click any cell in the matrix to open the technique sidebar — 48 enrichment sections (CVEs, detection rules, threat actors, and more) with a jump index at the top to get anywhere fast.</p>
           <div class="visual-hint">
             <div class="hint-matrix">
@@ -43,7 +45,7 @@
       @if (currentStep === 2) {
         <div class="step-content">
           <div class="step-icon">&#x1F680;</div>
-          <h2 class="step-title">Start with your role</h2>
+          <h2 id="onboarding-title" class="step-title">Start with your role</h2>
           <p class="step-desc">Pick a role to set the matrix lens it reads and open its workspace. You can switch the lens or page any time.</p>
           <div class="role-cards">
             @for (role of rolePresets; track role.id) {

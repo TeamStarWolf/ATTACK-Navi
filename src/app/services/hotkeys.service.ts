@@ -67,6 +67,12 @@ export class HotkeysService {
       return;
     }
 
+    // While the welcome overlay is open it is modal: the only shortcut that acts
+    // is its Escape close path (handled above). Everything else stands down, so
+    // Ctrl+K, ?, and the single-key shortcuts cannot open a palette or help layer
+    // behind the overlay (which is inert and would strand that layer on screen).
+    if (this.onboarding.isOpen) return;
+
     // 2) Modifier combos — valid even while typing.
     if (event.ctrlKey || event.metaKey) {
       if (event.shiftKey && event.key.toLowerCase() === 'f') {
