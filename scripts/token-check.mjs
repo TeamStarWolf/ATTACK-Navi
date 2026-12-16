@@ -13,7 +13,11 @@
 // Two stylesheets are compiled and listed in token-map.json's `styles`:
 //   - the global stylesheet (src/styles.scss) — the four body-class palettes;
 //   - the platform bar's component stylesheet — its :host (dark) and
-//     :host-context(body.light-mode) (light) token blocks.
+//     :host-context(body.light-mode) (light) token blocks. The unconditional
+//     :host also applies in light mode, so it is listed in BOTH themes'
+//     selectors in token-map.json; the light override wins by specificity, but
+//     an !important on a :host declaration would survive into light and must be
+//     checked there too.
 // NOTE: :host in token-map.json means the platform BAR's host, and nothing else.
 // The checker reads every :host as the same element, so a second component that
 // set tokens on its own :host would need its own map/run. To keep this run

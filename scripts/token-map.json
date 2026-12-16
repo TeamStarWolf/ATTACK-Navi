@@ -40,7 +40,7 @@
       }
     },
     "light": {
-      "selectors": [":root", "body.light-mode", "body.teamstarwolf-light-mode", ":host-context(body.light-mode)"],
+      "selectors": [":root", "body.light-mode", "body.teamstarwolf-light-mode", ":host", ":host-context(body.light-mode)"],
       "map": {
         "--bg-base": "--bg",
         "--bg-elevated": "--bg-2",
